@@ -17,5 +17,10 @@
   },
   "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "text": "Use Conventional Commits in English: type(scope): description. Types: feat, fix, refactor, test, chore, docs, style. Scope = module name, e.g. characters, permissions, game-content."
+    }
+  ]
 }
