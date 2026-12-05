@@ -1,0 +1,65 @@
+# Model uprawnień — zasady projektowe
+
+System uprawnień oparty jest o **Permission-based RBAC** z dwiema warstwami: rolą systemową oraz wyjątkami indywidualnymi. Tytuły i przynależność do gildii **nie nadają uprawnień** (patrz niżej).
+
+Definicje encji (`Role`, `Permission`, `RolePermission`, `UserPermission`): [permission.md](../data-model/permission.md).
+
+---
+
+## Klucze uprawnień opisują akcję i zakres, nie rolę
+
+Klucz uprawnienia mówi **co** można zrobić i **na czym** — nigdy **kto** to robi. Role to osobna warstwa przypisująca zestawy uprawnień.
+
+```
+✅ character.edit.basic.other   → edytujesz cudze dane podstawowe
+❌ character.edit.basic.mod     → (anty-wzorzec: rola w nazwie uprawnienia)
+```
+
+Konwencja zakresu:
+
+- `.own` — akcja na własnym zasobie
+- `.other` — akcja na cudzym zasobie
+- `.other.draft` — akcja na cudzym zasobie w stanie roboczym (przed zatwierdzeniem). Dla karty postaci oznacza to stany `pending` i `rejected` — karta w stanie `draft` pozostaje widoczna wyłącznie dla właściciela.
+
+---
+
+## Warstwa 1 — Rola systemowa
+
+Fundament systemu. Każdy użytkownik ma dokładnie jedną rolę (spośród 6 zdefiniowanych). Rola przypisuje bazowy zestaw uprawnień.
+
+---
+
+## Warstwa 2 — Wyjątki indywidualne (user overrides)
+
+Każdemu użytkownikowi można nadać lub odebrać konkretne uprawnienie niezależnie od roli, przez tabelę `user_permissions`:
+
+```
+user_permissions
+─────────────────────────────────────
+user_id        → który użytkownik
+permission_id  → które uprawnienie
+granted        → true = dodane / false = odebrane
+```
+
+Przykłady zastosowania: zaufany gracz z dostępem do jednej funkcji GM bez zmiany roli; gracz z odebranym prawem do tworzenia wątków bez banowania.
+
+---
+
+## Priorytet decyzji (pełny)
+
+```
+1. user_permissions.granted = true   → ✅ zawsze tak  (najwyższy priorytet)
+2. user_permissions.granted = false  → ❌ zawsze nie  (blokada nie do ominięcia)
+3. brak override → sprawdź rolę systemową
+4. brak w roli   → ❌ odmowa
+```
+
+---
+
+## Gildie i tytuły nie nadają uprawnień
+
+- **Tytuł** to wyłącznie napis przypisany do postaci ([Title](../data-model/title.md)) — nie odblokowuje żadnych funkcji.
+- **Gildia** to przynależność fabularna postaci (`character.guild_id`, [Guild](../data-model/guild.md)) — nie jest rolą ani zestawem uprawnień. Nie ma panelu zarządzania gildią ani rang z uprawnieniami.
+- Jedyne miejsce, gdzie gildia wpływa na dostęp: lokacja gildii oznaczona jako „tylko dla członków" — pisać (i widzieć ją) mogą tylko postacie z tej gildii. Sprawdzane relacją danych `character.guild_id === location.guild_id`, nie uprawnieniem systemowym.
+
+**Powiązane:** [roles.md](roles.md) · [matrix.md](matrix.md) · [Permission / Role](../data-model/permission.md) · [User](../data-model/user.md)
