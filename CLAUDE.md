@@ -25,7 +25,7 @@ Priorytet: prostota, czytelność, łatwość utrzymania. Nie over-engineeruj.
 
 **MageGuildWars** to CMS / silnik forum do gry **PBF (Play By Forum)** — tekstowej gry fabularnej osadzonej we własnej interpretacji uniwersum **Fairy Tail**: postacie, gildie, magia, zaklęcia, umiejętności, profesje i wydarzenia fabularne prowadzone przez Mistrzów Gry.
 
-**Status:** świeży start — repozytorium zawiera na razie wyłącznie dokumentację. Kod aplikacji jeszcze nie istnieje.
+**Status:** szkielet monorepo gotowy (`apps/web`, `apps/api`, `packages/*`) — brak logiki domenowej i tabel bazy. Szczegóły narzędzi i konwencji: [docs/architecture.md](docs/architecture.md).
 
 **Repozytorium:** monorepo w organizacji GitHub `mageguildwars` (`github.com/mageguildwars/mageguildwars`).
 
@@ -99,6 +99,16 @@ Po zakończeniu implementacji:
 
 ## Struktura komponentów React
 
+**Komponent to deklaracja `function` z nazwanym eksportem**, a wszystko wewnątrz (handlery, helpery) i poza komponentami (hooki, utility) to funkcje strzałkowe. `export default` tylko tam, gdzie wymaga go Next.js (pliki routingu w `src/app`):
+
+```tsx
+export function CharacterCard({ character, onSelect }: CharacterCardProps) {
+  const handleSelect = () => onSelect(character.id);
+
+  return <Card onClick={handleSelect}>{character.name}</Card>;
+}
+```
+
 Każdy Client Component (`'use client'`) musi zachowywać tę kolejność:
 
 1. **Hooki zewnętrzne** — `useSyncExternalStore`, custom hooks, context hooks
@@ -112,6 +122,19 @@ Wyjątek: jeśli hook wymaga zmiennej lub elementu stanu (np. `useRef` zainicjow
 
 ---
 
+## Frontend — kanon
+
+Reguły, które najłatwiej złamać przez przypadek. Szczegóły, przykłady i procedury: [docs/frontend.md](docs/frontend.md) — **przeczytaj go, zanim napiszesz pierwszy plik we froncie**. Większość reguł egzekwuje ESLint lub TypeScript; błędu lintera w tym obszarze nie wyciszaj, tylko popraw kod.
+
+1. **Moduły w `apps/web/src/modules/`.** Moduł importuje wyłącznie z `common` albo z samego siebie; `common` nie importuje modułów domenowych. Moduły spotykają się tylko w `src/app`, przez sloty (`ReactNode` w propsach).
+2. **Alias zatrzymuje się na podfolderze**: `common/components`, nie `common/components/Button`. Aliasu `@/*` nie ma. Nowy podfolder = barrel `index.ts` + wpis w `paths` w tej samej zmianie.
+3. **Jeden plik = jeden komponent**, we własnym folderze `PascalCase/` z plikiem `PascalCase.tsx` i barrelem. **Dotyczy też shadcn/ui** — płaski plik z CLI rozbijamy według procedury z `docs/frontend.md`, nie przepisując wnętrza komponentu.
+4. **Server Components domyślnie**, `'use client'` tylko w liściach drzewa. Route'y w `src/app` są cienkie — importują stronę z `<moduł>/pages`. `params` / `searchParams` to `Promise`.
+5. **Każde zapytanie HTTP ma obsługę przerwania.** `fetch` wolno użyć tylko w `common/api` (klient z timeoutem i `AbortSignal`).
+6. **Dane po stronie klienta tylko przez TanStack Query opakowane we własne hooki** w `<moduł>/api/`; `queryFn` zawsze przekazuje `signal` do klienta, klucze pochodzą z fabryki w `keys.ts`. Żadnego pobierania danych w `useEffect`.
+
+---
+
 ## Czego NIE robić
 
 ### Kod
@@ -122,11 +145,11 @@ Wyjątek: jeśli hook wymaga zmiennej lub elementu stanu (np. `useRef` zainicjow
 - Nie dodawaj obsługi błędów dla scenariuszy niemożliwych
 - Nie pisz wielolinijkowych docstringów — maksymalnie jedna linia komentarza, gdy WHY jest nieoczywiste
 - Nie duplikuj kodu — jeśli coś powtarzasz 3 razy, wydziel funkcję
-- Nie używaj `var`, nie używaj `function` (używaj arrow functions lub named exports)
+- Nie używaj `var`. Nie używaj `function` poza komponentami React — helpery, handlery, hooki i cały kod backendu to arrow functions (patrz „Struktura komponentów React”)
 
 ### UI
 
-- Nie implementuj własnych komponentów, gdy shadcn/ui ma gotowy odpowiednik — dodaj go przez CLI
+- Nie implementuj własnych komponentów, gdy shadcn/ui ma gotowy odpowiednik — dodaj go przez CLI i rozbij według procedury z [docs/frontend.md](docs/frontend.md#komponenty-shadcnui)
 - Nie używaj inline styles (`style={{}}`) — wyłącznie klasy Tailwind
 - Nie twórz oddzielnych plików CSS/SCSS — Tailwind + globalny plik CSS wystarczą
 

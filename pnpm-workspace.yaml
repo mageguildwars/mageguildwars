@@ -1,0 +1,22 @@
+packages:
+  - apps/*
+  - packages/*
+
+packageExtensions:
+  # eslint-plugin-drizzle requires @typescript-eslint/utils at runtime but does not declare it
+  eslint-plugin-drizzle:
+    dependencies:
+      '@typescript-eslint/utils': ^8.74.0
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+
+peerDependencyRules:
+  # Plugins bundled by eslint-config-next; Next wraps them with its own ESLint 10 compatibility layer
+  allowedVersions:
+    eslint-plugin-import>eslint: '10'
+    eslint-plugin-jsx-a11y>eslint: '10'
+    eslint-plugin-react>eslint: '10'
