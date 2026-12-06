@@ -1,0 +1,3 @@
+{
+  "extends": "@mageguildwars/config/tsconfig/library.json"
+}
