@@ -1,0 +1,7 @@
+{
+  "extends": "@mageguildwars/config/tsconfig/nest.json",
+  "compilerOptions": {
+    "types": ["node", "jest"],
+    "rootDir": "."
+  }
+}
