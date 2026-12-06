@@ -1,0 +1,22 @@
+{
+  "extends": "@mageguildwars/config/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "types": ["node", "jest"],
+    "paths": {
+      "common/api": ["./src/modules/common/api"],
+      "common/components": ["./src/modules/common/components"],
+      "common/components/ui": ["./src/modules/common/components/ui"],
+      "common/utils": ["./src/modules/common/utils"],
+      "home/pages": ["./src/modules/home/pages"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.mts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}
