@@ -2,26 +2,27 @@
 
 Encja reprezentująca **tytuł** przyznawany postaci. Tytuł jest **wyłącznie napisem** — nie nadaje uprawnień ani nie odblokowuje funkcji. Jedna postać może mieć wiele tytułów.
 
-| Pole | Typ | Opis |
-|------|-----|------|
-| `id` | `uuid` | Klucz główny |
-| `name` | `string` | Wyświetlana nazwa tytułu (np. "Mag S-Klasy") |
-| `description` | `string` | Opis tytułu |
-| `created_at` | `timestamp` | Data utworzenia |
+| Pole          | Typ         | Opis                                         |
+| ------------- | ----------- | -------------------------------------------- |
+| `id`          | `uuid`      | Klucz główny                                 |
+| `name`        | `string`    | Wyświetlana nazwa tytułu (np. "Mag S-Klasy") |
+| `description` | `string`    | Opis tytułu                                  |
+| `created_at`  | `timestamp` | Data utworzenia                              |
 
 **Relacje:**
+
 - `characters` → `Character[]` (M:M przez `CharacterTitle`) — postacie posiadające ten tytuł
 
 ## CharacterTitle
 
 Tabela łącząca postać z tytułem.
 
-| Pole | Typ | Opis |
-|------|-----|------|
-| `character_id` | `FK → Character` | Postać |
-| `title_id` | `FK → Title` | Tytuł |
-| `assigned_at` | `timestamp` | Data przyznania |
-| `assigned_by` | `FK → User` | Kto przyznał tytuł |
+| Pole           | Typ              | Opis               |
+| -------------- | ---------------- | ------------------ |
+| `character_id` | `FK → Character` | Postać             |
+| `title_id`     | `FK → Title`     | Tytuł              |
+| `assigned_at`  | `timestamp`      | Data przyznania    |
+| `assigned_by`  | `FK → User`      | Kto przyznał tytuł |
 
 **Przykłady:** Mag S-Klasy · Magnat Krawędzi 2026 · Bohater Fiore
 

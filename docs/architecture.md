@@ -1,22 +1,23 @@
 # Architektura
 
-> **Status:** kod jeszcze nie istnieje — poniżej opisany jest docelowy kształt projektu ustalony przy świeżym starcie (grudzień 2026). Zmiany decyzji dokumentujemy tutaj.
+> **Status:** szkielet monorepo gotowy (grudzień 2026) — aplikacje i pakiety wygenerowane, brak logiki domenowej i tabel. Zmiany decyzji dokumentujemy tutaj.
 
 ## Stos technologiczny
 
-| Warstwa       | Technologia                     | Uwagi                                                         |
-| ------------- | ------------------------------- | ------------------------------------------------------------- |
-| Język         | **TypeScript**                  | Cały stack — jeden język do utrzymania i testowania           |
-| Frontend      | **Next.js** (React)             | SSR/SSG (publiczne wątki forum indeksowane przez wyszukiwarki) |
-| Stylowanie    | **Tailwind CSS**                | Utility-first                                                 |
-| Komponenty UI | **shadcn/ui**                   | Komponenty kopiowane do repo — pełna kontrola nad wyglądem    |
-| Backend       | **NestJS**                      | Osobna aplikacja REST API, modularny monolit                  |
-| ORM           | **Drizzle**                     | Schemat i migracje w TypeScript (`drizzle-kit`)               |
-| Baza danych   | **PostgreSQL**                  | Relacyjna baza danych                                         |
-| Repozytorium  | **pnpm workspaces + Turborepo** | Monorepo w organizacji GitHub `mageguildwars`                 |
-| Testy         | **Jest** + Testing Library       | Jedno narzędzie w całym monorepo (api, web, packages)         |
-| Sekrety       | **Pliki `.env`** (poza repo)     | Lokalnie `.env` w `.gitignore`; na serwerze zmienne ustawiane w platformie deploymentu, tylko w runtime |
-| Deploy        | **Docker** (Dockerfile per aplikacja) | Dev i prod twardo rozdzielone                            |
+| Warstwa       | Technologia                           | Uwagi                                                                                                         |
+| ------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Język         | **TypeScript**                        | Cały stack — jeden język do utrzymania i testowania                                                           |
+| Frontend      | **Next.js** (React)                   | SSR/SSG (publiczne wątki forum indeksowane przez wyszukiwarki)                                                |
+| Stylowanie    | **Tailwind CSS**                      | Utility-first                                                                                                 |
+| Komponenty UI | **shadcn/ui** (Base UI)               | Komponenty kopiowane do repo — pełna kontrola nad wyglądem                                                    |
+| Dane (front)  | **TanStack Query**                    | Cache i pobieranie danych po stronie klienta, wyłącznie przez własne hooki (patrz [frontend.md](frontend.md)) |
+| Backend       | **NestJS**                            | Osobna aplikacja REST API, modularny monolit                                                                  |
+| ORM           | **Drizzle**                           | Schemat i migracje w TypeScript (`drizzle-kit`)                                                               |
+| Baza danych   | **PostgreSQL**                        | Relacyjna baza danych                                                                                         |
+| Repozytorium  | **pnpm workspaces + Turborepo**       | Monorepo w organizacji GitHub `mageguildwars`                                                                 |
+| Testy         | **Jest** + Testing Library            | Jedno narzędzie w całym monorepo (api, web, packages)                                                         |
+| Sekrety       | **Pliki `.env`** (poza repo)          | Lokalnie `.env` w `.gitignore`; na serwerze zmienne ustawiane w platformie deploymentu, tylko w runtime       |
+| Deploy        | **Docker** (Dockerfile per aplikacja) | Dev i prod twardo rozdzielone                                                                                 |
 
 ## Uzasadnienia decyzji
 
@@ -27,29 +28,63 @@
 - **Dockerfile per aplikacja** — pełna kontrola nad obrazem w monorepo pnpm (kontekst budowania = root repo, lockfile w root); automatyczne buildery nie radzą sobie pewnie z tym układem.
 - **Modularny monolit zamiast mikroserwisów** — jedna baza i proste transakcje (np. zakup zaklęcia: sprawdzenie warunków + odjęcie PD + przypisanie w jednej transakcji), brak narzutu sieciowego i infrastruktury rozproszonej. Granice modułów pilnowane tak, by dało się je w przyszłości wydzielić.
 
-## Planowany układ monorepo
+## Układ monorepo
 
 ```
 apps/
-  web/          Next.js + Tailwind + shadcn/ui
-  api/          NestJS (modularny monolit)
+  web/          @mageguildwars/web — Next.js + Tailwind + shadcn/ui (Base UI)
+  api/          @mageguildwars/api — NestJS (modularny monolit)
   notifier/     (później) worker powiadomień Discord — pierwszy kandydat na osobny serwis
 packages/
-  contracts/    schematy walidacji, typy DTO, klucze uprawnień (wspólne dla web i api)
-  db/           schemat Drizzle + migracje
-  config/       wspólne tsconfig, eslint, prettier
+  contracts/    @mageguildwars/contracts — schematy walidacji, typy DTO, klucze uprawnień (wspólne dla web i api)
+  db/           @mageguildwars/db — schemat Drizzle, klient (createDb), migracje (drizzle/)
+  config/       @mageguildwars/config — wspólne tsconfig, konfiguracje ESLint, lint-staged
 docs/           dokumentacja projektu
 ```
 
+## Narzędzia i konwencje kodu
+
+**Wersje — świadome wyjątki od „najnowszej”:**
+
+- **TypeScript 6.0** (nie 7.x) — `typescript-eslint` i `eslint-config-next` wspierają TS `<6.1`. Podbijamy, gdy oba dodadzą wsparcie.
+- **ESLint 10** — ESLint 9 nie jest już wspierany. `eslint-plugin-react`, `jsx-a11y` i `import` deklarują peer `eslint ≤9`, ale `eslint-config-next` opakowuje je własną warstwą zgodności; wyjątek peer jest jawnie wpisany w `pnpm-workspace.yaml` (`peerDependencyRules`).
+- Wersje zależności przypinamy dokładnie (bez `^`); pnpm wymusza minimalny wiek wydania pakietu — nie omijamy tego wyjątkami, tylko bierzemy poprzednią wersję.
+
+**Format modułów:**
+
+- `packages/*` i `apps/web` — **ESM**. Pakiety są kompilowane `tsc` do `dist/` (turbo `build` z `dependsOn: ["^build"]`), aplikacje importują zbudowany kod.
+- `apps/api` — **CommonJS**: Nest 12 łączy Jest wyłącznie z trybem CJS, a projekt używa Jesta w całym monorepo. Pakiety ESM API ładuje przez `require(esm)` (Node 24). Same pakiety `@nestjs/*` są ESM-only, dlatego Jest w API działa z `node --experimental-vm-modules`.
+
+**ESLint** — flat config w `packages/config/eslint/` (`base`, `nest`, `next`), każda aplikacja/pakiet ma `eslint.config.mjs` wołający fabrykę z `import.meta.dirname` (type-aware lint przez `projectService`). Reguły wymuszają zasady z `CLAUDE.md`: brak `var`, `function` (`func-style: expression`; w `apps/web` poza komponentami — patrz niżej), `any`, `console.log`, inline `style` w JSX. Wyjątki:
+
+- `apps/api` i `packages/db` — wyłączone `consistent-type-imports` (Nest DI czyta typy parametrów konstruktora w runtime); włączony `eslint-plugin-drizzle` (`delete`/`update` tylko z `.where()` na obiektach `db`/`tx`).
+- `apps/web` — zamiast `func-style`: komponenty React muszą być deklaracjami `function` (`react/function-component-definition`), a każda inna funkcja strzałkowa (`no-restricted-syntax`: `FunctionDeclaration` o nazwie z małej litery i `function` expression). Zgodne z kodem generowanym przez CLI shadcn, więc bez wyjątków dla `ui/`.
+- `apps/web` — reguły konwencji frontendu ([frontend.md](frontend.md)) generowane w `eslint/next.mjs` z listy katalogów `src/modules/`: granice modułów (`no-restricted-imports`), hooki TanStack Query tylko w `<moduł>/api/`, `fetch` tylko w `common/api` (`no-restricted-globals`), zakaz importu aliasu `common/components/ui` (istnieje tylko dla CLI shadcn). Do tego `@tanstack/eslint-plugin-query` (`flat/recommended`).
+- `eslint-plugin-drizzle` nie deklaruje zależności od `@typescript-eslint/utils` — uzupełnione przez `packageExtensions`.
+
+**Sortowanie importów i eksportów** — `eslint-plugin-perfectionist` (auto-fix przy zapisie w VSCode przez `source.fixAll.eslint`). Grupy: side-effect → builtin → external → internal (`@mageguildwars/*`, `@/*`) → parent/sibling/index → style. Typy sortowane razem z wartościami.
+
+**Prettier** — jedna konfiguracja w roocie (`prettier.config.mjs`), z `prettier-plugin-tailwindcss` (sortuje klasy, także w `cn()` i `cva()`). Nie jest w `packages/config`, bo pnpm izoluje `node_modules` i pluginy rozwiązywane z innego pakietu są zawodne.
+
+**Pre-commit** — husky + lint-staged. Każdy pakiet ma `lint-staged.config.mjs` re-eksportujący wspólną konfigurację (ESLint `--fix` + Prettier); polecenia działają w katalogu pakietu, więc ESLint znajduje właściwy config.
+
+**Frontend: zmienne i klient API** — `apps/web/.env.example` (`NEXT_PUBLIC_API_URL`, bez sekretów). Adres czyta wyłącznie `common/api/config.ts`, przy pierwszym zapytaniu (brak wartości nie psuje `next build` stron, które nie wołają API).
+
+## Lokalna baza danych
+
+- `docker-compose.yml` w roocie: PostgreSQL 18 (port tylko na `127.0.0.1`), dane z root `.env`.
+- Podział plików env: root `.env` — docker-compose i `drizzle-kit` (`packages/db`); `apps/api/.env` — API. Oba mają `.env.example` z bezpiecznymi wartościami lokalnymi.
+- API: `ConfigModule` z walidacją `zod` (`apps/api/src/config/env.schema.ts`) — błędny lub brakujący env zatrzymuje start. Połączenie z bazą udostępnia globalny `DatabaseModule` pod tokenem `DRIZZLE`; pula `pg` jest zamykana przy `onApplicationShutdown`.
+
 ## Planowane moduły API
 
-| Moduł          | Zakres                                                                              |
-| -------------- | ----------------------------------------------------------------------------------- |
-| `auth`         | Logowanie (login/email + hasło, Google OAuth), sesje                                |
-| `permissions`  | Role, wyjątki indywidualne, rozstrzyganie uprawnień                                 |
-| `characters`   | Karty postaci, cykl zatwierdzania, PD                                               |
-| `game-content` | Magie, zaklęcia, umiejętności, przedmioty, profesje, warunki (Condition), efekty (Effect) |
-| `forum`        | Wątki, posty, lokacje                                                               |
+| Moduł          | Zakres                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| `auth`         | Logowanie (login/email + hasło, Google OAuth), sesje                                                  |
+| `permissions`  | Role, wyjątki indywidualne, rozstrzyganie uprawnień                                                   |
+| `characters`   | Karty postaci, cykl zatwierdzania, PD                                                                 |
+| `game-content` | Magie, zaklęcia, umiejętności, przedmioty, profesje, warunki (Condition), efekty (Effect)             |
+| `forum`        | Wątki, posty, lokacje                                                                                 |
 | `guilds`       | Gildie jako przynależność fabularna postaci, lokacje gildyjne (patrz [guild.md](data-model/guild.md)) |
 
 Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzysta z jego publicznego serwisu.
@@ -71,10 +106,10 @@ Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzy
 
 **Obrazy Docker:**
 
-| Aplikacja | Dockerfile | Kontekst budowania | Sekrety |
-|-----------|------------|--------------------|---------|
-| `apps/api` | `apps/api/Dockerfile` | root repo | Zmienne środowiskowe w runtime |
-| `apps/web` | `apps/web/Dockerfile` | root repo | Brak — tylko publiczne zmienne budowania (np. `NEXT_PUBLIC_API_URL`) |
+| Aplikacja  | Dockerfile            | Kontekst budowania | Sekrety                                                              |
+| ---------- | --------------------- | ------------------ | -------------------------------------------------------------------- |
+| `apps/api` | `apps/api/Dockerfile` | root repo          | Zmienne środowiskowe w runtime                                       |
+| `apps/web` | `apps/web/Dockerfile` | root repo          | Brak — tylko publiczne zmienne budowania (np. `NEXT_PUBLIC_API_URL`) |
 
 **Rozdział dev / prod:**
 
