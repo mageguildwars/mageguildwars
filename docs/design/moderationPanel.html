@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel moderacji: kolejka kart</title>
+<!-- MageGuildWars · projekt UI v2 (inspiracja). Wygenerowane z canvasu: statyczne dane przykładowe, theme shadcn zinc + rose. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#09090B}
+a{color:#FF637E}a:hover{color:#FFA1AD}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #FF2056;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="background:#09090B;color:#FAFAFA;font-family:Geist,sans-serif;font-size:14px;min-height:100vh;display:flex;flex-wrap:wrap">
+
+<nav aria-label="Panel" style="flex:1 1 220px;max-width:240px;min-width:0;border-right:1px solid #27272A;background:#141417;padding:16px 12px;box-sizing:border-box">
+<p style="margin:0 8px 16px;font-weight:600;font-size:15px">MGW · Administracja</p>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px">
+<li><a href="#" aria-current="page" style="display:flex;justify-content:space-between;padding:9px 10px;border-radius:6px;background:#27272A;color:#FAFAFA;text-decoration:none;font-weight:500">Kolejka KP<span style="min-width:22px;text-align:center;border-radius:6px;background:#A50036;color:#FFF1F2;font-size:12px;font-weight:600;line-height:20px">3</span></a></li>
+<li><a href="#" style="display:block;padding:9px 10px;border-radius:6px;color:#D4D4D8;text-decoration:none">Użytkownicy</a></li>
+<li><a href="#" style="display:block;padding:9px 10px;border-radius:6px;color:#D4D4D8;text-decoration:none">Role i bany</a></li>
+<li><a href="#" style="display:block;padding:9px 10px;border-radius:6px;color:#D4D4D8;text-decoration:none">Treści gry</a></li>
+<li><a href="#" style="display:block;padding:9px 10px;border-radius:6px;color:#D4D4D8;text-decoration:none">Lokacje</a></li>
+<li><a href="#" style="display:block;padding:9px 10px;border-radius:6px;color:#D4D4D8;text-decoration:none">Dziennik zmian</a></li>
+</ul>
+<p style="margin:20px 8px 0;font-size:12px;color:#9F9FA9">Zalogowano jako Moderator · Orina</p>
+</nav>
+
+<main style="flex:999 1 640px;min-width:0;padding:20px 24px;box-sizing:border-box">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px">
+<h1 style="margin:0;font-size:20px;font-weight:600;flex:1 1 auto">Karty do zatwierdzenia</h1>
+<label for="f" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Filtruj</label>
+<input id="f" placeholder="Filtruj po postaci lub graczu" style="height:36px;width:240px;max-width:100%;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:#18181B;color:#FAFAFA;font:14px Geist,sans-serif">
+<button style="height:36px;padding:0 12px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#FAFAFA;font:500 13px Geist,sans-serif">Najstarsze najpierw</button>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<div style="flex:1 1 440px;min-width:0;overflow-x:auto;border:1px solid rgba(255,255,255,.10);border-radius:8px">
+<table style="width:100%;border-collapse:collapse;min-width:480px">
+<thead><tr style="background:#141417;text-align:left;color:#9F9FA9;font-size:12px;text-transform:uppercase;letter-spacing:.06em">
+<th scope="col" style="padding:10px 12px;font-weight:600">Postać</th><th scope="col" style="padding:10px 12px;font-weight:600">Gracz</th><th scope="col" style="padding:10px 12px;font-weight:600">Wysłano</th><th scope="col" style="padding:10px 12px;font-weight:600">Wersja</th></tr></thead>
+<tbody>
+<template data-for="{{ rows }}" data-as="r">
+<tr style="border-top:1px solid rgba(255,255,255,.10);background:{{ r.bg }}">
+<td style="padding:0"><button onClick="{{ r.pick }}" aria-pressed="{{ r.sel }}" style="width:100%;text-align:left;padding:12px;border:0;background:transparent;color:#FAFAFA;font:600 14px Geist,sans-serif;cursor:pointer">{{ r.name }}<span style="display:block;font-weight:400;font-size:12px;color:#9F9FA9">{{ r.guild }}</span></button></td>
+<td style="padding:12px;color:#D4D4D8">{{ r.player }}</td>
+<td style="padding:12px;color:#D4D4D8;white-space:nowrap">{{ r.when }}</td>
+<td style="padding:12px"><span style="display:inline-flex;height:22px;align-items:center;padding:0 8px;border-radius:4px;font-size:12px;background:{{ r.vBg }};color:{{ r.vFg }}">{{ r.ver }}</span></td>
+</tr>
+</template>
+</tbody>
+</table>
+</div>
+
+<section aria-label="Przegląd karty" style="flex:1 1 380px;min-width:0;border:1px solid rgba(255,255,255,.10);border-radius:8px;background:#18181B">
+<div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.10);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
+<div><p style="margin:0;font-size:16px;font-weight:600">{{ cur.name }}</p><p style="margin:2px 0 0;font-size:12px;color:#9F9FA9">{{ cur.player }} · {{ cur.guild }}</p></div>
+<span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:rgba(255,185,0,.12);color:#FFD230;font-size:12px;font-weight:500">Oczekuje</span>
+</div>
+<dl style="margin:0;padding:14px 16px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;font-size:13px">
+<dt style="color:#9F9FA9">Data urodzenia</dt><dd style="margin:0">{{ cur.born }}</dd>
+<dt style="color:#9F9FA9">Pochodzenie</dt><dd style="margin:0">{{ cur.origin }}</dd>
+<dt style="color:#9F9FA9">Ranga</dt><dd style="margin:0">{{ cur.rank }}</dd>
+<dt style="color:#9F9FA9">Prolog</dt><dd style="margin:0;line-height:1.55;color:#D4D4D8">{{ cur.prolog }} <a href="characterSheet.html">Pełna karta</a></dd>
+<dt style="color:#9F9FA9">Zmiany</dt><dd style="margin:0;color:#D4D4D8">{{ cur.diff }}</dd>
+</dl>
+<div style="padding:14px 16px;border-top:1px solid rgba(255,255,255,.10);display:flex;flex-direction:column;gap:10px">
+<template data-if="{{ rejecting }}">
+<label for="why" style="font-weight:500">Powód odrzucenia (zobaczy go gracz)</label>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<button onClick="{{ preset1 }}" style="height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#D4D4D8;font:12px Geist,sans-serif;cursor:pointer">Niezgodne z lore’em</button>
+<button onClick="{{ preset2 }}" style="height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#D4D4D8;font:12px Geist,sans-serif;cursor:pointer">Za krótki prolog</button>
+<button onClick="{{ preset3 }}" style="height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#D4D4D8;font:12px Geist,sans-serif;cursor:pointer">Nieodpowiedni avatar</button>
+</div>
+<textarea id="why" rows="3" style="padding:10px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:#09090B;color:#FAFAFA;font:14px/1.5 Geist,sans-serif">{{ reason }}</textarea>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button onClick="{{ cancel }}" style="height:36px;padding:0 12px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#FAFAFA;font:500 13px Geist,sans-serif;cursor:pointer">Anuluj</button><button style="height:36px;padding:0 12px;border-radius:6px;border:0;background:#C10007;color:#FFFFFF;font:600 13px Geist,sans-serif;cursor:pointer">Odrzuć z powodem</button></div>
+</template>
+<template data-if="{{ notRejecting }}">
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button style="flex:1;height:40px;border-radius:6px;border:0;background:#A50036;color:#FFF1F2;font:600 14px Geist,sans-serif;cursor:pointer">Zatwierdź</button>
+<button onClick="{{ startReject }}" style="flex:1;height:40px;border-radius:6px;border:1px solid #C10007;background:transparent;color:#FF6467;font:500 14px Geist,sans-serif;cursor:pointer">Odrzuć…</button>
+</div>
+<p style="margin:0;font-size:12px;color:#9F9FA9">Zatwierdzenie zmienia rolę konta z Nowy użytkownik na Gracz.</p>
+</template>
+</div>
+</section>
+</div>
+</main>
+</div>
+</template>
+<script>
+(function(){
+  var HOLE=/\{\{\s*([^}]+?)\s*\}\}/g;
+  function lookup(scope, path){
+    path=path.trim();
+    if(path==='true')return true; if(path==='false')return false; if(path==='null')return null;
+    if(/^-?\d+(\.\d+)?$/.test(path))return Number(path);
+    if(/^'.*'$/.test(path)||/^".*"$/.test(path))return path.slice(1,-1);
+    var parts=path.split('.'), v=scope;
+    for(var i=0;i<parts.length;i++){ if(v==null)return undefined; v=v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope){ return str.replace(HOLE,function(_,p){ var v=lookup(scope,p); return v==null?'':String(v); }); }
+  var BOOL={disabled:1,checked:1,hidden:1,selected:1,readonly:1,required:1,open:1};
+  function processAttrs(el, scope){
+    var attrs=Array.prototype.slice.call(el.attributes);
+    attrs.forEach(function(a){
+      if(a.name.indexOf('hint-')===0){ el.removeAttribute(a.name); return; }
+      if(a.value.indexOf('{{')<0) return;
+      var whole=a.value.trim().match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+      if(a.name.indexOf('on')===0){
+        el.removeAttribute(a.name);
+        var fn=whole?lookup(scope,whole[1]):null;
+        if(typeof fn==='function') el.addEventListener(a.name.slice(2), function(e){ if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault(); fn(e); });
+        return;
+      }
+      if(whole){
+        var v=lookup(scope,whole[1]);
+        if(BOOL[a.name]){ if(v) el.setAttribute(a.name,''); else el.removeAttribute(a.name); return; }
+        if(v===undefined||v===null||(v===false&&a.name.indexOf('aria-')!==0)){ el.removeAttribute(a.name); return; }
+        el.setAttribute(a.name,String(v)); return;
+      }
+      el.setAttribute(a.name, interp(a.value, scope));
+    });
+  }
+  function processChildren(parent, scope){
+    var kids=Array.prototype.slice.call(parent.childNodes);
+    kids.forEach(function(n){ processNode(n, scope); });
+  }
+  function processNode(n, scope){
+    if(n.nodeType===3){ if(n.nodeValue.indexOf('{{')>=0) n.nodeValue=interp(n.nodeValue,scope); return; }
+    if(n.nodeType!==1) return;
+    if(n.tagName==='TEMPLATE' && (n.hasAttribute('data-for')||n.hasAttribute('data-if'))){
+      var frag=document.createDocumentFragment();
+      if(n.hasAttribute('data-for')){
+        var m=n.getAttribute('data-for').match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+        var list=m?lookup(scope,m[1]):[]; var as=n.getAttribute('data-as')||'item';
+        (list||[]).forEach(function(item,i){
+          var s=Object.create(scope); s[as]=item; s.$index=i;
+          var c=n.content.cloneNode(true); processChildren(c,s); frag.appendChild(c);
+        });
+      } else {
+        var m2=n.getAttribute('data-if').match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+        if(m2&&lookup(scope,m2[1])){ var c2=n.content.cloneNode(true); processChildren(c2,scope); frag.appendChild(c2); }
+      }
+      n.parentNode.replaceChild(frag,n); return;
+    }
+    processAttrs(n, scope);
+    if(n.tagName==='TEMPLATE'){ processChildren(n.content, scope); return; }
+    processChildren(n, scope);
+  }
+  window.DCLogic=function(props){ this.props=props||{}; this.state={}; };
+  window.DCLogic.prototype.setState=function(p){ Object.assign(this.state, typeof p==='function'?p(this.state):p); this.__render&&this.__render(); };
+  window.DCLogic.prototype.forceUpdate=function(){ this.__render&&this.__render(); };
+  window.__mountDC=function(Component, props){
+    var tpl=document.getElementById('dc-template'), root=document.getElementById('dc-root');
+    var inst=new Component(props);
+    inst.__render=function(){
+      var y=window.scrollY;
+      var vals=inst.renderVals?inst.renderVals():{};
+      var c=tpl.content.cloneNode(true); processChildren(c, vals);
+      root.innerHTML=''; root.appendChild(c); window.scrollTo(0,y);
+    };
+    inst.__render();
+    if(inst.componentDidMount) inst.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: 0, rejecting: false, reason: '' }; }
+  renderVals() {
+    const D = [
+      { name:'Aren Vale', guild:'Fairy Tail', player:'wedrowiec_z_hargeon', when:'2 godz. temu', ver:'Poprawka 2', re:true, born:'w roku wielkiej burzy', origin:'Hargeon, rodzina kowali', rank:'Mag klasy S', prolog:'Urodził się w kuźni w Hargeon, gdzie ogień był jedynym towarzyszem długich zim…', diff:'Prolog: usunięto wątek Smoczej Magii (+412 znaków)' },
+      { name:'Seren Holt', guild:'Grimoire Heart', player:'nocna_mara', when:'5 godz. temu', ver:'Nowa', re:false, born:'X769', origin:'Bosco', rank:'Rekrut', prolog:'Nie pamięta matki, pamięta tylko czerwone niebo nad portem…', diff:'Pierwsze zgłoszenie' },
+      { name:'Tomo Kirei', guild:'Bez gildii', player:'kirei', when:'wczoraj', ver:'Nowa', re:false, born:'zimą', origin:'Clover', rank:'—', prolog:'Wędrowny skryba, który zapisuje cudze zaklęcia…', diff:'Pierwsze zgłoszenie' }
+    ];
+    const s = this.state.sel;
+    const rows = D.map((d,i) => ({ ...d, sel: i===s, bg: i===s ? '#27272A' : 'transparent', vBg: d.re ? '#27272A' : '#27272A', vFg: d.re ? '#FFA1AD' : '#D4D4D8',
+      pick: () => this.setState({ sel: i, rejecting: false, reason: '' }) }));
+    const setR = (t) => () => this.setState({ reason: t });
+    return {
+      rows, cur: D[s], rejecting: this.state.rejecting, notRejecting: !this.state.rejecting, reason: this.state.reason,
+      startReject: () => this.setState({ rejecting: true }), cancel: () => this.setState({ rejecting: false, reason: '' }),
+      preset1: setR('Element karty jest niezgodny z lore’em: '), preset2: setR('Prolog jest za krótki (min. 1 500 znaków).'), preset3: setR('Avatar nie spełnia zasad serwisu.')
+    };
+  }
+}
+window.__mountDC(Component, {});
+</script>
+</body>
+</html>

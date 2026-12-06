@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scena na telefonie</title>
+<!-- MageGuildWars · projekt UI v2 (inspiracja). Wygenerowane z canvasu: statyczne dane przykładowe, theme shadcn zinc + rose. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #FF2056;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#09090B;color:#FAFAFA;font-family:Geist,sans-serif;display:flex;flex-direction:column">
+
+<header style="flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.10)">
+<a href="location.html" aria-label="Wróć do Magnolii" style="width:40px;height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FAFAFA" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+<div style="flex:1;min-width:0"><p style="margin:0;font:500 10px 'Geist Mono',monospace;color:#9F9FA9">MAGNOLIA / PORT · IV</p><h1 style="margin:1px 0 0;font:700 17px Geist,sans-serif;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Mgła nad portem</h1></div>
+<span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:6px;background:rgba(94,233,181,.12);color:#5EE9B5;font-size:11px;font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:#5EE9B5"></span>trwa</span>
+</header>
+
+<div style="flex:1;overflow-y:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:16px">
+<div style="height:150px;flex:none;border-radius:14px;border:1px solid rgba(255,255,255,.10);background:repeating-linear-gradient(135deg,#24181D 0 12px,#1C1418 12px 24px);position:relative"><span style="position:absolute;right:10px;bottom:10px;font:10px 'Geist Mono',monospace;color:#9F9FA9">[ILUSTRACJA SCENY]</span></div>
+
+<div style="display:flex;align-items:center;gap:10px;font:500 10px 'Geist Mono',monospace;color:#FF637E"><span>2 NOWE</span><span style="flex:1;height:1px;background:#FF637E"></span></div>
+
+<article aria-label="Narracja Mistrza Gry" style="padding-left:14px;border-left:2px solid #FF637E">
+<p style="margin:0 0 6px;font:500 10px 'Geist Mono',monospace;color:#FF637E">NARRACJA · MG SELENE</p>
+<p style="margin:0;font-size:16px;line-height:1.7;font-style:italic">Światło gwiazd odsłoniło sylwetkę trójmasztowca bez bandery. Na pokładzie nie było nikogo, a jednak ster obracał się powoli.</p>
+</article>
+
+<article aria-label="Wpis: Mira Solvane" style="border-radius:14px;border:1px solid rgba(255,255,255,.10);background:#18181B">
+<div style="display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.10)">
+<span style="width:36px;height:42px;flex:none;border-radius:6px;background:repeating-linear-gradient(135deg,#24181D 0 5px,#1C1418 5px 10px)"></span>
+<div style="flex:1;min-width:0"><p style="margin:0;font-weight:700;font-size:15px">Mira Solvane</p><p style="margin:1px 0 0;font:500 10px 'Geist Mono',monospace;color:#9F9FA9">POZ. 9 · MAGIA ROŚLIN</p></div>
+<span style="font:10px 'Geist Mono',monospace;color:#9F9FA9">12 MIN</span>
+</div>
+<div style="padding:14px">
+<p style="margin:0 0 12px;font-size:16px;line-height:1.75">Mira przykucnęła przy krawędzi pomostu i położyła dłoń na omszałym palu. Drewno było ciepłe, jakby ktoś je przed chwilą dotykał.</p>
+<p style="margin:0;font-size:16px;line-height:1.75;font-weight:600;color:#FFA1AD">— Ten ster obraca się w rytm dzwonu. Słyszycie?</p>
+</div>
+</article>
+</div>
+
+<div style="flex:none;padding:10px 12px;border-top:1px solid rgba(255,255,255,.10);background:#18181B">
+<button onClick="{{ open }}" style="width:100%;height:48px;display:flex;align-items:center;gap:10px;padding:0 6px 0 4px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#09090B;color:#9F9FA9;font:14px Geist,sans-serif;cursor:pointer;text-align:left">
+<span style="width:36px;height:38px;flex:none;border-radius:6px;background:repeating-linear-gradient(135deg,#24181D 0 5px,#1C1418 5px 10px)"></span>
+<span style="flex:1">Napisz jako Aren Vale…</span>
+<span style="height:34px;padding:0 12px;border-radius:8px;background:#A50036;color:#FFF1F2;display:flex;align-items:center;font-weight:600;font-size:13px">Pisz</span>
+</button>
+</div>
+
+<nav aria-label="Główna" style="flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#09090B;border-top:1px solid rgba(255,255,255,.10);padding:4px 6px">
+<a href="home.html" style="height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#9F9FA9;text-decoration:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"></path></svg>Główna</a>
+<a href="location.html" style="height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#9F9FA9;text-decoration:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"></path></svg>Świat</a>
+<a href="sceneMobile.html" aria-current="page" style="height:52px;border-radius:8px;background:#27272A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#FAFAFA;font-weight:600;text-decoration:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FF637E" stroke-width="2" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a3 3 0 0 0-3 3"></path></svg>Sceny</a>
+<a href="characterSheet.html" style="height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#9F9FA9;text-decoration:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>Postać</a>
+<a href="grimoire.html" style="height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#9F9FA9;text-decoration:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path></svg>Grimuar</a>
+</nav>
+
+<template data-if="{{ composing }}">
+<div role="dialog" aria-label="Nowy wpis" style="position:absolute;inset:0;background:#09090B;display:flex;flex-direction:column">
+<div style="flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.10)">
+<button onClick="{{ close }}" style="height:38px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#FAFAFA;font:500 14px Geist,sans-serif;cursor:pointer">Anuluj</button>
+<p style="flex:1;margin:0;text-align:center;font-weight:600;font-size:15px">Nowy wpis</p>
+<button onClick="{{ close }}" style="height:38px;padding:0 14px;border:0;border-radius:8px;background:#A50036;color:#FFF1F2;font:600 14px Geist,sans-serif;cursor:pointer">Opublikuj</button>
+</div>
+<div style="flex:none;display:flex;gap:6px;padding:12px">
+<button aria-pressed="true" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 10px 0 3px;border-radius:8px;border:1px solid #FF637E;background:rgba(255,32,86,.14);color:#FAFAFA;font:600 13px Geist,sans-serif"><span style="width:30px;height:30px;border-radius:6px;background:repeating-linear-gradient(135deg,#24181D 0 5px,#1C1418 5px 10px)"></span>Aren Vale</button>
+<button aria-pressed="false" style="height:38px;display:flex;align-items:center;gap:8px;padding:0 10px 0 3px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#9F9FA9;font:500 13px Geist,sans-serif"><span style="width:30px;height:30px;border-radius:6px;background:#27272A"></span>Kaito</button>
+</div>
+<label for="mp" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Treść wpisu</label>
+<textarea id="mp" style="flex:1;margin:0 12px;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#18181B;color:#FAFAFA;font:16px/1.75 Geist,sans-serif;resize:none">Aren podszedł do krawędzi pomostu, wpatrując się w obracający się ster.
+
+— Jeśli nikt tam nie stoi, to kto steruje?</textarea>
+<div role="toolbar" aria-label="Formatowanie" style="flex:none;display:flex;align-items:center;gap:2px;padding:8px 10px;margin-top:10px;border-top:1px solid rgba(255,255,255,.10)">
+<button aria-label="Pogrubienie" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#FAFAFA;font:700 16px Geist,sans-serif">B</button>
+<button aria-label="Kursywa" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#FAFAFA;font:italic 16px Georgia,serif">I</button>
+<button aria-label="Kwestia dialogowa" style="width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#FAFAFA;font:600 18px Geist,sans-serif">—</button>
+<button style="height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:#FF637E;font:600 13px Geist,sans-serif">+ Zaklęcie</button>
+<span style="margin-left:auto;font:10px 'Geist Mono',monospace;color:#9F9FA9">22 SŁOWA</span>
+</div>
+</div>
+</template>
+</div>
+</template>
+<script>
+(function(){
+  var HOLE=/\{\{\s*([^}]+?)\s*\}\}/g;
+  function lookup(scope, path){
+    path=path.trim();
+    if(path==='true')return true; if(path==='false')return false; if(path==='null')return null;
+    if(/^-?\d+(\.\d+)?$/.test(path))return Number(path);
+    if(/^'.*'$/.test(path)||/^".*"$/.test(path))return path.slice(1,-1);
+    var parts=path.split('.'), v=scope;
+    for(var i=0;i<parts.length;i++){ if(v==null)return undefined; v=v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope){ return str.replace(HOLE,function(_,p){ var v=lookup(scope,p); return v==null?'':String(v); }); }
+  var BOOL={disabled:1,checked:1,hidden:1,selected:1,readonly:1,required:1,open:1};
+  function processAttrs(el, scope){
+    var attrs=Array.prototype.slice.call(el.attributes);
+    attrs.forEach(function(a){
+      if(a.name.indexOf('hint-')===0){ el.removeAttribute(a.name); return; }
+      if(a.value.indexOf('{{')<0) return;
+      var whole=a.value.trim().match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+      if(a.name.indexOf('on')===0){
+        el.removeAttribute(a.name);
+        var fn=whole?lookup(scope,whole[1]):null;
+        if(typeof fn==='function') el.addEventListener(a.name.slice(2), function(e){ if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault(); fn(e); });
+        return;
+      }
+      if(whole){
+        var v=lookup(scope,whole[1]);
+        if(BOOL[a.name]){ if(v) el.setAttribute(a.name,''); else el.removeAttribute(a.name); return; }
+        if(v===undefined||v===null||(v===false&&a.name.indexOf('aria-')!==0)){ el.removeAttribute(a.name); return; }
+        el.setAttribute(a.name,String(v)); return;
+      }
+      el.setAttribute(a.name, interp(a.value, scope));
+    });
+  }
+  function processChildren(parent, scope){
+    var kids=Array.prototype.slice.call(parent.childNodes);
+    kids.forEach(function(n){ processNode(n, scope); });
+  }
+  function processNode(n, scope){
+    if(n.nodeType===3){ if(n.nodeValue.indexOf('{{')>=0) n.nodeValue=interp(n.nodeValue,scope); return; }
+    if(n.nodeType!==1) return;
+    if(n.tagName==='TEMPLATE' && (n.hasAttribute('data-for')||n.hasAttribute('data-if'))){
+      var frag=document.createDocumentFragment();
+      if(n.hasAttribute('data-for')){
+        var m=n.getAttribute('data-for').match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+        var list=m?lookup(scope,m[1]):[]; var as=n.getAttribute('data-as')||'item';
+        (list||[]).forEach(function(item,i){
+          var s=Object.create(scope); s[as]=item; s.$index=i;
+          var c=n.content.cloneNode(true); processChildren(c,s); frag.appendChild(c);
+        });
+      } else {
+        var m2=n.getAttribute('data-if').match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+        if(m2&&lookup(scope,m2[1])){ var c2=n.content.cloneNode(true); processChildren(c2,scope); frag.appendChild(c2); }
+      }
+      n.parentNode.replaceChild(frag,n); return;
+    }
+    processAttrs(n, scope);
+    if(n.tagName==='TEMPLATE'){ processChildren(n.content, scope); return; }
+    processChildren(n, scope);
+  }
+  window.DCLogic=function(props){ this.props=props||{}; this.state={}; };
+  window.DCLogic.prototype.setState=function(p){ Object.assign(this.state, typeof p==='function'?p(this.state):p); this.__render&&this.__render(); };
+  window.DCLogic.prototype.forceUpdate=function(){ this.__render&&this.__render(); };
+  window.__mountDC=function(Component, props){
+    var tpl=document.getElementById('dc-template'), root=document.getElementById('dc-root');
+    var inst=new Component(props);
+    inst.__render=function(){
+      var y=window.scrollY;
+      var vals=inst.renderVals?inst.renderVals():{};
+      var c=tpl.content.cloneNode(true); processChildren(c, vals);
+      root.innerHTML=''; root.appendChild(c); window.scrollTo(0,y);
+    };
+    inst.__render();
+    if(inst.componentDidMount) inst.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { composing: false }; }
+  renderVals() {
+    return { composing: this.state.composing, open: () => this.setState({ composing: true }), close: () => this.setState({ composing: false }) };
+  }
+}
+window.__mountDC(Component, {});
+</script>
+</body>
+</html>

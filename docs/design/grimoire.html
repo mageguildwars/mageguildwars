@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grimuar: Magia Ognia</title>
+<!-- MageGuildWars · projekt UI v2 (inspiracja). Wygenerowane z canvasu: statyczne dane przykładowe, theme shadcn zinc + rose. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #FF2056;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="background:{{ t.bg }};color:{{ t.fg }};font-family:Geist,sans-serif;min-height:100vh">
+
+<header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid {{ t.border }}">
+<a href="home.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px"><span style="width:28px;height:28px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};display:flex;align-items:center;justify-content:center;font:600 13px 'Geist Mono',monospace">MG</span>MageGuildWars</a>
+<nav aria-label="Główna" style="display:flex;flex-wrap:wrap;gap:2px;flex:1 1 auto;font-size:14px;font-weight:500">
+<a href="home.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Świat</a>
+<a href="location.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Sceny</a>
+<a href="characterSheet.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Postacie</a>
+<a href="grimoire.html" aria-current="page" style="padding:8px 12px;border-radius:8px;text-decoration:none;background:{{ t.inner }}">Grimuar</a>
+</nav>
+<button onClick="{{ toggle }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 13px Geist,sans-serif;cursor:pointer">{{ themeLabel }}</button>
+</header>
+
+<section style="background-image:linear-gradient({{ t.grid }} 1px,transparent 1px),linear-gradient(90deg,{{ t.grid }} 1px,transparent 1px);background-size:64px 64px;border-bottom:1px solid {{ t.border }}">
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;padding:40px clamp(16px,4vw,48px) 28px">
+<div><p style="margin:0;font:500 12px 'Geist Mono',monospace;color:{{ t.muted }}">KATALOG · JEDNO ŹRÓDŁO PRAWDY</p><h1 style="margin:10px 0 0;font:800 clamp(48px,6vw,84px)/.92 Geist,sans-serif;letter-spacing:-.05em">Grimuar</h1></div>
+<div style="display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }}">
+<span style="width:44px;height:52px;border-radius:8px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 6px,{{ t.artB }} 6px 12px)"></span>
+<span><span style="display:block;font-weight:700">Aren Vale</span><span style="display:block;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">POZ. 14 · FAIRY TAIL</span></span>
+<span style="padding-left:16px;border-left:1px solid {{ t.border }}"><span style="display:block;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">PD DO WYDANIA</span><span style="font:800 26px Geist,sans-serif;letter-spacing:-.02em;color:{{ t.accent }}">{{ pdLeft }}</span></span>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:0 clamp(16px,4vw,48px);border-top:1px solid {{ t.border }};background:{{ t.card }}">
+<nav aria-label="Katalogi" style="display:flex;gap:4px;flex:1 1 auto;flex-wrap:wrap">
+<a href="#" aria-current="page" style="padding:14px 12px;text-decoration:none;font-size:14px;font-weight:600;border-bottom:2px solid {{ t.accent }}">Magie i zaklęcia</a>
+<a href="#" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Umiejętności</a>
+<a href="#" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Profesje</a>
+<a href="#" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Przedmioty</a>
+</nav>
+<label for="gq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Szukaj w grimuarze</label>
+<input id="gq" placeholder="Szukaj magii lub zaklęcia" style="width:260px;max-width:100%;height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:transparent;color:{{ t.fg }};font:14px Geist,sans-serif">
+<a href="#" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};text-decoration:none;font-size:13px;font-weight:500">+ Nowa treść</a>
+</div>
+</section>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding:32px clamp(16px,4vw,48px) 64px">
+<nav aria-label="Magie" style="flex:1 1 220px;min-width:0;max-width:260px;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};overflow:hidden">
+<p style="margin:0;padding:12px 14px;border-bottom:1px solid {{ t.border }};font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">MAGIE · 4</p>
+<template data-for="{{ magics }}" data-as="m">
+<a href="#" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid {{ t.border }};border-left:3px solid {{ m.bar }};background:{{ m.bg }};text-decoration:none"><span style="font-weight:600;font-size:14px;color:{{ m.fg }}">{{ m.name }}</span><span style="font:500 10px 'Geist Mono',monospace;color:{{ m.stColor }}">{{ m.state }}</span></a>
+</template>
+</nav>
+
+<section aria-label="Magia Ognia" style="flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;gap:16px;align-items:stretch;flex-wrap:wrap">
+<div style="flex:0 0 180px;min-height:140px;border-radius:14px;border:1px solid {{ t.border }};background:repeating-linear-gradient(135deg,{{ t.artA }} 0 12px,{{ t.artB }} 12px 24px);position:relative"><span style="position:absolute;left:10px;bottom:10px;font:10px 'Geist Mono',monospace;color:{{ t.muted }}">[GRAFIKA]</span></div>
+<div style="flex:1 1 280px;min-width:0"><p style="margin:0;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">MAGIA ŻYWIOŁU · PUBLICZNA</p><h2 style="margin:6px 0 0;font:800 44px/1 Geist,sans-serif;letter-spacing:-.04em">Magia Ognia</h2><p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:{{ t.muted }};max-width:520px">Płomień jako przedłużenie woli. Pięć poziomów, osiem zaklęć. Masz poziom III i pięć zaklęć.</p></div>
+</div>
+
+<div style="border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};padding:20px;overflow-x:auto">
+<div style="position:relative;min-width:600px">
+<div aria-hidden="true" style="position:absolute;left:10%;right:10%;top:23px;height:2px;background:{{ t.inner }}"><div style="width:50%;height:100%;background:{{ t.accent }}"></div></div>
+<div style="position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px">
+<template data-for="{{ tiers }}" data-as="c">
+<div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+<button onClick="{{ c.node.pick }}" aria-pressed="{{ c.node.sel }}" aria-label="{{ c.node.aria }}" style="width:48px;height:48px;border-radius:10px;cursor:pointer;background:{{ c.node.bg }};border:{{ c.node.border }};color:{{ c.node.fg }};box-shadow:{{ c.node.ring }};font:700 15px 'Geist Mono',monospace">{{ c.roman }}</button>
+<span style="font:500 10px 'Geist Mono',monospace;color:{{ t.muted }}">{{ c.node.sub }}</span>
+<template data-for="{{ c.spells }}" data-as="s">
+<button onClick="{{ s.pick }}" aria-pressed="{{ s.sel }}" style="width:100%;min-height:52px;padding:10px;border-radius:10px;cursor:pointer;text-align:left;background:{{ s.bg }};border:{{ s.border }};color:{{ s.fg }};box-shadow:{{ s.ring }};font:600 13px Geist,sans-serif">{{ s.name }}<span style="display:block;margin-top:2px;font:500 10px 'Geist Mono',monospace;opacity:.85">{{ s.sub }}</span></button>
+</template>
+</div>
+</template>
+</div>
+</div>
+</div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:{{ t.muted }}">
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:{{ t.inner }};border:1px solid {{ t.border }}"></span>masz</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;border:2px solid {{ t.accent }}"></span>możesz kupić</span>
+<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;border:1.5px dashed {{ t.muted }}"></span>brakuje wymagań</span>
+<span>Na telefonie poziomy układają się pionowo.</span>
+</div>
+</section>
+
+<aside aria-label="Szczegóły" style="flex:1 1 320px;min-width:0;max-width:380px;border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};overflow:hidden">
+<div style="height:140px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 10px,{{ t.artB }} 10px 20px);position:relative"><span style="position:absolute;right:10px;bottom:10px;font:10px 'Geist Mono',monospace;color:{{ t.muted }}">[GALERIA · 1/3]</span></div>
+<div style="padding:18px;display:flex;flex-direction:column;gap:14px">
+<div><p style="margin:0;font:500 11px 'Geist Mono',monospace;color:{{ t.accent }}">{{ d.kind }}</p><h3 style="margin:4px 0 0;font:800 26px Geist,sans-serif;letter-spacing:-.03em">{{ d.name }}</h3></div>
+<p style="margin:0;font-size:14px;line-height:1.65;color:{{ t.muted }}">{{ d.desc }}</p>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:10px;background:{{ t.inner }}"><span style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">KOSZT</span><strong style="font:800 22px Geist,sans-serif;color:{{ t.accent }}">{{ d.cost }}</strong></div>
+<template data-if="{{ d.hasReq }}">
+<div><p style="margin:0 0 8px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">WYMAGANIA · WSZYSTKIE NARAZ</p>
+<ul style="list-style:none;margin:0;padding:0;border:1px solid {{ t.border }};border-radius:10px;font-size:13px">
+<template data-for="{{ d.req }}" data-as="r">
+<li style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid {{ t.border }}"><span style="width:18px;height:18px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border-radius:{{ r.radius }};background:{{ r.bg }};border:{{ r.border }};color:{{ r.fg }}">{{ r.icon }}</span><span style="flex:1">{{ r.text }}</span><span style="font:500 10px 'Geist Mono',monospace;color:{{ r.fg }}">{{ r.state }}</span></li>
+</template>
+</ul></div>
+</template>
+<template data-if="{{ d.blocked }}">
+<div role="note" style="padding:12px 14px;border-radius:10px;border:1px solid {{ t.destBorder }};background:{{ t.destSoft }};font-size:13px;line-height:1.55"><strong style="display:block;margin-bottom:2px;color:{{ t.dest }}">Dlaczego jeszcze nie możesz?</strong>{{ d.why }}</div>
+</template>
+<button onClick="{{ d.act }}" disabled="{{ d.disabled }}" style="height:44px;border:0;border-radius:8px;font:600 14px Geist,sans-serif;cursor:pointer;background:{{ d.btnBg }};color:{{ d.btnFg }}">{{ d.btn }}</button>
+</div>
+</aside>
+</div>
+</div>
+</template>
+<script>
+(function(){
+  var HOLE=/\{\{\s*([^}]+?)\s*\}\}/g;
+  function lookup(scope, path){
+    path=path.trim();
+    if(path==='true')return true; if(path==='false')return false; if(path==='null')return null;
+    if(/^-?\d+(\.\d+)?$/.test(path))return Number(path);
+    if(/^'.*'$/.test(path)||/^".*"$/.test(path))return path.slice(1,-1);
+    var parts=path.split('.'), v=scope;
+    for(var i=0;i<parts.length;i++){ if(v==null)return undefined; v=v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope){ return str.replace(HOLE,function(_,p){ var v=lookup(scope,p); return v==null?'':String(v); }); }
+  var BOOL={disabled:1,checked:1,hidden:1,selected:1,readonly:1,required:1,open:1};
+  function processAttrs(el, scope){
+    var attrs=Array.prototype.slice.call(el.attributes);
+    attrs.forEach(function(a){
+      if(a.name.indexOf('hint-')===0){ el.removeAttribute(a.name); return; }
+      if(a.value.indexOf('{{')<0) return;
+      var whole=a.value.trim().match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+      if(a.name.indexOf('on')===0){
+        el.removeAttribute(a.name);
+        var fn=whole?lookup(scope,whole[1]):null;
+        if(typeof fn==='function') el.addEventListener(a.name.slice(2), function(e){ if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault(); fn(e); });
+        return;
+      }
+      if(whole){
+        var v=lookup(scope,whole[1]);
+        if(BOOL[a.name]){ if(v) el.setAttribute(a.name,''); else el.removeAttribute(a.name); return; }
+        if(v===undefined||v===null||(v===false&&a.name.indexOf('aria-')!==0)){ el.removeAttribute(a.name); return; }
+        el.setAttribute(a.name,String(v)); return;
+      }
+      el.setAttribute(a.name, interp(a.value, scope));
+    });
+  }
+  function processChildren(parent, scope){
+    var kids=Array.prototype.slice.call(parent.childNodes);
+    kids.forEach(function(n){ processNode(n, scope); });
+  }
+  function processNode(n, scope){
+    if(n.nodeType===3){ if(n.nodeValue.indexOf('{{')>=0) n.nodeValue=interp(n.nodeValue,scope); return; }
+    if(n.nodeType!==1) return;
+    if(n.tagName==='TEMPLATE' && (n.hasAttribute('data-for')||n.hasAttribute('data-if'))){
+      var frag=document.createDocumentFragment();
+      if(n.hasAttribute('data-for')){
+        var m=n.getAttribute('data-for').match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+        var list=m?lookup(scope,m[1]):[]; var as=n.getAttribute('data-as')||'item';
+        (list||[]).forEach(function(item,i){
+          var s=Object.create(scope); s[as]=item; s.$index=i;
+          var c=n.content.cloneNode(true); processChildren(c,s); frag.appendChild(c);
+        });
+      } else {
+        var m2=n.getAttribute('data-if').match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+        if(m2&&lookup(scope,m2[1])){ var c2=n.content.cloneNode(true); processChildren(c2,scope); frag.appendChild(c2); }
+      }
+      n.parentNode.replaceChild(frag,n); return;
+    }
+    processAttrs(n, scope);
+    if(n.tagName==='TEMPLATE'){ processChildren(n.content, scope); return; }
+    processChildren(n, scope);
+  }
+  window.DCLogic=function(props){ this.props=props||{}; this.state={}; };
+  window.DCLogic.prototype.setState=function(p){ Object.assign(this.state, typeof p==='function'?p(this.state):p); this.__render&&this.__render(); };
+  window.DCLogic.prototype.forceUpdate=function(){ this.__render&&this.__render(); };
+  window.__mountDC=function(Component, props){
+    var tpl=document.getElementById('dc-template'), root=document.getElementById('dc-root');
+    var inst=new Component(props);
+    inst.__render=function(){
+      var y=window.scrollY;
+      var vals=inst.renderVals?inst.renderVals():{};
+      var c=tpl.content.cloneNode(true); processChildren(c, vals);
+      root.innerHTML=''; root.appendChild(c); window.scrollTo(0,y);
+    };
+    inst.__render();
+    if(inst.componentDidMount) inst.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { theme: null, sel: 'L4', bought: {} }; }
+  renderVals() {
+    const dark = (this.state.theme ?? this.props.motyw ?? 'ciemny') === 'ciemny';
+    const t = dark ? {
+      bg:'#09090B', card:'#18181B', inner:'#27272A', fg:'#FAFAFA', muted:'#9F9FA9', border:'rgba(255,255,255,.10)',
+      primary:'#A50036', primaryFg:'#FFF1F2', accent:'#FF637E', accentSoft:'rgba(255,32,86,.14)', artA:'#24181D', artB:'#1C1418', ok:'#5EE9B5', okSoft:'rgba(94,233,181,.12)', dest:'#FF6467', destSoft:'rgba(255,100,103,.08)', destBorder:'rgba(255,100,103,.3)', grid:'rgba(255,255,255,.035)'
+    } : {
+      bg:'#FFFFFF', card:'#FFFFFF', inner:'#F4F4F5', fg:'#09090B', muted:'#71717B', border:'#E4E4E7',
+      primary:'#C70036', primaryFg:'#FFF1F2', accent:'#C70036', accentSoft:'rgba(236,0,63,.08)', artA:'#F6DCE1', artB:'#F1CDD4', ok:'#007A55', okSoft:'#ECFDF5', dest:'#C10007', destSoft:'#FEF2F2', destBorder:'#FFC9C9', grid:'rgba(9,9,11,.05)'
+    };
+    const pd = 460 - (this.state.bought.bicz ? 180 : 0);
+    const R = (text, ok, state) => ({ text, state: state || (ok ? 'OK' : 'BRAK'), icon: ok ? '✓' : '×', radius: ok ? '50%' : '4px', bg: ok ? t.okSoft : 'transparent', border: ok ? '0' : '1.5px dashed ' + t.dest, fg: ok ? t.ok : t.dest });
+    const I = {
+      L1:{kind:'POZIOM MAGII I',name:'Ogień · I',st:'own',cost:'—',desc:'Podstawy władania płomieniem: rozpalanie, gaszenie, ogrzewanie dłoni.',req:[]},
+      L2:{kind:'POZIOM MAGII II',name:'Ogień · II',st:'own',cost:'—',desc:'Płomień przyjmuje kształt: tarcze, pociski, bicze.',req:[]},
+      L3:{kind:'POZIOM MAGII III',name:'Ogień · III',st:'own',cost:'—',desc:'Ogień słucha głosu. Zaklęcia obszarowe.',req:[]},
+      L4:{kind:'POZIOM MAGII IV',name:'Ogień · IV',st:'lock',cost:'500 PD',desc:'Płomień, który nie gaśnie w wodzie. Otwiera drogę do najpotężniejszych zaklęć ognia.',
+        req:[R('Posiada: Magia Ognia III',true),R('Poziom postaci ≥ 15',false,'MASZ 14'),R('500 PD do wydania',pd>=500,pd>=500?'':'MASZ '+pd)],
+        why:'Brakuje 1 poziomu postaci i '+Math.max(0,500-pd)+' PD. Najbliżej: zakończ scenę „Mgła nad portem”, MG przyznaje PD po rozdziale.'},
+      L5:{kind:'POZIOM MAGII V',name:'Ogień · V',st:'lock',cost:'900 PD',desc:'Ogień odrodzenia.',req:[R('Posiada: Magia Ognia IV',false),R('Tytuł: Pogromca Wyrmów',false),R('Poziom postaci ≥ 20',false,'MASZ 14')],why:'Najpierw odblokuj poziom IV i zdobądź tytuł w wydarzeniu MG.'},
+      piesc:{kind:'ZAKLĘCIE · POZ. 2 Z 3',name:'Ognista Pięść',st:'own',cost:'—',desc:'Cios wzmocniony płomieniem. Na poziomie 3 podpala cel.',req:[]},
+      iskra:{kind:'ZAKLĘCIE',name:'Iskra',st:'own',cost:'—',desc:'Drobny płomyk do rozpalania i sygnałów.',req:[]},
+      tarcza:{kind:'ZAKLĘCIE',name:'Płonąca Tarcza',st:'own',cost:'—',desc:'Ściana żaru pochłaniająca pociski.',req:[]},
+      bicz:{kind:'ZAKLĘCIE',name:'Ognisty Bicz',st:this.state.bought.bicz?'own':'buy',cost:'180 PD',desc:'Płonąca smuga, która chwyta i przyciąga.',req:[R('Posiada: Magia Ognia II',true),R('180 PD do wydania',true)]},
+      ryk:{kind:'ZAKLĘCIE · POZ. 3',name:'Ryk Kuźni',st:'own',cost:'—',desc:'Fala gorąca odpychająca wszystkich wokół.',req:[]},
+      fala:{kind:'ZAKLĘCIE',name:'Nieugaszona Fala',st:'lock',cost:'320 PD',desc:'Fala ognia płynąca po wodzie.',req:[R('Posiada: Magia Ognia IV',false)],why:'Zaklęcie należy do poziomu IV magii.'},
+      feniks:{kind:'ZAKLĘCIE',name:'Feniks',st:'lock',cost:'600 PD',desc:'Odrodzenie z popiołów raz na scenę.',req:[R('Posiada: Magia Ognia V',false)],why:'Zaklęcie należy do poziomu V magii.'}
+    };
+    const sel = this.state.sel;
+    const look = (id, node) => {
+      const it = I[id], st = it.st;
+      return { name: it.name, sel: sel===id,
+        bg: st==='own' ? (node ? t.primary : t.inner) : (st==='buy' ? t.accentSoft : 'transparent'),
+        fg: st==='own' ? (node ? t.primaryFg : t.fg) : (st==='buy' ? t.accent : t.muted),
+        border: st==='own' ? '1px solid ' + (node ? t.primary : t.border) : (st==='buy' ? '2px solid ' + t.accent : '1.5px dashed ' + t.muted),
+        ring: sel===id ? '0 0 0 2px ' + t.card + ', 0 0 0 4px ' + t.fg : 'none',
+        sub: st==='own' ? 'MASZ' : (st==='buy' ? it.cost : 'ZABLOKOWANE'),
+        aria: it.name + ', ' + (st==='own' ? 'posiadane' : st==='buy' ? 'do kupienia' : 'zablokowane'),
+        pick: () => this.setState({ sel: id }) };
+    };
+    const tiers = [['I','L1',['piesc','iskra']],['II','L2',['tarcza','bicz']],['III','L3',['ryk']],['IV','L4',['fala']],['V','L5',['feniks']]]
+      .map(([roman, n, sp]) => ({ roman, node: look(n, true), spells: sp.map(x => look(x, false)) }));
+    const it = I[sel], st = it.st;
+    const d = { ...it, hasReq: it.req.length > 0, blocked: st==='lock', why: it.why || '',
+      btn: st==='own' ? 'Posiadasz' : (st==='buy' ? 'Odblokuj za ' + it.cost : 'Niedostępne'),
+      disabled: st !== 'buy', btnBg: st==='buy' ? t.primary : t.inner, btnFg: st==='buy' ? t.primaryFg : t.muted,
+      act: () => { if (sel === 'bicz') this.setState({ bought: { bicz: true } }); } };
+    return {
+      t, tiers, d, pdLeft: String(pd),
+      magics: [
+        { name:'Magia Ognia', state:'MASZ', stColor: t.accent, bg: t.inner, bar: t.accent, fg: t.fg },
+        { name:'Gwiezdne Klucze', state:'DOSTĘPNA', stColor: t.ok, bg:'transparent', bar:'transparent', fg: t.fg },
+        { name:'Magia Roślin', state:'DOSTĘPNA', stColor: t.ok, bg:'transparent', bar:'transparent', fg: t.fg },
+        { name:'Smocza Magia Zabójców', state:'ZABLOKOWANA', stColor: t.muted, bg:'transparent', bar:'transparent', fg: t.muted }
+      ],
+      themeLabel: dark ? 'Jasny motyw' : 'Ciemny motyw',
+      toggle: () => this.setState({ theme: dark ? 'jasny' : 'ciemny' })
+    };
+  }
+}
+window.__mountDC(Component, {"motyw": "ciemny"});
+</script>
+</body>
+</html>
