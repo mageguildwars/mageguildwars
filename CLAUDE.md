@@ -135,6 +135,28 @@ Reguły, które najłatwiej złamać przez przypadek. Szczegóły, przykłady i 
 
 ---
 
+## Design — inspiracja, nie wzorzec
+
+[`docs/design/`](docs/design/index.html) to statyczne makiety HTML ekranów (strona główna, lokacja, scena, karta postaci, grimuar, kreator, panel moderacji, tokeny). Pokazują **kierunek wizualny**, w którym ma iść nasz UI — **nie są specyfikacją do przepisania 1:1**.
+
+Bierzemy z nich:
+
+- klimat i hierarchię wizualną: duże nagłówki z ujemnym trackingiem, etykiety w kroju mono (numery sekcji, daty świata gry, liczniki), oszczędne akcenty w kolorze rose,
+- wzorce prezentacji danych: statusy kart postaci, pigułki statystyk i PD, listy wymagań (spełnione / niespełnione), nagłówki sekcji,
+- ogólny układ ekranów i sposób grupowania informacji.
+
+Nie bierzemy:
+
+- **kodu** — makiety mają inline style, kolory hex, fonty z Google Fonts i własny silnik szablonów w JS. U nas wygląd budują komponenty shadcn/ui, klasy Tailwind i tokeny z `apps/web/src/app/globals.css` (motyw zinc + rose jest już tam wdrożony),
+- **treści i funkcjonalności** — dane są przykładowe, a o tym, jakie pola, akcje i uprawnienia ma ekran, decyduje specyfikacja w `docs/` (model danych, macierz uprawnień). Gdy makieta jej przeczy, wygrywa specyfikacja; rozbieżność warta decyzji trafia do `docs/open-questions.md`,
+- **nowych tokenów na własną rękę** — kolor lub wartość spoza `globals.css` dodajemy dopiero po uzgodnieniu.
+
+**Akcent w tekście i ikonach to `text-accent-text`**, nie `text-primary`: w ciemnym motywie `--primary` (rose-800) jest za ciemny na tekst, więc `--accent-text` ma rose-700 w jasnym i rose-400 w ciemnym. `primary` zostaje dla wypełnień (przyciski, tła). Nie myl go z `--accent` z shadcn — to szare tło hover/zaznaczenia.
+
+Nowy ekran projektujemy w duchu makiet: zajrzyj do najbliższej z nich, ale złóż widok z naszych komponentów zgodnie z regułami frontendu.
+
+---
+
 ## Czego NIE robić
 
 ### Kod

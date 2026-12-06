@@ -5,3 +5,6 @@ pnpm-lock.yaml
 **/coverage
 **/next-env.d.ts
 packages/db/drizzle
+
+# Design mockups — kept as delivered, not our code
+docs/design
