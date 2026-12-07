@@ -30,5 +30,7 @@
 | Zarządzanie zaklęciami (cudzymi)                | `character.edit.spells.other`      |       ❌        |  ❌   |     ❌     |    ❌     |      ✅       |    ❌     |
 | Zarządzanie umiejętnościami (cudzymi)           | `character.edit.skills.other`      |       ❌        |  ❌   |     ❌     |    ❌     |      ✅       |    ❌     |
 | Edycja statystyk (cudzych)                      | `character.edit.stats.other`       |       ❌        |  ❌   |     ❌     |    ❌     |      ✅       |    ❌     |
+| **LOKACJE**                                     |                                    |                 |       |            |           |               |           |
+| Podgląd wszystkich lokacji „tylko dla członków" | `location.view.guild_restricted`   |       ❌        |  ❌   |     ✅     |    ✅     |      ✅       |    ❌     |
 
 **Powiązane:** [roles.md](roles.md) · [model.md](model.md) · [Character](../data-model/character.md)

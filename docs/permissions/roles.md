@@ -16,7 +16,7 @@
 - **Nowy użytkownik** staje się **Graczem** po zatwierdzeniu Karty Postaci przez Moderatora lub Administratora.
 - **Zbanowany** traci wszystkie uprawnienia akcji (także na własnych postaciach i nadane indywidualnie), zachowując jedynie dostęp do odczytu treści publicznych i własnych kart postaci (w tym szkiców).
 - **Moderator** i **Administrator** to konta specjalne — nie mogą posiadać postaci.
-- **Mistrz Gry** gra postaciami jak Gracz i dodatkowo prowadzi sesje.
+- **Mistrz Gry** gra postaciami jak Gracz i dodatkowo prowadzi sesje — także w lokacjach „tylko dla członków" dowolnej gildii, bez postaci w tej gildii.
 - „Owner" to potoczne określenie Administratora — nie jest osobną rolą.
 - Macierz będzie rozbudowywana wraz z kolejnymi sekcjami specyfikacji.
 

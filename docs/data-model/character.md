@@ -51,4 +51,6 @@ draft → pending → approved
 - `approved` — zatwierdzona, publicznie widoczna
 - `rejected` — odrzucona z powodem, gracz może ją poprawić i ponownie złożyć
 
+Gracz sam wybiera gildię i pozostałe elementy karty, ale **obowiązują one dopiero po zatwierdzeniu** przez Moderatora lub Administratora. Przykład: gildia wpisana w niezatwierdzonej karcie nie daje dostępu do jej ukrytych lokacji.
+
 **Powiązane:** [User](user.md) · [Guild](guild.md) · [Title](title.md) · [Magic](magic.md) · [Spell](spell.md) · [Skill](skill.md) · [Item](item.md) · [Profession](profession.md) · [Macierz uprawnień](../permissions/matrix.md)

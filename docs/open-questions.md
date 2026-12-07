@@ -16,7 +16,11 @@ Na start sekrety są w plikach `.env` (lokalnie) i zmiennych platformy deploymen
 
 ## Encja `Location`
 
-Lokacje / wątki forum nie są jeszcze opisane. Ustalone: gildia ma własne lokacje, domyślnie otwarte; lokacja może być oznaczona „tylko dla członków gildii" (dla innych ukryta/zamknięta) — patrz [guild.md](data-model/guild.md). Do opracowania: pola, hierarchia lokacji, wątki, posty.
+Lokacje / wątki forum nie są jeszcze opisane. Ustalone: gildia ma własne lokacje, domyślnie otwarte; lokacja może być oznaczona „tylko dla członków gildii" (dla innych ukryta/zamknięta) — patrz [guild.md](data-model/guild.md). Do opracowania: pola, hierarchia lokacji, wątki, posty. Także: jak gracz wybiera aktywną postać i gdzie ją zapamiętujemy oraz jak w lokacjach piszą Mistrz Gry bez postaci w gildii i konta bez postaci (Moderator, Administrator).
+
+## Zmiany w zatwierdzonej karcie postaci
+
+Wybory gracza obowiązują dopiero po [zatwierdzeniu](data-model/character.md#cykl-życia-karty-postaci), ale cykl życia nie opisuje zmian w karcie już zatwierdzonej (np. gildii): czy karta wraca do `pending`, czy zatwierdzana jest sama zmiana, a postać gra dalej na starych danych.
 
 ## CORS w API
 

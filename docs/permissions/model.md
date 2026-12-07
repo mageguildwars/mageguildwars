@@ -23,6 +23,12 @@ Konwencja zakresu:
 
 ---
 
+## Konto jest nadrzędne wobec postaci
+
+Uprawnienia należą do **konta**; postacie są przypisane do konta. To, co wynika z konta, ma pierwszeństwo przed tym, co wynika z postaci: ban konta blokuje wszystkie jego postacie, a uprawnienie konta może otworzyć dostęp, którego sama postać by nie dała.
+
+---
+
 ## Warstwa 1 — Rola systemowa
 
 Fundament systemu. Każdy użytkownik ma dokładnie jedną rolę (spośród 6 zdefiniowanych). Rola przypisuje bazowy zestaw uprawnień.
@@ -63,6 +69,16 @@ Przykłady zastosowania: zaufany gracz z dostępem do jednej funkcji GM bez zmia
 
 - **Tytuł** to wyłącznie napis przypisany do postaci ([Title](../data-model/title.md)) — nie odblokowuje żadnych funkcji.
 - **Gildia** to przynależność fabularna postaci (`character.guild_id`, [Guild](../data-model/guild.md)) — nie jest rolą ani zestawem uprawnień. Nie ma panelu zarządzania gildią ani rang z uprawnieniami.
-- Jedyne miejsce, gdzie gildia wpływa na dostęp: lokacja gildii oznaczona jako „tylko dla członków" — pisać (i widzieć ją) mogą tylko postacie z tej gildii. Sprawdzane relacją danych `character.guild_id === location.guild_id`, nie uprawnieniem systemowym.
+- Jedyne miejsce, gdzie gildia wpływa na dostęp: lokacja gildii oznaczona jako „tylko dla członków" (patrz niżej).
+
+---
+
+## Lokacje „tylko dla członków"
+
+Dostęp rozstrzygany od góry:
+
+1. Konto zbanowane → tylko treści publiczne, niezależnie od postaci.
+2. Konto z uprawnieniem `location.view.guild_restricted` → widzi wszystkie takie lokacje.
+3. W pozostałych przypadkach decyduje **aktywna (wybrana) postać** konta: musi mieć status `approved` i spełniać `character.guild_id === location.guild_id`. Inne postacie tego konta się nie liczą.
 
 **Powiązane:** [roles.md](roles.md) · [matrix.md](matrix.md) · [Permission / Role](../data-model/permission.md) · [User](../data-model/user.md)
