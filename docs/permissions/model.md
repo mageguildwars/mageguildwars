@@ -43,15 +43,18 @@ granted        → true = dodane / false = odebrane
 
 Przykłady zastosowania: zaufany gracz z dostępem do jednej funkcji GM bez zmiany roli; gracz z odebranym prawem do tworzenia wątków bez banowania.
 
+**Ban ma pierwszeństwo przed nadanymi wyjątkami:** na zbanowanym koncie `granted = true` nie działa. Rekordy zostają w bazie i obowiązują ponownie po zmianie roli.
+
 ---
 
 ## Priorytet decyzji (pełny)
 
 ```
-1. user_permissions.granted = true   → ✅ zawsze tak  (najwyższy priorytet)
-2. user_permissions.granted = false  → ❌ zawsze nie  (blokada nie do ominięcia)
-3. brak override → sprawdź rolę systemową
-4. brak w roli   → ❌ odmowa
+1. user_permissions.granted = false  → ❌ zawsze nie  (blokada nie do ominięcia)
+2. rola Zbanowany                    → decyduje wyłącznie rola
+3. user_permissions.granted = true   → ✅ tak
+4. brak override → sprawdź rolę systemową
+5. brak w roli   → ❌ odmowa
 ```
 
 ---

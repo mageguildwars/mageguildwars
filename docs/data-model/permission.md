@@ -7,7 +7,7 @@ Encje systemu uprawnień. Zasady działania: [model.md](../permissions/model.md)
 | `Permission`     | Słownik pojedynczych akcji możliwych w systemie (np. `character.edit.basic.own`). Nie należy do nikogo. |
 | `Role`           | Nazwany zestaw uprawnień. Każdy użytkownik ma dokładnie jedną rolę.                                     |
 | `RolePermission` | Tabela łącząca rolę z uprawnieniami — jej zawartość to [macierz uprawnień](../permissions/matrix.md).   |
-| `UserPermission` | Wyjątek dla konkretnego użytkownika: nadaje lub odbiera jedno uprawnienie niezależnie od roli.          |
+| `UserPermission` | Wyjątek dla użytkownika: nadaje lub odbiera jedno uprawnienie niezależnie od roli (poza banem).         |
 
 ## Role
 

@@ -9,12 +9,12 @@
 | 3   | **Mistrz Gry (GM)** | Rozszerzenie roli Gracza o funkcjonalności prowadzenia sesji: tworzenie wydarzeń fabularnych, zarządzanie NPC, kontrola wątków narracyjnych. |
 | 4   | **Moderator**       | Odpowiada za moderację użytkowników oraz zarządzanie wątkami i lokacjami w systemie.                                                         |
 | 5   | **Administrator**   | Pełna władza nad systemem — dostęp do wszystkich funkcji bez ograniczeń.                                                                     |
-| 6   | **Zbanowany**       | Dostęp wyłącznie do podglądu publicznych sekcji. Żadne akcje nie są możliwe.                                                                 |
+| 6   | **Zbanowany**       | Tylko podgląd publicznych sekcji i własnych kart postaci. Nie może grać (RP) ani wykonywać żadnych akcji.                                    |
 
 ## Uwagi do ról
 
 - **Nowy użytkownik** staje się **Graczem** po zatwierdzeniu Karty Postaci przez Moderatora lub Administratora.
-- **Zbanowany** traci wszystkie uprawnienia akcji, zachowując jedynie dostęp do odczytu treści publicznych.
+- **Zbanowany** traci wszystkie uprawnienia akcji (także na własnych postaciach i nadane indywidualnie), zachowując jedynie dostęp do odczytu treści publicznych i własnych kart postaci (w tym szkiców).
 - **Moderator** i **Administrator** to konta specjalne — nie mogą posiadać postaci.
 - **Mistrz Gry** gra postaciami jak Gracz i dodatkowo prowadzi sesje.
 - „Owner" to potoczne określenie Administratora — nie jest osobną rolą.
