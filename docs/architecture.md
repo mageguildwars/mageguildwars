@@ -76,6 +76,12 @@ docs/           dokumentacja projektu
 - Podział plików env: root `.env` — docker-compose i `drizzle-kit` (`packages/db`); `apps/api/.env` — API. Oba mają `.env.example` z bezpiecznymi wartościami lokalnymi.
 - API: `ConfigModule` z walidacją `zod` (`apps/api/src/config/env.schema.ts`) — błędny lub brakujący env zatrzymuje start. Połączenie z bazą udostępnia globalny `DatabaseModule` pod tokenem `DRIZZLE`; pula `pg` jest zamykana przy `onApplicationShutdown`.
 
+## Uwierzytelnianie
+
+- **Sesje w PostgreSQL**, identyfikator w ciasteczku `httpOnly`. Ban i wylogowanie działają od razu — dlatego sesje zamiast JWT.
+- API wysyła e-maile: potwierdzenie adresu i reset hasła ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
+- Pierwszego Administratora zakłada [skrypt seed](permissions/roles.md#uwagi-do-ról).
+
 ## Pliki wgrywane przez użytkowników
 
 - Wgrane [obrazki](data-model/README.md#obrazki) leżą w katalogu na serwerze aplikacji i są obsługiwane przez API.
