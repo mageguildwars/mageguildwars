@@ -1,0 +1,75 @@
+# Format treści — BBCode
+
+Posty, sygnatury i wszystkie pola typu `text` (opisy w karcie postaci i treściach gry) są pisane w **BBCode**. Pola typu `string` (nazwy, tytuły, opisy kategorii i działów) to zwykły tekst.
+
+- Edytor to pole tekstowe z paskiem przycisków i podglądem.
+- W bazie zapisujemy surowy BBCode.
+
+## Znaczniki
+
+| Znacznik                               | Działanie                                                   |
+| -------------------------------------- | ----------------------------------------------------------- |
+| `[b]`, `[i]`, `[u]`, `[s]`             | Pogrubienie, kursywa, podkreślenie, przekreślenie           |
+| `[color=nazwa]`                        | Kolor ze stałej palety                                      |
+| `[size=nazwa]`                         | Rozmiar z kilku stałych stopni                              |
+| `[align=left\|center\|right\|justify]` | Wyrównanie i justowanie                                     |
+| `[quote]`, `[quote=autor]`             | Cytat                                                       |
+| `[list]`, `[list=1]`, `[*]`            | Lista punktowana i numerowana                               |
+| `[url=adres]`                          | Link                                                        |
+| `[img]adres[/img]`                     | Obrazek z linku                                             |
+| `[table]`, `[tr]`, `[th]`, `[td]`      | Tabela                                                      |
+| `[hr]`                                 | Linia pozioma                                               |
+| `[spoiler]`, `[spoiler=tytuł]`         | Zwijany fragment — każdy, kto widzi tekst, może go rozwinąć |
+| `[hide]`, `[mg]`, `[misja]`            | [Ukryta treść](#ukryta-treść)                               |
+| `[dla=…]`, `[gildia=…]`                | [Ukryta treść](#ukryta-treść)                               |
+
+- Paleta kolorów ma osobne odcienie dla jasnego i ciemnego motywu. Dowolnych kolorów i rozmiarów nie ma — wygląd budują wyłącznie klasy Tailwind.
+- `[url]` i `[img]` przyjmują tylko adresy `http(s)`. W treści nie ma wgrywania plików.
+- Nigdy nie wstawiamy HTML z treści użytkownika. Nieznany znacznik wyświetla się jako zwykły tekst.
+
+## Walidacja
+
+API odrzuca zapis tekstu z błędnie domkniętymi znacznikami i wskazuje, który to znacznik. Dotyczy każdego pola w BBCode.
+
+- Każdy znacznik otwierający musi mieć zamykający, a zamykający — otwierający.
+- Zagnieżdżone znaczniki zamykamy w odwrotnej kolejności: `[b][i]tekst[/i][/b]` jest poprawne, `[b][i]tekst[/b][/i]` — nie.
+- `[*]` i `[hr]` nie mają domknięcia.
+- Nieznane znaczniki to zwykły tekst i walidacja ich nie dotyczy.
+- `[dla=…]` i `[gildia=…]` muszą wskazywać istniejące postacie lub gildię.
+- `[misja]` wymaga `content.use.mission` i można ją dodać tylko we własnym tekście.
+
+Web sprawdza to samo [tym samym parserem](architecture.md#uzasadnienia-decyzji), żeby błąd było widać przed wysłaniem. Szkice zapisują się bez walidacji.
+
+## Ukryta treść
+
+Znaczniki ukrywające fragment przed częścią czytających. Działają wszędzie, gdzie działa BBCode. **Moderator i Administrator widzą wszystko.**
+
+| Znacznik     | Kto wstawia                          | Kto widzi (poza Moderatorem i Administratorem) | Zastosowanie              |
+| ------------ | ------------------------------------ | ---------------------------------------------- | ------------------------- |
+| `[hide]`     | każdy                                | autor                                          | Prywatna treść autora     |
+| `[mg]`       | każdy                                | autor, Mistrzowie Gry                          | Gracz do MG, np. na misji |
+| `[misja]`    | Mistrz Gry, Moderator, Administrator | wszyscy Mistrzowie Gry                         | Notatki prowadzących      |
+| `[dla=…]`    | każdy                                | wskazane postacie, autor, Mistrzowie Gry       | Jedna lub kilka postaci   |
+| `[gildia=…]` | każdy                                | członkowie gildii, autor, Mistrzowie Gry       | Cała gildia               |
+
+**Kto jest kim:**
+
+- **Autor** — aktywną postacią jest ta, która napisała post albo której to karta lub sygnatura; w treściach gry ta z `created_by`. Treści systemowe (`created_by = null`) nie mają autora.
+- **Moderator i Administrator** — postać z `content.view.hidden`.
+- **Mistrzowie Gry** — postać z `content.view.gm`.
+- **Wskazane postacie** — aktywna postać jest na liście. Znacznik zapisuje identyfikatory (`[dla=id1,id2]`), wybierane z listy w edytorze.
+- **Członkowie gildii** — aktywna postać jest `approved` i należy do gildii **w chwili czytania**, jak w [lokacjach „tylko dla członków”](permissions/model.md#lokacje-tylko-dla-członków). Nowy członek zobaczy też starsze fragmenty, były traci dostęp.
+
+Przy zagnieżdżeniu trzeba spełniać warunek każdego znacznika po drodze.
+
+**Ramki:** pozostali, także goście, widzą w miejscu fragmentu ramkę. Każdy znacznik ma własną, stałą ramkę, która nie zdradza adresatów — widzą ich tylko uprawnieni. Adresaci nie dostają osobnego powiadomienia.
+
+**Zasady bezpieczeństwa** (dla wszystkich pięciu znaczników):
+
+- API usuwa ukryty fragment **przed wysłaniem**. Przeglądarka bez uprawnień nigdy go nie dostaje — samo schowanie w interfejsie nie wystarcza.
+- Niedomknięty znacznik ukrywa wszystko do końca tekstu. [Walidacja](#walidacja) nie przepuszcza takiego zapisu — to drugie zabezpieczenie, np. dla treści zaimportowanej z pominięciem API.
+- Cytowanie pomija ukryte fragmenty, także gdy cytuje je ktoś, kto je widzi.
+- Kto nie widzi ukrytego fragmentu (np. przez blokadę konta), nie może edytować tekstu, który go zawiera.
+- [Wyszukiwarka](data-model/forum.md#wyszukiwarka) przeszukuje ukryte fragmenty tylko dla Moderatora i Administratora (`content.search.hidden`).
+
+**Powiązane:** [Forum](data-model/forum.md) · [Character](data-model/character.md) · [Macierz uprawnień](permissions/matrix.md) · [Architektura](architecture.md)

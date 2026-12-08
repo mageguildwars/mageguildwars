@@ -13,13 +13,11 @@ Do ustalenia przy module `auth`:
 - co z kontami, które nigdy nie potwierdziły adresu (blokują login i e-mail),
 - czym wysyłamy e-maile.
 
-## Format treści
+## BBCode i wyszukiwarka: przy implementacji
 
-Markdown, BBCode czy edytor wizualny? Dotyczy [postów](data-model/forum.md#post), sygnatury i opisów w [karcie postaci](data-model/character.md).
-
-## Forum: autor wątku i ograniczenia działów
-
-`Thread` nie ma autora. Działy nie mają ograniczeń, więc Gracz może założyć wątek np. w ogłoszeniach ([forum](data-model/forum.md)).
+- Parser [BBCode](content-format.md) własny czy z biblioteki.
+- Które kolory wchodzą do palety i jakie są stopnie rozmiaru (nowe tokeny w `globals.css`).
+- Jak wyszukiwać polskie słowa z odmianą w PostgreSQL.
 
 ## Karta postaci: reguły
 
@@ -71,7 +69,11 @@ Pojawiają się w opisie projektu lub makietach, ale nie mają modelu. Najpierw:
 
 ## Powiadomienia
 
-Nie ma listy zdarzeń, o których powiadamiamy, a [User](data-model/user.md) nie ma identyfikatora Discord.
+W pierwszej wersji są tylko [powiadomienia o odpowiedziach w obserwowanych wątkach](data-model/notification.md). Do ustalenia na później: inne zdarzenia (np. zatwierdzenie karty) i Discord — [User](data-model/user.md) nie ma jego identyfikatora.
+
+## Edytor ramek ukrytej treści — później
+
+W pierwszej wersji [ramki](content-format.md#ukryta-treść) są stałe. Później panel Administratora: napis, kolor z palety, ikona i widoczność ramki dla każdego znacznika — bez własnego HTML i CSS.
 
 ## Menedżer sekretów — odłożone
 
