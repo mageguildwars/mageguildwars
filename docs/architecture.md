@@ -76,6 +76,12 @@ docs/           dokumentacja projektu
 - Podział plików env: root `.env` — docker-compose i `drizzle-kit` (`packages/db`); `apps/api/.env` — API. Oba mają `.env.example` z bezpiecznymi wartościami lokalnymi.
 - API: `ConfigModule` z walidacją `zod` (`apps/api/src/config/env.schema.ts`) — błędny lub brakujący env zatrzymuje start. Połączenie z bazą udostępnia globalny `DatabaseModule` pod tokenem `DRIZZLE`; pula `pg` jest zamykana przy `onApplicationShutdown`.
 
+## Pliki wgrywane przez użytkowników
+
+- Wgrane [obrazki](data-model/README.md#obrazki) leżą w katalogu na serwerze aplikacji i są obsługiwane przez API.
+- Katalog znajduje się na trwałym dysku poza obrazem aplikacji (inaczej pliki znikną przy wdrożeniu), a jego ścieżka pochodzi z konfiguracji.
+- Katalog nie trafia do repozytorium ani do obrazu.
+
 ## Planowane moduły API
 
 | Moduł          | Zakres                                                                                                |

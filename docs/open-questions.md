@@ -2,10 +2,6 @@
 
 Rzeczy do rozstrzygnięcia lub rozbudowania. Po podjęciu decyzji: zaktualizuj właściwy plik w `docs/` i usuń punkt stąd.
 
-## Obrazki jako `string[]` — do weryfikacji przy projektowaniu bazy
-
-Pola `images: string[]` (na `Spell`, `SpellLevel`, `Skill`, `SkillLevel`, `Magic`, `MagicLevel`, `Profession`, `Item`) są obecnie przechowywane jako tablice tekstowe (PostgreSQL `text[]`). Do rozważenia przy projektowaniu bazy: czy warto wydzielić osobną tabelę `Image` z relacją, np. dla lepszego zarządzania plikami, metadanymi lub integracją z CDN/storage.
-
 ## Menedżer sekretów — odłożone
 
 Na start sekrety są w plikach `.env` (lokalnie) i zmiennych platformy deploymentu (serwer). Przejście na zewnętrzny menedżer sekretów z wstrzykiwaniem w runtime rozważone i odłożone (limity planów darmowych przy kilku projektach). Wrócić do tematu przed pierwszym wdrożeniem prod albo przy kolejnym projekcie.
