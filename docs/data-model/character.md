@@ -43,7 +43,7 @@ Encja reprezentująca **postać** przypisaną do konta użytkownika — grywaln�
 
 ## Pierwsza postać
 
-Przy rejestracji podaje się nazwę pierwszej postaci (`first_name`). Powstaje postać gracza w stanie `draft` i staje się aktywna — można nią od razu pisać poza fabułą.
+Przy rejestracji podaje się nazwę pierwszej postaci (`first_name`). Powstaje postać gracza w stanie `draft` i staje się aktywna — po [potwierdzeniu adresu](user.md#potwierdzenie-adresu-i-hasło) i zalogowaniu można nią od razu pisać poza fabułą.
 
 ## Profil służbowy
 

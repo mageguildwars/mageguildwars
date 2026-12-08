@@ -5,8 +5,9 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 | Pole                    | Typ                      | Opis                                                         |
 | ----------------------- | ------------------------ | ------------------------------------------------------------ |
 | `id`                    | `uuid`                   | Klucz główny                                                 |
-| `login`                 | `string` (unikalny)      | Nazwa użytkownika — używana do logowania                     |
-| `email`                 | `string` (unikalny)      | Adres email — używany do logowania                           |
+| `login`                 | `string \| null` (unik.) | Nazwa użytkownika do logowania; `null` po usunięciu konta    |
+| `email`                 | `string \| null` (unik.) | Adres email do logowania; `null` po usunięciu konta          |
+| `email_verified_at`     | `timestamp \| null`      | Data potwierdzenia adresu; `null` = niepotwierdzony          |
 | `password`              | `string \| null`         | Hash hasła. Nullable dla kont Google                         |
 | `google_id`             | `string \| null`         | Identyfikator konta Google OAuth                             |
 | `auth_provider`         | `enum: local \| google`  | Metoda uwierzytelnienia                                      |
@@ -14,6 +15,7 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 | `banned_at`             | `timestamp \| null`      | Data zbanowania konta; `null` = konto niezbanowane           |
 | `app_notifications`     | `boolean`                | Powiadomienia w aplikacji                                    |
 | `discord_notifications` | `boolean`                | Powiadomienia przez Discord                                  |
+| `deleted_at`            | `timestamp \| null`      | Data usunięcia (anonimizacji) konta                          |
 | `created_at`            | `timestamp`              | Data założenia konta                                         |
 | `updated_at`            | `timestamp`              | Data ostatniej modyfikacji konta                             |
 
@@ -29,5 +31,16 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 - Użytkownik może logować się przez `login` lub `email`
 - Konta Google mają `password = null` i wypełniony `google_id`
 - Konta lokalne mają `google_id = null`
+- Konto ma zawsze **jedną** metodę logowania. Logowanie przez Google na adres zajęty przez konto lokalne jest odrzucane z informacją, żeby zalogować się hasłem
+
+## Potwierdzenie adresu i hasło
+
+- Konto lokalne może się zalogować dopiero po kliknięciu linku z e-maila; wysłanie linku można ponowić.
+- Konta Google mają adres potwierdzony od razu.
+- „Zapomniałem hasła” — samodzielny reset przez link z e-maila.
+
+## Usuwanie konta
+
+Użytkownik nie usuwa konta sam — robi to na jego prośbę Administrator (`user.delete`). Usunięcie to **anonimizacja**: `login`, `email`, `password` i `google_id` są czyszczone, sesje kończone, a postacie i posty zostają.
 
 **Powiązane:** [Character](character.md) · [Role / Permission / UserRestriction](permission.md) · [Role](../permissions/roles.md) · [Model uprawnień](../permissions/model.md)
