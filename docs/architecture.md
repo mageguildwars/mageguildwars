@@ -21,7 +21,7 @@
 
 ## Uzasadnienia decyzji
 
-- **NestJS** — moduły i dependency injection dają czytelne granice domenowe wewnątrz jednej aplikacji (podobnie jak projekty w solucji .NET). Guardy i własne dekoratory pasują do [permission-based RBAC](permissions/model.md), np. `@RequirePermission('character.edit.basic.own')` + jeden resolver uprawnień (wyjątek użytkownika → rola).
+- **NestJS** — moduły i dependency injection dają czytelne granice domenowe wewnątrz jednej aplikacji (podobnie jak projekty w solucji .NET). Guardy i własne dekoratory pasują do [permission-based RBAC](permissions/model.md), np. `@RequirePermission('character.edit.basic.own')` + jeden resolver uprawnień (ban i blokady konta → rola postaci).
 - **Drizzle zamiast Prismy** — schemat to zwykły TypeScript (typy można współdzielić), zapytania blisko SQL, wsparcie `check()` w definicji tabeli. Potrzebne m.in. dla reguły „dokładnie jedno pole `owner_*` wypełnione" w [Condition](data-model/condition.md) i [Effect](data-model/effect.md): `CHECK (num_nonnulls(owner_spell_id, ...) = 1)`.
 - **shadcn/ui zamiast Mantine** — lepszy wygląd kontrolek, kod komponentów w repo.
 - **Monorepo zamiast wielu repozytoriów** — wspólne typy (DTO, schematy walidacji, klucze uprawnień) bez publikowania pakietów; zmiana przekrojowa (baza + API + UI) w jednym PR; jeden pipeline CI.
@@ -81,7 +81,7 @@ docs/           dokumentacja projektu
 | Moduł          | Zakres                                                                                                |
 | -------------- | ----------------------------------------------------------------------------------------------------- |
 | `auth`         | Logowanie (login/email + hasło, Google OAuth), sesje                                                  |
-| `permissions`  | Role, wyjątki indywidualne, rozstrzyganie uprawnień                                                   |
+| `permissions`  | Role postaci, blokady kont, rozstrzyganie uprawnień                                                   |
 | `characters`   | Karty postaci, cykl zatwierdzania, PD                                                                 |
 | `game-content` | Magie, zaklęcia, umiejętności, przedmioty, profesje, warunki (Condition), efekty (Effect)             |
 | `forum`        | Wątki, posty, lokacje                                                                                 |
