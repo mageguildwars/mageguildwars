@@ -41,8 +41,10 @@ Pojedyncze uprawnienie można odebrać całemu kontu przez `UserRestriction`, np
 
 Gość (niezalogowany) nie ma konta, postaci ani roli — może wyłącznie czytać:
 
-- całe forum, z wyjątkiem [lokacji „tylko dla członków”](#lokacje-tylko-dla-członków) i ukrytych postów,
+- te [działy](#dostęp-do-działów), które może czytać rola Gracz, z wyjątkiem [lokacji „tylko dla członków”](#lokacje-tylko-dla-członków) i ukrytych postów,
 - zatwierdzone karty postaci.
+
+[Ukrytej treści](../content-format.md#ukryta-treść) gość nie widzi.
 
 ---
 
@@ -66,11 +68,28 @@ Dla zalogowanych:
 
 ---
 
+## Dostęp do działów
+
+Każdy dział może zawęzić dla poszczególnych ról czytanie, pisanie postów i zakładanie wątków ([SectionRolePermission](../data-model/forum.md#sectionrolepermission)).
+
+- Ustawienia działu **tylko zawężają** macierz — nigdy nie dają uprawnienia, którego rola nie ma.
+- Dział bez własnych ustawień dziedziczy je po dziale nadrzędnym; dział główny bez ustawień niczego nie ogranicza.
+- Poddział może nadpisać ustawienia rodzica, ale nie da czytania roli, która nie widzi rodzica.
+- Kto nie może czytać działu, nie może w nim pisać ani zakładać wątków.
+- Administrator ma dostęp zawsze.
+- Gość czyta to, co rola Gracz.
+- O widoczności decyduje aktywna postać, a o pisaniu postać wybrana do posta.
+- Kategoria bez widocznych działów się nie wyświetla.
+
+W lokacji „tylko dla członków” muszą być spełnione obie reguły — działu i [lokacji](#lokacje-tylko-dla-członków).
+
+---
+
 ## Gildie i tytuły nie nadają uprawnień
 
 - **Tytuł** to wyłącznie napis przypisany do postaci ([Title](../data-model/title.md)) — nie nadaje uprawnień ani funkcji systemowych. Może być wymaganiem w grze ([Condition](../data-model/condition.md), `character.title`).
 - **Gildia** to przynależność fabularna postaci (`character.guild_id`, [Guild](../data-model/guild.md)) — nie jest rolą ani zestawem uprawnień. Nie ma panelu zarządzania gildią ani rang z uprawnieniami.
-- Jedyne miejsce, gdzie gildia wpływa na dostęp: lokacja gildii oznaczona jako „tylko dla członków" (patrz niżej).
+- Gildia wpływa na dostęp tylko w dwóch miejscach: lokacja gildii oznaczona jako „tylko dla członków" (patrz niżej) i fragment [`[gildia=…]`](../content-format.md#ukryta-treść).
 
 ---
 
