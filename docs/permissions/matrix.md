@@ -2,7 +2,7 @@
 
 > Legenda: ✅ — dozwolone &nbsp;|&nbsp; ❌ — niedozwolone
 >
-> Kolumny to role postaci. Ban i blokady dotyczą konta, a dodatkowe ograniczenia opisuje [model uprawnień](model.md#ograniczenia-poza-macierzą).
+> Kolumny to role postaci. Ban i blokady dotyczą konta, a dodatkowe ograniczenia opisuje [model uprawnień](model.md#ograniczenia-poza-macierzą). Niezalogowanych macierz nie obejmuje — patrz [Goście](model.md#goście).
 
 | Nazwa uprawnienia                                 | Klucz uprawnienia                  | Gracz | Mistrz Gry | Moderator | Administrator |
 | ------------------------------------------------- | ---------------------------------- | :---: | :--------: | :-------: | :-----------: |
@@ -17,6 +17,7 @@
 | **KONTA**                                         |                                    |       |            |           |               |
 | Banowanie konta                                   | `user.ban`                         |  ❌   |     ❌     |    ✅     |      ✅       |
 | Nakładanie blokad na konto                        | `user.restrict`                    |  ❌   |     ❌     |    ✅     |      ✅       |
+| Usuwanie konta (anonimizacja)                     | `user.delete`                      |  ❌   |     ❌     |    ❌     |      ✅       |
 | **KARTA POSTACI**                                 |                                    |       |            |           |               |
 | Podgląd zatwierdzonej karty postaci (cudzej)      | `character.view.other`             |  ✅   |     ✅     |    ✅     |      ✅       |
 | Podgląd własnej karty postaci (w tym draft)       | `character.view.own`               |  ✅   |     ✅     |    ✅     |      ✅       |

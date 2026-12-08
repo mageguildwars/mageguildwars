@@ -37,7 +37,18 @@ Pojedyncze uprawnienie można odebrać całemu kontu przez `UserRestriction`, np
 
 ---
 
+## Goście
+
+Gość (niezalogowany) nie ma konta, postaci ani roli — może wyłącznie czytać:
+
+- całe forum, z wyjątkiem [lokacji „tylko dla członków”](#lokacje-tylko-dla-członków) i ukrytych postów,
+- zatwierdzone karty postaci.
+
+---
+
 ## Rozstrzyganie
+
+Dla zalogowanych:
 
 ```
 1. konto zbanowane (user.banned_at)  → ❌ nic, tylko ekran z informacją o banie
@@ -50,7 +61,7 @@ Pojedyncze uprawnienie można odebrać całemu kontu przez `UserRestriction`, np
 
 ## Ograniczenia poza macierzą
 
-- Konto z profilem Administratora może zbanować lub zablokować tylko Administrator.
+- Konto z profilem Administratora może zbanować, zablokować lub usunąć tylko Administrator.
 - Cudze profile służbowe edytuje tylko Administrator.
 
 ---
@@ -67,7 +78,7 @@ Pojedyncze uprawnienie można odebrać całemu kontu przez `UserRestriction`, np
 
 Lokacja to wątek forum ([Thread](../data-model/forum.md#thread)). Dostęp rozstrzygany od góry:
 
-1. Konto zbanowane → brak dostępu.
+1. Gość lub konto zbanowane → brak dostępu.
 2. Postać z uprawnieniem `location.view.guild_restricted` → ma dostęp do wszystkich takich lokacji.
 3. W pozostałych przypadkach postać musi mieć status `approved` i spełniać `character.guild_id === thread.guild_id`. Inne postacie tego konta się nie liczą.
 
