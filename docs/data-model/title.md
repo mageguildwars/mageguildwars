@@ -1,6 +1,6 @@
 # Title
 
-Encja reprezentująca **tytuł** przyznawany postaci. Tytuł jest **wyłącznie napisem** — nie nadaje uprawnień ani nie odblokowuje funkcji. Jedna postać może mieć wiele tytułów.
+Encja reprezentująca **tytuł** przyznawany postaci. Tytuł jest **wyłącznie napisem** — nie nadaje uprawnień ani funkcji systemowych. Może być jednak wymaganiem w grze, np. do opanowania zaklęcia ([Condition](condition.md), `character.title`). Jedna postać może mieć wiele tytułów.
 
 | Pole          | Typ         | Opis                                         |
 | ------------- | ----------- | -------------------------------------------- |
@@ -26,4 +26,4 @@ Tabela łącząca postać z tytułem.
 
 **Przykłady:** Mag S-Klasy · Magnat Krawędzi 2026 · Bohater Fiore
 
-**Powiązane:** [Character](character.md)
+**Powiązane:** [Character](character.md) · [Condition](condition.md)

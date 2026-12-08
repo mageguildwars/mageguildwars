@@ -2,23 +2,23 @@
 
 Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadrzędnej. Czytaj tylko pliki potrzebne do zadania.
 
-| Encja                                                    | Plik                           | Powiązanie                                 | Status                           |
-| -------------------------------------------------------- | ------------------------------ | ------------------------------------------ | -------------------------------- |
-| `User`                                                   | [user.md](user.md)             | Character 1:N, Role N:1                    | ✅                               |
-| `Character`                                              | [character.md](character.md)   | User N:1, Guild N:1                        | ✅                               |
-| `Title` + `CharacterTitle`                               | [title.md](title.md)           | Character M:M                              | ✅                               |
-| `Magic` + `MagicLevel`                                   | [magic.md](magic.md)           | Character M:M                              | ✅                               |
-| `Spell` + `SpellLevel`                                   | [spell.md](spell.md)           | MagicLevel 1:N                             | ✅                               |
-| `Skill` + `SkillLevel`                                   | [skill.md](skill.md)           | Character M:M                              | ✅                               |
-| `Item`                                                   | [item.md](item.md)             | Character M:M                              | ✅                               |
-| `Profession` + `ProfessionLevel`                         | [profession.md](profession.md) | Character M:M                              | ✅                               |
-| `Condition`                                              | [condition.md](condition.md)   | Spell/Skill/Item/Magic/Profession          | ✅                               |
-| `Effect`                                                 | [effect.md](effect.md)         | Spell/Skill/Item/Profession                | ✅                               |
-| `Role`, `Permission`, `RolePermission`, `UserPermission` | [permission.md](permission.md) | User N:1 (Role), User 1:N (UserPermission) | ✅                               |
-| `Guild`                                                  | [guild.md](guild.md)           | Character N:1                              | szkic — ustalenia bez pól        |
-| `Location`                                               | —                              | Guild N:1 (opcjonalnie)                    | do rozwinięcia (lokacje / wątki) |
-| `Familiar`                                               | —                              | Character M:M                              | do rozwinięcia (Chowańce)        |
-| `CombatStyle`                                            | —                              | Character M:M                              | do rozwinięcia (Style walki)     |
+| Encja                                                     | Plik                           | Powiązanie                                       | Status                       |
+| --------------------------------------------------------- | ------------------------------ | ------------------------------------------------ | ---------------------------- |
+| `User`                                                    | [user.md](user.md)             | Character 1:N                                    | ✅                           |
+| `Character`                                               | [character.md](character.md)   | User N:1, Guild N:1, Role N:1                    | ✅                           |
+| `Title` + `CharacterTitle`                                | [title.md](title.md)           | Character M:M                                    | ✅                           |
+| `Magic` + `MagicLevel`                                    | [magic.md](magic.md)           | Character M:M                                    | ✅                           |
+| `Spell` + `SpellLevel`                                    | [spell.md](spell.md)           | MagicLevel 1:N                                   | ✅                           |
+| `Skill` + `SkillLevel`                                    | [skill.md](skill.md)           | Character M:M                                    | ✅                           |
+| `Item`                                                    | [item.md](item.md)             | Character M:M                                    | ✅                           |
+| `Profession` + `ProfessionLevel`                          | [profession.md](profession.md) | Character M:M                                    | ✅                           |
+| `Condition`                                               | [condition.md](condition.md)   | Spell/Skill/Item/Magic/Profession                | ✅                           |
+| `Effect`                                                  | [effect.md](effect.md)         | Spell/Skill/Item/Profession                      | ✅                           |
+| `Role`, `Permission`, `RolePermission`, `UserRestriction` | [permission.md](permission.md) | Character N:1 (Role), User 1:N (UserRestriction) | ✅                           |
+| `Guild`                                                   | [guild.md](guild.md)           | Character N:1                                    | szkic — ustalenia bez pól    |
+| `Category`, `Section`, `Thread`, `Post`                   | [forum.md](forum.md)           | Thread N:1 Guild, Post N:1 Character             | ✅                           |
+| `Familiar`                                                | —                              | Character M:M                                    | do rozwinięcia (Chowańce)    |
+| `CombatStyle`                                             | —                              | Character M:M                                    | do rozwinięcia (Style walki) |
 
 ## Wzorzec właściciela (`owner_*`)
 

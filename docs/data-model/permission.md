@@ -1,25 +1,25 @@
-# Role, Permission, RolePermission, UserPermission
+# Role, Permission, RolePermission, UserRestriction
 
 Encje systemu uprawnień. Zasady działania: [model.md](../permissions/model.md).
 
-| Encja            | Czym jest                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------- |
-| `Permission`     | Słownik pojedynczych akcji możliwych w systemie (np. `character.edit.basic.own`). Nie należy do nikogo. |
-| `Role`           | Nazwany zestaw uprawnień. Każdy użytkownik ma dokładnie jedną rolę.                                     |
-| `RolePermission` | Tabela łącząca rolę z uprawnieniami — jej zawartość to [macierz uprawnień](../permissions/matrix.md).   |
-| `UserPermission` | Wyjątek dla użytkownika: nadaje lub odbiera jedno uprawnienie niezależnie od roli (poza banem).         |
+| Encja             | Czym jest                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `Permission`      | Słownik pojedynczych akcji możliwych w systemie (np. `character.edit.basic.own`). Nie należy do nikogo. |
+| `Role`            | Nazwany zestaw uprawnień. Każda postać ma dokładnie jedną rolę.                                         |
+| `RolePermission`  | Tabela łącząca rolę z uprawnieniami — jej zawartość to [macierz uprawnień](../permissions/matrix.md).   |
+| `UserRestriction` | Blokada konta: odbiera jedno uprawnienie wszystkim postaciom tego konta.                                |
 
 ## Role
 
-| Pole   | Typ                 | Opis                                                                                               |
-| ------ | ------------------- | -------------------------------------------------------------------------------------------------- |
-| `id`   | `uuid`              | Klucz główny                                                                                       |
-| `key`  | `string` (unikalny) | Identyfikator techniczny (np. `new_user`, `player`, `game_master`, `moderator`, `admin`, `banned`) |
-| `name` | `string`            | Wyświetlana nazwa (np. "Mistrz Gry")                                                               |
+| Pole   | Typ                 | Opis                                                                    |
+| ------ | ------------------- | ----------------------------------------------------------------------- |
+| `id`   | `uuid`              | Klucz główny                                                            |
+| `key`  | `string` (unikalny) | Identyfikator techniczny: `player`, `game_master`, `moderator`, `admin` |
+| `name` | `string`            | Wyświetlana nazwa (np. "Mistrz Gry")                                    |
 
 **Relacje:**
 
-- `users` → `User[]` (1:N)
+- `characters` → `Character[]` (1:N)
 - `permissions` → `Permission[]` (M:M przez `RolePermission`)
 
 ## Permission
@@ -39,14 +39,13 @@ Encje systemu uprawnień. Zasady działania: [model.md](../permissions/model.md)
 
 Klucz główny złożony: (`role_id`, `permission_id`).
 
-## UserPermission
+## UserRestriction
 
-| Pole            | Typ               | Opis                                |
-| --------------- | ----------------- | ----------------------------------- |
-| `user_id`       | `FK → User`       | Użytkownik, którego dotyczy wyjątek |
-| `permission_id` | `FK → Permission` | Uprawnienie                         |
-| `granted`       | `boolean`         | `true` = nadane, `false` = odebrane |
+| Pole            | Typ               | Opis                 |
+| --------------- | ----------------- | -------------------- |
+| `user_id`       | `FK → User`       | Zablokowane konto    |
+| `permission_id` | `FK → Permission` | Odebrane uprawnienie |
 
 Klucz główny złożony: (`user_id`, `permission_id`).
 
-**Powiązane:** [User](user.md) · [Model uprawnień](../permissions/model.md) · [Role](../permissions/roles.md) · [Macierz](../permissions/matrix.md)
+**Powiązane:** [User](user.md) · [Character](character.md) · [Model uprawnień](../permissions/model.md) · [Role](../permissions/roles.md) · [Macierz](../permissions/matrix.md)
