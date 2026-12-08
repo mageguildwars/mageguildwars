@@ -1,8 +1,8 @@
 # Model uprawnień — zasady projektowe
 
-System uprawnień oparty jest o **Permission-based RBAC** z dwiema warstwami: rolą systemową oraz wyjątkami indywidualnymi. Tytuły i przynależność do gildii **nie nadają uprawnień** (patrz niżej).
+System uprawnień oparty jest o **Permission-based RBAC**: uprawnienia daje rola **postaci**, a **konto** może je tylko odbierać (blokady, ban). Tytuły i przynależność do gildii **nie nadają uprawnień** (patrz niżej).
 
-Definicje encji (`Role`, `Permission`, `RolePermission`, `UserPermission`): [permission.md](../data-model/permission.md).
+Definicje encji (`Role`, `Permission`, `RolePermission`, `UserRestriction`): [permission.md](../data-model/permission.md).
 
 ---
 
@@ -17,57 +17,47 @@ Klucz uprawnienia mówi **co** można zrobić i **na czym** — nigdy **kto** to
 
 Konwencja zakresu:
 
-- `.own` — akcja na własnym zasobie
-- `.other` — akcja na cudzym zasobie
-- `.other.draft` — akcja na cudzym zasobie w stanie roboczym (przed zatwierdzeniem). Dla karty postaci oznacza to stany `pending` i `rejected` — karta w stanie `draft` pozostaje widoczna wyłącznie dla właściciela.
+- `.own` — akcja na zasobie **aktywnej postaci** (jej karcie, jej postach)
+- `.other` — akcja na zasobie każdej innej postaci, **także z tego samego konta**
+- `.other.draft` — akcja na cudzym zasobie w stanie roboczym (przed zatwierdzeniem). Dla karty postaci oznacza to stany `pending` i `rejected` — karta w stanie `draft` pozostaje widoczna wyłącznie dla samej postaci.
+
+Wyjątek: `profile.*` dotyczy konta, więc tam `.own` i `.other` oznaczają własne i cudze konto.
 
 ---
 
-## Konto jest nadrzędne wobec postaci
+## Rola postaci
 
-Uprawnienia należą do **konta**; postacie są przypisane do konta. To, co wynika z konta, ma pierwszeństwo przed tym, co wynika z postaci: ban konta blokuje wszystkie jego postacie, a uprawnienie konta może otworzyć dostęp, którego sama postać by nie dała.
-
----
-
-## Warstwa 1 — Rola systemowa
-
-Fundament systemu. Każdy użytkownik ma dokładnie jedną rolę (spośród 6 zdefiniowanych). Rola przypisuje bazowy zestaw uprawnień.
+Każda postać ma dokładnie jedną [rolę](roles.md). Uprawnienia sprawdzamy dla **postaci wykonującej akcję**: aktywnej, a przy pisaniu posta — [wybranej do posta](../data-model/forum.md#wybór-postaci). Interfejs dostosowuje się do aktywnej postaci.
 
 ---
 
-## Warstwa 2 — Wyjątki indywidualne (user overrides)
+## Blokady konta
 
-Każdemu użytkownikowi można nadać lub odebrać konkretne uprawnienie niezależnie od roli, przez tabelę `user_permissions`:
-
-```
-user_permissions
-─────────────────────────────────────
-user_id        → który użytkownik
-permission_id  → które uprawnienie
-granted        → true = dodane / false = odebrane
-```
-
-Przykłady zastosowania: zaufany gracz z dostępem do jednej funkcji GM bez zmiany roli; gracz z odebranym prawem do tworzenia wątków bez banowania.
-
-**Ban ma pierwszeństwo przed nadanymi wyjątkami:** na zbanowanym koncie `granted = true` nie działa. Rekordy zostają w bazie i obowiązują ponownie po zmianie roli.
+Pojedyncze uprawnienie można odebrać całemu kontu przez `UserRestriction`, np. prawo do tworzenia wątków bez banowania. Blokada działa na wszystkie postacie konta. Uprawnień nie da się w ten sposób dodać — od tego są profile służbowe.
 
 ---
 
-## Priorytet decyzji (pełny)
+## Rozstrzyganie
 
 ```
-1. user_permissions.granted = false  → ❌ zawsze nie  (blokada nie do ominięcia)
-2. rola Zbanowany                    → decyduje wyłącznie rola
-3. user_permissions.granted = true   → ✅ tak
-4. brak override → sprawdź rolę systemową
-5. brak w roli   → ❌ odmowa
+1. konto zbanowane (user.banned_at)  → ❌ nic, tylko ekran z informacją o banie
+2. blokada konta na to uprawnienie   → ❌
+3. rola postaci ma uprawnienie       → ✅
+4. w pozostałych przypadkach         → ❌
 ```
+
+---
+
+## Ograniczenia poza macierzą
+
+- Konto z profilem Administratora może zbanować lub zablokować tylko Administrator.
+- Cudze profile służbowe edytuje tylko Administrator.
 
 ---
 
 ## Gildie i tytuły nie nadają uprawnień
 
-- **Tytuł** to wyłącznie napis przypisany do postaci ([Title](../data-model/title.md)) — nie odblokowuje żadnych funkcji.
+- **Tytuł** to wyłącznie napis przypisany do postaci ([Title](../data-model/title.md)) — nie nadaje uprawnień ani funkcji systemowych. Może być wymaganiem w grze ([Condition](../data-model/condition.md), `character.title`).
 - **Gildia** to przynależność fabularna postaci (`character.guild_id`, [Guild](../data-model/guild.md)) — nie jest rolą ani zestawem uprawnień. Nie ma panelu zarządzania gildią ani rang z uprawnieniami.
 - Jedyne miejsce, gdzie gildia wpływa na dostęp: lokacja gildii oznaczona jako „tylko dla członków" (patrz niżej).
 
@@ -75,10 +65,12 @@ Przykłady zastosowania: zaufany gracz z dostępem do jednej funkcji GM bez zmia
 
 ## Lokacje „tylko dla członków"
 
-Dostęp rozstrzygany od góry:
+Lokacja to wątek forum ([Thread](../data-model/forum.md#thread)). Dostęp rozstrzygany od góry:
 
-1. Konto zbanowane → tylko treści publiczne, niezależnie od postaci.
-2. Konto z uprawnieniem `location.view.guild_restricted` → widzi wszystkie takie lokacje.
-3. W pozostałych przypadkach decyduje **aktywna (wybrana) postać** konta: musi mieć status `approved` i spełniać `character.guild_id === location.guild_id`. Inne postacie tego konta się nie liczą.
+1. Konto zbanowane → brak dostępu.
+2. Postać z uprawnieniem `location.view.guild_restricted` → ma dostęp do wszystkich takich lokacji.
+3. W pozostałych przypadkach postać musi mieć status `approved` i spełniać `character.guild_id === thread.guild_id`. Inne postacie tego konta się nie liczą.
+
+O **widoczności** decyduje aktywna postać, a o **pisaniu** postać wybrana do posta.
 
 **Powiązane:** [roles.md](roles.md) · [matrix.md](matrix.md) · [Permission / Role](../data-model/permission.md) · [User](../data-model/user.md)

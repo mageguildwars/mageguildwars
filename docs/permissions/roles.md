@@ -1,23 +1,22 @@
-# Role użytkowników
+# Role
+
+Rola należy do **postaci**, nie do konta. Konto służy do logowania; to, co wolno zrobić i jak wygląda interfejs, wynika z aktywnej postaci.
 
 ## Definicje ról
 
-| #   | Rola                | Opis                                                                                                                                         |
-| --- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Nowy użytkownik** | Nadawana automatycznie po rejestracji. Mocno ograniczona — tylko edycja profilu i założenie Karty Postaci.                                   |
-| 2   | **Gracz**           | Pełnoprawna rola z dostępem do wszystkich podstawowych funkcji potrzebnych do prowadzenia rozgrywki.                                         |
-| 3   | **Mistrz Gry (GM)** | Rozszerzenie roli Gracza o funkcjonalności prowadzenia sesji: tworzenie wydarzeń fabularnych, zarządzanie NPC, kontrola wątków narracyjnych. |
-| 4   | **Moderator**       | Odpowiada za moderację użytkowników oraz zarządzanie wątkami i lokacjami w systemie.                                                         |
-| 5   | **Administrator**   | Pełna władza nad systemem — dostęp do wszystkich funkcji bez ograniczeń.                                                                     |
-| 6   | **Zbanowany**       | Tylko podgląd publicznych sekcji i własnych kart postaci. Nie może grać (RP) ani wykonywać żadnych akcji.                                    |
+| #   | Rola                | Klucz         | Opis                                                             |
+| --- | ------------------- | ------------- | ---------------------------------------------------------------- |
+| 1   | **Gracz**           | `player`      | Zwykła postać z kartą. W fabule gra po zatwierdzeniu karty.      |
+| 2   | **Mistrz Gry (GM)** | `game_master` | Prowadzenie sesji: wydarzenia fabularne, NPC, tworzenie lokacji. |
+| 3   | **Moderator**       | `moderator`   | Moderacja kont, wątków i postów, zatwierdzanie kart postaci.     |
+| 4   | **Administrator**   | `admin`       | Pełna władza nad systemem, w tym nadawanie profili służbowych.   |
 
 ## Uwagi do ról
 
-- **Nowy użytkownik** staje się **Graczem** po zatwierdzeniu Karty Postaci przez Moderatora lub Administratora.
-- **Zbanowany** traci wszystkie uprawnienia akcji (także na własnych postaciach i nadane indywidualnie), zachowując jedynie dostęp do odczytu treści publicznych i własnych kart postaci (w tym szkiców).
-- **Moderator** i **Administrator** to konta specjalne — nie mogą posiadać postaci.
-- **Mistrz Gry** gra postaciami jak Gracz i dodatkowo prowadzi sesje — także w lokacjach „tylko dla członków" dowolnej gildii, bez postaci w tej gildii.
+- **Mistrz Gry**, **Moderator** i **Administrator** to [profile służbowe](../data-model/character.md#profil-służbowy) — nie służą do grania. Kto prowadzi sesje i gra, ma na koncie dwie postacie.
+- Jedno konto może mieć postacie z różnymi rolami. Aktywna postać gracza nie ma żadnych uprawnień służbowych.
+- **Ban** nie jest rolą — dotyczy konta (`user.banned_at`). Zbanowany po zalogowaniu widzi tylko informację o banie i nie może używać żadnej postaci.
 - „Owner" to potoczne określenie Administratora — nie jest osobną rolą.
 - Macierz będzie rozbudowywana wraz z kolejnymi sekcjami specyfikacji.
 
-**Powiązane:** [matrix.md](matrix.md) · [model.md](model.md) · [Role / Permission](../data-model/permission.md) · [User](../data-model/user.md)
+**Powiązane:** [matrix.md](matrix.md) · [model.md](model.md) · [Role / Permission](../data-model/permission.md) · [Character](../data-model/character.md)
