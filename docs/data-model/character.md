@@ -14,7 +14,7 @@ Encja reprezentująca **postać** przypisaną do konta użytkownika — grywaln�
 | `first_name`       | `string`                                         | Imię postaci                                                                                |
 | `last_name`        | `string`                                         | Nazwisko postaci                                                                            |
 | `birth_date`       | `string`                                         | Data urodzenia w dowolnym formacie (elastyczność dla świata fantasy)                        |
-| `avatar`           | `string`                                         | URL avatara postaci                                                                         |
+| `avatar`           | `string`                                         | Adres avatara — [link lub wgrany plik](README.md#obrazki)                                   |
 | `signature`        | `string`                                         | Sygnatura wyświetlana pod postami tej postaci                                               |
 | `backstory`        | `text`                                           | Prolog / historia postaci                                                                   |
 | `appearance`       | `text`                                           | Opis wyglądu postaci                                                                        |

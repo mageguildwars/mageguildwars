@@ -31,4 +31,20 @@ Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadr
 
 - `Spell`, `Skill`, `Item`, `Magic` mają `created_by` (`FK → Character | null`, null = systemowe) oraz `is_public`. `Profession` tworzy wyłącznie Administrator.
 - Wymagania wyrażane są **wyłącznie** przez [Condition](condition.md) — bez pól typu `required_level`.
-- Pola `images: string[]` są zawsze opcjonalne (pusta tablica dozwolona). Sposób przechowywania — patrz [open-questions.md](../open-questions.md).
+- Pola `images: string[]` są zawsze opcjonalne (pusta tablica dozwolona). Trzymane bezpośrednio przy encji (PostgreSQL `text[]`), bez osobnej tabeli obrazków.
+
+## Obrazki
+
+Dotyczy pól `images` i `avatar`. Są dwie możliwości: podać **link** do obrazka z zewnątrz albo **wgrać plik** na serwer. W obu przypadkach w polu zapisujemy adres obrazka.
+
+Wymiary są dowolne; avatar wyświetlamy w ramce 200×300, przycinając nadmiar.
+
+Zasady wgrywania (linków zewnętrznych nie dotyczą):
+
+- Formaty JPG, PNG i WebP, maksymalnie 200 KB. Typ sprawdzamy po zawartości pliku, nie po rozszerzeniu.
+- Wgrać plik może ten, kto może edytować dane pole.
+- Plik jest wysyłany razem z zapisem formularza i dostaje unikalną nazwę.
+- Wgrany plik należy do jednego miejsca — pole na link nie przyjmuje adresów wgranych plików.
+- Przy podmianie albo usunięciu obrazka lub całej encji API usuwa wgrany plik. Linków zewnętrznych nie rusza.
+
+Gdzie leżą pliki: [architektura](../architecture.md#pliki-wgrywane-przez-użytkowników).
