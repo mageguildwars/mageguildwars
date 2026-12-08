@@ -2,23 +2,25 @@
 
 Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadrzędnej. Czytaj tylko pliki potrzebne do zadania.
 
-| Encja                                                     | Plik                           | Powiązanie                                       | Status                       |
-| --------------------------------------------------------- | ------------------------------ | ------------------------------------------------ | ---------------------------- |
-| `User`                                                    | [user.md](user.md)             | Character 1:N                                    | ✅                           |
-| `Character`                                               | [character.md](character.md)   | User N:1, Guild N:1, Role N:1                    | ✅                           |
-| `Title` + `CharacterTitle`                                | [title.md](title.md)           | Character M:M                                    | ✅                           |
-| `Magic` + `MagicLevel`                                    | [magic.md](magic.md)           | Character M:M                                    | ✅                           |
-| `Spell` + `SpellLevel`                                    | [spell.md](spell.md)           | MagicLevel 1:N                                   | ✅                           |
-| `Skill` + `SkillLevel`                                    | [skill.md](skill.md)           | Character M:M                                    | ✅                           |
-| `Item`                                                    | [item.md](item.md)             | Character M:M                                    | ✅                           |
-| `Profession` + `ProfessionLevel`                          | [profession.md](profession.md) | Character M:M                                    | ✅                           |
-| `Condition`                                               | [condition.md](condition.md)   | Spell/Skill/Item/Magic/Profession                | ✅                           |
-| `Effect`                                                  | [effect.md](effect.md)         | Spell/Skill/Item/Profession                      | ✅                           |
-| `Role`, `Permission`, `RolePermission`, `UserRestriction` | [permission.md](permission.md) | Character N:1 (Role), User 1:N (UserRestriction) | ✅                           |
-| `Guild`                                                   | [guild.md](guild.md)           | Character N:1                                    | szkic — ustalenia bez pól    |
-| `Category`, `Section`, `Thread`, `Post`                   | [forum.md](forum.md)           | Thread N:1 Guild, Post N:1 Character             | ✅                           |
-| `Familiar`                                                | —                              | Character M:M                                    | do rozwinięcia (Chowańce)    |
-| `CombatStyle`                                             | —                              | Character M:M                                    | do rozwinięcia (Style walki) |
+| Encja                                                     | Plik                               | Powiązanie                                       | Status                       |
+| --------------------------------------------------------- | ---------------------------------- | ------------------------------------------------ | ---------------------------- |
+| `User`                                                    | [user.md](user.md)                 | Character 1:N                                    | ✅                           |
+| `Character`                                               | [character.md](character.md)       | User N:1, Guild N:1, Role N:1                    | ✅                           |
+| `Title` + `CharacterTitle`                                | [title.md](title.md)               | Character M:M                                    | ✅                           |
+| `Magic` + `MagicLevel`                                    | [magic.md](magic.md)               | Character M:M                                    | ✅                           |
+| `Spell` + `SpellLevel`                                    | [spell.md](spell.md)               | MagicLevel 1:N                                   | ✅                           |
+| `Skill` + `SkillLevel`                                    | [skill.md](skill.md)               | Character M:M                                    | ✅                           |
+| `Item`                                                    | [item.md](item.md)                 | Character M:M                                    | ✅                           |
+| `Profession` + `ProfessionLevel`                          | [profession.md](profession.md)     | Character M:M                                    | ✅                           |
+| `Condition`                                               | [condition.md](condition.md)       | Spell/Skill/Item/Magic/Profession                | ✅                           |
+| `Effect`                                                  | [effect.md](effect.md)             | Spell/Skill/Item/Profession                      | ✅                           |
+| `Role`, `Permission`, `RolePermission`, `UserRestriction` | [permission.md](permission.md)     | Character N:1 (Role), User 1:N (UserRestriction) | ✅                           |
+| `Guild`                                                   | [guild.md](guild.md)               | Character N:1                                    | szkic — ustalenia bez pól    |
+| `Category`, `Section`, `Thread`, `Post`                   | [forum.md](forum.md)               | Thread N:1 Guild, Post N:1 Character             | ✅                           |
+| `SectionRolePermission`, `ThreadRead`                     | [forum.md](forum.md)               | Section M:M Role, User M:M Thread                | ✅                           |
+| `ThreadSubscription`, `Notification`                      | [notification.md](notification.md) | User M:M Thread                                  | ✅                           |
+| `Familiar`                                                | —                                  | Character M:M                                    | do rozwinięcia (Chowańce)    |
+| `CombatStyle`                                             | —                                  | Character M:M                                    | do rozwinięcia (Style walki) |
 
 ## Wzorzec właściciela (`owner_*`)
 
@@ -31,6 +33,7 @@ Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadr
 
 - `Spell`, `Skill`, `Item`, `Magic` mają `created_by` (`FK → Character | null`, null = systemowe) oraz `is_public`. `Profession` tworzy wyłącznie Administrator.
 - Wymagania wyrażane są **wyłącznie** przez [Condition](condition.md) — bez pól typu `required_level`.
+- Pola typu `text` są pisane w [BBCode](../content-format.md).
 - Pola `images: string[]` są zawsze opcjonalne (pusta tablica dozwolona). Trzymane bezpośrednio przy encji (PostgreSQL `text[]`), bez osobnej tabeli obrazków.
 
 ## Obrazki

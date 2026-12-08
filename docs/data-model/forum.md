@@ -1,4 +1,4 @@
-# Forum — Category, Section, Thread, Post
+# Forum — Category, Section, SectionRolePermission, Thread, Post, ThreadRead
 
 Świat gry i część pozafabularna działają jak zwykłe forum:
 
@@ -33,6 +33,20 @@ Dział w kategorii. Może zawierać poddziały.
 | `description`       | `string`               | Opis działu                                 |
 | `position`          | `integer`              | Kolejność wyświetlania                      |
 
+## SectionRolePermission
+
+Ustawienia dostępu do działu dla poszczególnych ról. Zmienia je postać z `section.manage`. Jak działają: [Dostęp do działów](../permissions/model.md#dostęp-do-działów).
+
+| Pole                | Typ            | Opis              |
+| ------------------- | -------------- | ----------------- |
+| `section_id`        | `FK → Section` | Dział             |
+| `role_id`           | `FK → Role`    | Rola postaci      |
+| `can_view`          | `boolean`      | Czytanie działu   |
+| `can_post`          | `boolean`      | Pisanie postów    |
+| `can_create_thread` | `boolean`      | Zakładanie wątków |
+
+Klucz główny złożony: (`section_id`, `role_id`). Dział ma własne ustawienia (po wierszu na rolę) albo żadnych.
+
 ## Thread
 
 | Pole           | Typ                  | Opis                                                          |
@@ -40,6 +54,8 @@ Dział w kategorii. Może zawierać poddziały.
 | `id`           | `uuid`               | Klucz główny                                                  |
 | `section_id`   | `FK → Section`       | Dział, w którym jest wątek                                    |
 | `title`        | `string`             | Tytuł wątku (np. "Ogromne Jezioro")                           |
+| `user_id`      | `FK → User`          | Konto autora                                                  |
+| `character_id` | `FK → Character`     | Postać, która założyła wątek                                  |
 | `guild_id`     | `FK → Guild \| null` | Gildia, do której należy lokacja                              |
 | `members_only` | `boolean`            | Lokacja „tylko dla członków” — wymaga wypełnionego `guild_id` |
 | `is_closed`    | `boolean`            | Wątek zamknięty                                               |
@@ -50,6 +66,7 @@ Dział w kategorii. Może zawierać poddziały.
 - Dostęp do wątków z `members_only`: [Model uprawnień](../permissions/model.md#lokacje-tylko-dla-członków).
 - Mistrz Gry ustawia ograniczenie gildyjne przy tworzeniu lokacji; późniejsza zmiana wymaga `thread.manage`.
 - W zamkniętym wątku piszą i edytują posty tylko postacie z `thread.close`.
+- Autor może zmienić tytuł swojego wątku (`thread.edit.title.own`), o ile wątek nie jest zamknięty. „Swój” = założony aktywną postacią.
 
 ## Post
 
@@ -59,7 +76,7 @@ Dział w kategorii. Może zawierać poddziały.
 | `thread_id`    | `FK → Thread`    | Wątek                       |
 | `user_id`      | `FK → User`      | Konto autora                |
 | `character_id` | `FK → Character` | Postać, którą napisano post |
-| `content`      | `text`           | Treść posta                 |
+| `content`      | `text`           | Treść posta w BBCode        |
 | `is_hidden`    | `boolean`        | Post ukryty                 |
 | `created_at`   | `timestamp`      | Data utworzenia             |
 | `updated_at`   | `timestamp`      | Data ostatniej modyfikacji  |
@@ -82,4 +99,31 @@ Każdy post pisze **postać** z konta autora.
 
 Ukryty post widzą tylko postacie z `post.hide`. Usunięcie posta jest trwałe. Kto może co robić: [Macierz uprawnień](../permissions/matrix.md).
 
-**Powiązane:** [User](user.md) · [Character](character.md) · [Guild](guild.md) · [Macierz uprawnień](../permissions/matrix.md)
+Ukrycie całego posta to co innego niż [znaczniki ukrytej treści](../content-format.md#ukryta-treść), którymi ukrywa się fragment.
+
+### Szkice
+
+Pisany post zapisuje się automatycznie w przeglądarce (osobno dla konta i wątku) i znika po publikacji. Serwer nie przechowuje szkiców.
+
+## ThreadRead
+
+Nieprzeczytane posty — osobno dla każdego konta.
+
+| Pole           | Typ           | Opis                         |
+| -------------- | ------------- | ---------------------------- |
+| `user_id`      | `FK → User`   | Konto                        |
+| `thread_id`    | `FK → Thread` | Wątek                        |
+| `last_read_at` | `timestamp`   | Kiedy konto ostatnio czytało |
+
+Klucz główny złożony: (`user_id`, `thread_id`). Wątek jest nieprzeczytany, gdy ma widoczny dla czytającego, cudzy post nowszy niż `last_read_at`, a bez wpisu — nowszy niż założenie konta.
+
+Obserwowanie wątków i powiadomienia: [notification.md](notification.md).
+
+## Wyszukiwarka
+
+Przeszukuje tytuły wątków i treść postów, tylko w tym, do czego szukający ma dostęp.
+
+- **Ukryte posty** znajdują tylko postacie z `post.hide` (Moderator, Administrator).
+- **[Ukryte fragmenty](../content-format.md#ukryta-treść)** przeszukuje tylko dla postaci z `content.search.hidden` (Moderator, Administrator), o ile mają też `content.view.hidden`. Mistrzowie Gry, autorzy i adresaci widzą w wątkach to, co dla nich przeznaczone, ale wyszukiwarka im tego nie przeszukuje.
+
+**Powiązane:** [User](user.md) · [Character](character.md) · [Guild](guild.md) · [Format treści](../content-format.md) · [Powiadomienia](notification.md) · [Macierz uprawnień](../permissions/matrix.md)

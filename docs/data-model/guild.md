@@ -12,6 +12,8 @@ Gildia (np. Fairy Tail, Grimoire Heart, Raven Tail) to **byt czysto fabularny**,
 - Gildia ma własne wątki jako **lokacje**. Lokacje są domyślnie otwarte dla wszystkich.
 - Pojedyncza lokacja może być oznaczona jako **„tylko dla członków"** — dla postaci spoza gildii jest ukryta/zamknięta. Pełna reguła: [Model uprawnień](../permissions/model.md#lokacje-tylko-dla-członków).
 
+- Fragment tekstu można skierować do całej gildii znacznikiem [`[gildia=…]`](../content-format.md#ukryta-treść).
+
 ## Do opracowania
 
 - Pola encji `Guild` (nazwa, opis, herb itp.).

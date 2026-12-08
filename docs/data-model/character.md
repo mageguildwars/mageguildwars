@@ -34,6 +34,8 @@ Encja reprezentująca **postać** przypisaną do konta użytkownika — grywaln�
 | `created_at`       | `timestamp`                                      | Data utworzenia karty                                                                       |
 | `updated_at`       | `timestamp`                                      | Data ostatniej modyfikacji                                                                  |
 
+`signature` i pola typu `text` są pisane w [BBCode](../content-format.md), także z [ukrytą treścią](../content-format.md#ukryta-treść).
+
 **Relacje:**
 
 - `user` → `User` (N:1)
