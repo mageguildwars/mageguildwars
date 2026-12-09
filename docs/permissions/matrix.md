@@ -37,6 +37,9 @@
 | Zarządzanie umiejętnościami (cudzymi)                  | `character.edit.skills.other`      |  ❌   |     ❌     |    ❌     |      ✅       |
 | Edycja statystyk (cudzych)                             | `character.edit.stats.other`       |  ❌   |     ❌     |    ❌     |      ✅       |
 | Zakładanie profili służbowych i nadawanie ról          | `character.role.assign`            |  ❌   |     ❌     |    ❌     |      ✅       |
+| Usuwanie postaci                                       | `character.delete`                 |  ❌   |     ❌     |    ❌     |      ✅       |
+| **GILDIE**                                             |                                    |       |            |           |               |
+| Zakładanie i edycja gildii                             | `guild.manage`                     |  ❌   |     ❌     |    ❌     |      ✅       |
 | **LOKACJE**                                            |                                    |       |            |           |               |
 | Dostęp do wszystkich lokacji „tylko dla członków"      | `location.view.guild_restricted`   |  ❌   |     ✅     |    ✅     |      ✅       |
 | **FORUM**                                              |                                    |       |            |           |               |

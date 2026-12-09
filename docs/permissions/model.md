@@ -65,6 +65,8 @@ Dla zalogowanych:
 
 - Konto z profilem Administratora może zbanować, zablokować lub usunąć tylko Administrator.
 - Cudze profile służbowe edytuje tylko Administrator.
+- `character.edit.basic.own` działa tylko przed zatwierdzeniem karty (`draft`, `rejected`); po zatwierdzeniu dane podstawowe zmienia obsługa ([Edycja karty](../data-model/character.md#edycja-karty)).
+- Karty w stanie `pending` nie edytuje jej właściciel — może ją tylko wycofać do `draft`.
 
 ---
 
@@ -88,7 +90,7 @@ W lokacji „tylko dla członków” muszą być spełnione obie reguły — dzi
 ## Gildie i tytuły nie nadają uprawnień
 
 - **Tytuł** to wyłącznie napis przypisany do postaci ([Title](../data-model/title.md)) — nie nadaje uprawnień ani funkcji systemowych. Może być wymaganiem w grze ([Condition](../data-model/condition.md), `character.title`).
-- **Gildia** to przynależność fabularna postaci (`character.guild_id`, [Guild](../data-model/guild.md)) — nie jest rolą ani zestawem uprawnień. Nie ma panelu zarządzania gildią ani rang z uprawnieniami.
+- **Gildia** to przynależność fabularna postaci (`character.guild_id`, [Guild](../data-model/guild.md)) — nie jest rolą ani zestawem uprawnień. Gildie zakłada i edytuje Administrator (`guild.manage`); członkowie nie mają panelu zarządzania gildią ani rang z uprawnieniami.
 - Gildia wpływa na dostęp tylko w dwóch miejscach: lokacja gildii oznaczona jako „tylko dla członków" (patrz niżej) i fragment [`[gildia=…]`](../content-format.md#ukryta-treść).
 
 ---
