@@ -15,7 +15,7 @@ Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadr
 | `Condition`                                               | [condition.md](condition.md)       | Spell/Skill/Item/Magic/Profession                | ✅                           |
 | `Effect`                                                  | [effect.md](effect.md)             | Spell/Skill/Item/Profession                      | ✅                           |
 | `Role`, `Permission`, `RolePermission`, `UserRestriction` | [permission.md](permission.md)     | Character N:1 (Role), User 1:N (UserRestriction) | ✅                           |
-| `Guild`                                                   | [guild.md](guild.md)               | Character N:1                                    | szkic — ustalenia bez pól    |
+| `Guild`                                                   | [guild.md](guild.md)               | Character N:1                                    | ✅                           |
 | `Category`, `Section`, `Thread`, `Post`                   | [forum.md](forum.md)               | Thread N:1 Guild, Post N:1 Character             | ✅                           |
 | `SectionRolePermission`, `ThreadRead`                     | [forum.md](forum.md)               | Section M:M Role, User M:M Thread                | ✅                           |
 | `ThreadSubscription`, `Notification`                      | [notification.md](notification.md) | User M:M Thread                                  | ✅                           |
@@ -38,7 +38,7 @@ Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadr
 
 ## Obrazki
 
-Dotyczy pól `images` i `avatar`. Są dwie możliwości: podać **link** do obrazka z zewnątrz albo **wgrać plik** na serwer. W obu przypadkach w polu zapisujemy adres obrazka.
+Dotyczy pól `images`, `avatar` i `crest`. Są dwie możliwości: podać **link** do obrazka z zewnątrz albo **wgrać plik** na serwer. W obu przypadkach w polu zapisujemy adres obrazka.
 
 Wymiary są dowolne; avatar wyświetlamy w ramce 200×300, przycinając nadmiar.
 

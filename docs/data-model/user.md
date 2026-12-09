@@ -8,6 +8,7 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 | `login`                 | `string \| null` (unik.) | Nazwa użytkownika do logowania; `null` po usunięciu konta    |
 | `email`                 | `string \| null` (unik.) | Adres email do logowania; `null` po usunięciu konta          |
 | `email_verified_at`     | `timestamp \| null`      | Data potwierdzenia adresu; `null` = niepotwierdzony          |
+| `pending_email`         | `string \| null`         | Nowy adres czekający na potwierdzenie                        |
 | `password`              | `string \| null`         | Hash hasła. Nullable dla kont Google                         |
 | `google_id`             | `string \| null`         | Identyfikator konta Google OAuth                             |
 | `auth_provider`         | `enum: local \| google`  | Metoda uwierzytelnienia                                      |
@@ -38,6 +39,14 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 - Konto lokalne może się zalogować dopiero po kliknięciu linku z e-maila; wysłanie linku można ponowić.
 - Konta Google mają adres potwierdzony od razu.
 - „Zapomniałem hasła” — samodzielny reset przez link z e-maila.
+- Linki z e-maili są jednorazowe. Potwierdzenie adresu jest ważne 24 godziny, reset hasła — 1 godzinę.
+- Konto lokalne, które nie potwierdzi adresu w ciągu 7 dni od rejestracji, jest usuwane trwale razem ze swoją postacią. Login, e-mail i imię postaci się zwalniają. Postać nie ma postów, bo bez potwierdzenia nie da się zalogować.
+
+## Zmiana adresu e-mail
+
+Nowy adres trafia do `pending_email`, a na niego idzie link potwierdzający. Do kliknięcia linku konto działa na starym adresie. Po potwierdzeniu nowy adres zastępuje stary, a na stary idzie informacja o zmianie.
+
+Nowy adres musi być wolny — nie może go mieć żadne konto w `email`.
 
 ## Usuwanie konta
 

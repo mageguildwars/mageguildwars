@@ -88,6 +88,7 @@ Każdy post pisze **postać** z konta autora.
 - **Kategoria fabularna:** postać musi być zatwierdzona (`approved`). [Profile służbowe](character.md#profil-służbowy) są zatwierdzone od razu.
 - **Poza fabułą:** wystarczy dowolna postać, także niezatwierdzona.
 - **Edycja:** „własny” post to post napisany aktywną postacią. Żeby edytować post innej swojej postaci, trzeba się na nią przełączyć.
+- **Usunięta postać:** jej posty i wątki zostają, a przy nich nazwa postaci ma dopisek „(Gracz)” ([usuwanie postaci](character.md#usuwanie-postaci)).
 
 ### Wybór postaci
 

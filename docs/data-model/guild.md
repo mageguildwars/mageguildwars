@@ -1,21 +1,29 @@
 # Guild
 
-> **Status:** szkic — zebrane ustalenia. Pola encji do opracowania.
-
 Gildia (np. Fairy Tail, Grimoire Heart, Raven Tail) to **byt czysto fabularny**, do którego należy **postać** (nie konto użytkownika).
 
-## Ustalenia
+| Pole          | Typ         | Opis                                                    |
+| ------------- | ----------- | ------------------------------------------------------- |
+| `id`          | `uuid`      | Klucz główny                                            |
+| `name`        | `string`    | Nazwa gildii, unikalna                                  |
+| `description` | `text`      | Opis gildii w [BBCode](../content-format.md)            |
+| `crest`       | `string`    | Adres herbu — [link lub wgrany plik](README.md#obrazki) |
+| `created_at`  | `timestamp` | Data utworzenia                                         |
+| `updated_at`  | `timestamp` | Data ostatniej modyfikacji                              |
 
-- Przynależność: `character.guild_id` (nullable — postać może być bezgildyjna). Jedna gildia na postać.
+**Relacje:**
+
+- `characters` → `Character[]` (1:N)
+- `threads` → `Thread[]` (1:N) — lokacje gildii
+
+## Zasady
+
+- Gildie zakłada i edytuje wyłącznie Administrator (`guild.manage`).
+- Przynależność: `character.guild_id`. Jedna gildia na postać. Postać gracza musi mieć gildię od [złożenia karty](character.md#składanie-karty); bez gildii jest tylko w `draft` i jako profil służbowy.
 - `character.guild_title` — ranga postaci w gildii (np. "Zastępca Mistrza") jest **wyłącznie napisem**.
-- Gildia **nie nadaje uprawnień** systemowych i nie ma rang z uprawnieniami. **Nie ma i nie będzie panelu zarządzania gildią.**
+- Gildia **nie nadaje uprawnień** systemowych i nie ma rang z uprawnieniami. **Członkowie gildii nie mają i nie będą mieli panelu zarządzania gildią.**
 - Gildia ma własne wątki jako **lokacje**. Lokacje są domyślnie otwarte dla wszystkich.
 - Pojedyncza lokacja może być oznaczona jako **„tylko dla członków"** — dla postaci spoza gildii jest ukryta/zamknięta. Pełna reguła: [Model uprawnień](../permissions/model.md#lokacje-tylko-dla-członków).
-
 - Fragment tekstu można skierować do całej gildii znacznikiem [`[gildia=…]`](../content-format.md#ukryta-treść).
 
-## Do opracowania
-
-- Pola encji `Guild` (nazwa, opis, herb itp.).
-
-**Powiązane:** [Character](character.md) · [Forum](forum.md) · [Model uprawnień](../permissions/model.md)
+**Powiązane:** [Character](character.md) · [Forum](forum.md) · [Model uprawnień](../permissions/model.md) · [Macierz uprawnień](../permissions/matrix.md)
