@@ -80,7 +80,10 @@ docs/           dokumentacja projektu
 ## Uwierzytelnianie
 
 - **Sesje w PostgreSQL**, identyfikator w ciasteczku `httpOnly`. Ban i wylogowanie działają od razu — dlatego sesje zamiast JWT.
-- API wysyła e-maile: potwierdzenie adresu i reset hasła ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
+- Sesja wygasa po 30 dniach bez aktywności — każde zapytanie przedłuża ją o kolejne 30 dni.
+- API wysyła e-maile: potwierdzenie adresu, reset hasła i zmiana adresu ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
+- E-maile idą przez **SMTP**; serwer i dane logowania pochodzą z konfiguracji. Lokalnie przechwytuje je Mailpit z docker compose — nic nie wychodzi na zewnątrz.
+- Niepotwierdzone konta usuwa zadanie cykliczne w API ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
 - Pierwszego Administratora zakłada [skrypt seed](permissions/roles.md#uwagi-do-ról).
 
 ## Pliki wgrywane przez użytkowników

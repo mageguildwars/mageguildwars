@@ -4,32 +4,11 @@ Rzeczy do rozstrzygnięcia lub rozbudowania. Po podjęciu decyzji: zaktualizuj w
 
 Kolejność sekcji: najpierw to, co blokuje pierwsze moduły, potem mechaniki gry, tematy na później i kwestie techniczne.
 
-## Logowanie i konta: szczegóły
-
-Do ustalenia przy module `auth`:
-
-- czas życia sesji oraz linków z e-maili,
-- czy zmiana adresu e-mail wymaga ponownego potwierdzenia,
-- co z kontami, które nigdy nie potwierdziły adresu (blokują login i e-mail),
-- czym wysyłamy e-maile.
-
 ## BBCode i wyszukiwarka: przy implementacji
 
 - Parser [BBCode](content-format.md) własny czy z biblioteki.
 - Które kolory wchodzą do palety i jakie są stopnie rozmiaru (nowe tokeny w `globals.css`).
 - Jak wyszukiwać polskie słowa z odmianą w PostgreSQL.
-
-## Karta postaci: reguły
-
-- Które [pola](data-model/character.md) są wymagane w `draft`, a które przy składaniu karty.
-- Czy nazwa postaci jest unikalna.
-- Czy kartę w stanie `pending` można edytować.
-- Czy i jak usuwa się postać (co z jej postami).
-- Które pola obejmują klucze `character.edit.basic.*`, a które `character.edit.history.*`.
-
-## Gildia: pola i zarządzanie
-
-[Guild](data-model/guild.md) nie ma pól encji, a macierz nie ma uprawnienia do zarządzania gildiami.
 
 ## Statystyki
 
