@@ -1,6 +1,6 @@
 # CombatStyle
 
-Encja reprezentująca **styl walki** postaci. Działa jak [profesja](profession.md): tworzy go wyłącznie Administrator (`game.manage`), ma poziomy I, II, III…, a postać może mieć wiele stylów (M:M).
+Encja reprezentująca **styl walki** postaci. Działa jak [profesja](profession.md): tworzy go wyłącznie Administrator (`game.manage`), ma od 1 do 5 poziomów (I–V), a postać może mieć wiele stylów (M:M).
 
 | Pole              | Typ            | Opis                         |
 | ----------------- | -------------- | ---------------------------- |
@@ -23,15 +23,14 @@ Encja reprezentująca **styl walki** postaci. Działa jak [profesja](profession.
 
 ## CombatStyleLevel
 
-| Pole              | Typ                | Opis                                                    |
-| ----------------- | ------------------ | ------------------------------------------------------- |
-| `id`              | `uuid`             | Klucz główny                                            |
-| `combat_style_id` | `FK → CombatStyle` | Styl, do którego należy poziom                          |
-| `level_number`    | `integer`          | Numer poziomu (1, 2, 3…), wyświetlany cyframi rzymskimi |
-| `pd_cost`         | `integer`          | Koszt poziomu w PD. Poziom I to zakup stylu             |
-| `description`     | `text`             | Opis poziomu                                            |
+| Pole              | Typ                | Opis                                               |
+| ----------------- | ------------------ | -------------------------------------------------- |
+| `id`              | `uuid`             | Klucz główny                                       |
+| `combat_style_id` | `FK → CombatStyle` | Styl, do którego należy poziom                     |
+| `level_number`    | `integer`          | Numer poziomu (1–5), wyświetlany cyframi rzymskimi |
+| `description`     | `text`             | Opis poziomu                                       |
 
-Para (`combat_style_id`, `level_number`) jest unikalna. Poziomy kupuje się po kolei.
+Para (`combat_style_id`, `level_number`) jest unikalna. Poziomy kupuje się po kolei; poziom I to zakup stylu. Koszt jest [stały dla poziomu](stats.md#tabele-kosztów).
 
 **Relacje:**
 

@@ -1,6 +1,6 @@
 # Profession
 
-Encja reprezentująca **profesję** postaci — określa specjalizację, odblokowuje umiejętności i daje bonusy. Tworzy ją wyłącznie Administrator (`game.manage`). Postać może mieć wiele profesji (M:M). Rozwija się w poziomach I, II, III…; każda profesja ma własną ich liczbę.
+Encja reprezentująca **profesję** postaci — określa specjalizację, odblokowuje umiejętności i daje bonusy. Tworzy ją wyłącznie Administrator (`game.manage`). Postać może mieć wiele profesji (M:M). Ma od 1 do 5 poziomów (I–V).
 
 | Pole              | Typ            | Opis                         |
 | ----------------- | -------------- | ---------------------------- |
@@ -25,15 +25,14 @@ Encja reprezentująca **profesję** postaci — określa specjalizację, odbloko
 
 Sub-model reprezentujący **pojedynczy poziom profesji**.
 
-| Pole            | Typ               | Opis                                                    |
-| --------------- | ----------------- | ------------------------------------------------------- |
-| `id`            | `uuid`            | Klucz główny                                            |
-| `profession_id` | `FK → Profession` | Profesja, do której należy poziom                       |
-| `level_number`  | `integer`         | Numer poziomu (1, 2, 3…), wyświetlany cyframi rzymskimi |
-| `pd_cost`       | `integer`         | Koszt poziomu w PD. Poziom I to zakup profesji          |
-| `description`   | `text`            | Opis poziomu profesji                                   |
+| Pole            | Typ               | Opis                                               |
+| --------------- | ----------------- | -------------------------------------------------- |
+| `id`            | `uuid`            | Klucz główny                                       |
+| `profession_id` | `FK → Profession` | Profesja, do której należy poziom                  |
+| `level_number`  | `integer`         | Numer poziomu (1–5), wyświetlany cyframi rzymskimi |
+| `description`   | `text`            | Opis poziomu profesji                              |
 
-Para (`profession_id`, `level_number`) jest unikalna. Poziomy kupuje się po kolei.
+Para (`profession_id`, `level_number`) jest unikalna. Poziomy kupuje się po kolei; poziom I to zakup profesji. Koszt jest [stały dla poziomu](stats.md#tabele-kosztów).
 
 **Relacje:**
 

@@ -66,7 +66,7 @@ Dla zalogowanych:
 - Konto z profilem Administratora może zbanować, zablokować lub usunąć tylko Administrator.
 - Cudze profile służbowe edytuje tylko Administrator.
 - `character.edit.basic.own` działa tylko przed zatwierdzeniem karty (`draft`, `rejected`); po zatwierdzeniu dane podstawowe zmienia obsługa ([Edycja karty](../data-model/character.md#edycja-karty)).
-- Kartę postaci z własnego konta zatwierdza tylko Administrator i tylko on może przyznać takiej postaci PD — Mistrz Gry i Moderator nie nagradzają sami siebie.
+- Tylko Administrator może zatwierdzić kartę postaci z własnego konta, zatwierdzić [zgłoszoną przez nią treść](../data-model/README.md#zgłaszanie-i-zatwierdzanie-treści) i przyznać jej PD — Mistrz Gry i Moderator nie nagradzają sami siebie.
 - Zakupy za PD (`character.edit.*.own` dla statystyk i posiadanych rzeczy) działają dopiero po zatwierdzeniu karty ([PD](../data-model/pd.md#zakup)).
 - Karty w stanie `pending` nie edytuje jej właściciel — może ją tylko wycofać do `draft`.
 

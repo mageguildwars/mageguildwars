@@ -42,6 +42,6 @@ Nowy typ dodaje się tak samo jak [typ warunku](condition.md#nowy-typ-warunku) �
 
 ## Które bonusy działają
 
-Bonusy ogólne posiadanej rzeczy oraz bonusy jej **aktualnej** rangi lub poziomu. Bonusy niższych rang i poziomów się nie sumują — wyższa ranga zastępuje niższą.
+Bonusy ogólne posiadanej rzeczy oraz bonusy jej **aktualnej** rangi lub poziomu. Bonusy niższych rang i poziomów się nie sumują — wyższa ranga zastępuje niższą. Kilka sztuk tego samego przedmiotu daje bonus raz.
 
 **Powiązane:** [Condition](condition.md) · [Statystyki](stats.md) · [Posiadane rzeczy](character-content.md) · [Wzorzec owner_*](README.md#wzorzec-właściciela-owner_)

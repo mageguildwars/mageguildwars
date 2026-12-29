@@ -35,7 +35,7 @@ Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadr
 ## Wspólne konwencje encji treści gry
 
 - `Magic`, `Spell`, `Skill` i `Item` może [zgłosić gracz](#zgłaszanie-i-zatwierdzanie-treści). `Profession` i `CombatStyle` tworzy wyłącznie Administrator.
-- Zaklęcia, umiejętności i statystyki mają [rangi](stats.md#rangi) E–S+, profesje i style walki — poziomy I, II, III…
+- Zaklęcia, umiejętności i statystyki mają [rangi](stats.md#rangi) E–S+, profesje i style walki — poziomy I–V
 - Wymagania ustawiane przy treści to **wyłącznie** [Condition](condition.md) — bez pól typu `required_rank`.
 - Pola typu `text` są pisane w [BBCode](../content-format.md).
 - Pola `images: string[]` są zawsze opcjonalne (pusta tablica dozwolona). Trzymane bezpośrednio przy encji (PostgreSQL `text[]`), bez osobnej tabeli obrazków.
@@ -55,6 +55,8 @@ Dotyczy `Magic`, `Spell`, `Skill` i `Item`. Wspólne pola:
 
 - Stany działają jak w [karcie postaci](character.md#cykl-życia-karty-postaci): autor edytuje w `draft` i `rejected`, a `pending` może wycofać.
 - Zgłasza zatwierdzona postać gracza (`game.propose`). Zatwierdza Moderator lub Administrator (`game.review`): może poprawić treść, ustala `pd_cost` magii i przedmiotu oraz może zmienić koszt energii zaklęcia.
+- Treść zgłoszoną przez postać z własnego konta zatwierdza tylko Administrator ([ograniczenia](../permissions/model.md#ograniczenia-poza-macierzą)).
+- Zaklęcie lub umiejętność z wysoką rangą startową powinny mieć [wymagania](condition.md), np. sumę energii albo rangę statystyki. Sama cena ich nie ogranicza: zaklęcie startujące od S kosztuje 30 PD, czyli mniej, niż nowa postać może dostać na start.
 - Kupić można tylko treść `approved`. Zatwierdzenie nie daje jej autorowi — on też [płaci PD](pd.md#zakup).
 - Treść niezatwierdzoną widzą autor i osoby z `game.review`. Zatwierdzoną prywatną (`is_public = false`) — oprócz nich także osoby z `character.view.private.other`, bo oglądają ją na karcie autora.
 - Treści systemowe tworzy Administrator (`game.manage`), od razu jako `approved`. Zatwierdzoną treść też zmienia tylko on.

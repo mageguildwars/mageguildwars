@@ -1,6 +1,6 @@
 # Item
 
-Encja reprezentująca **przedmiot** posiadany przez postać. Tworzy go obsługa albo [zgłasza gracz](README.md#zgłaszanie-i-zatwierdzanie-treści). Nie ma rang ani poziomów — kupuje się go raz.
+Encja reprezentująca **przedmiot** posiadany przez postać. Tworzy go obsługa albo [zgłasza gracz](README.md#zgłaszanie-i-zatwierdzanie-treści). Nie ma rang ani poziomów. Postać może mieć kilka sztuk; za każdą płaci osobno.
 
 | Pole              | Typ               | Opis                                                                                                                               |
 | ----------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |

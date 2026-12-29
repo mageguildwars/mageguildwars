@@ -20,21 +20,22 @@ Kupuje gracz aktywną, zatwierdzoną postacią. Nikt nie musi tego potwierdzać.
 3. sprawdza `pd_available` i odejmuje koszt,
 4. zapisuje [posiadanie](character-content.md) i wpis w historii.
 
-| Co                                                                  | Koszt                             | Dodatkowe wymaganie                                      |
-| ------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------- |
-| Ranga statystyki                                                    | [Tabela](stats.md#tabele-kosztów) | Poprzednia ranga                                         |
-| Ranga zaklęcia                                                      | [Tabela](stats.md#tabele-kosztów) | Posiadana magia zaklęcia; poprzednia ranga               |
-| Ranga umiejętności                                                  | [Tabela](stats.md#tabele-kosztów) | Poprzednia ranga; poziom profesji, jeśli jest przypisana |
-| Magia, przedmiot                                                    | `pd_cost`                         | —                                                        |
-| Poziom [profesji](profession.md) lub [stylu walki](combat-style.md) | `pd_cost` poziomu                 | Poprzedni poziom                                         |
+| Co                                                                  | Koszt                             | Dodatkowe wymaganie                                                     |
+| ------------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------- |
+| Ranga statystyki                                                    | [Tabela](stats.md#tabele-kosztów) | Poprzednia ranga; [ograniczenia rozwoju](stats.md#ograniczenia-rozwoju) |
+| Ranga zaklęcia                                                      | [Tabela](stats.md#tabele-kosztów) | Posiadana magia zaklęcia; poprzednia ranga                              |
+| Ranga umiejętności                                                  | [Tabela](stats.md#tabele-kosztów) | Poprzednia ranga; poziom profesji, jeśli jest przypisana                |
+| Magia                                                               | `pd_cost`                         | —                                                                       |
+| Przedmiot (każda sztuka)                                            | `pd_cost`                         | —                                                                       |
+| Poziom [profesji](profession.md) lub [stylu walki](combat-style.md) | [Tabela](stats.md#tabele-kosztów) | Poprzedni poziom                                                        |
 
-Pierwszy zakup zaklęcia lub umiejętności daje ich **rangę startową** i kosztuje tyle, ile ta jedna ranga w tabeli — bez sumowania niższych. Dalej kupuje się po jednej randze.
+Pierwszy zakup zaklęcia lub umiejętności daje ich **rangę startową** i kosztuje tyle, ile ta jedna ranga w tabeli — bez sumowania niższych. Dalej kupuje się po jednej randze. Zdolność z jedną rangą kosztuje więc tylko tyle, co ta ranga.
 
 ## Cofanie i korekty
 
 Tylko Administrator (`character.pd.revert`), zawsze z powodem:
 
-- **Cofnięcie zakupu** (`refund`) oddaje zapłacone PD i odbiera to, co kupiono. Rangi i poziomy cofa się od najnowszej; magii nie można cofnąć, dopóki postać ma jej zaklęcia.
+- **Cofnięcie zakupu** (`refund`) oddaje zapłacone PD i odbiera to, co kupiono. Rangi i poziomy cofa się od najnowszej, przedmioty po jednej sztuce; magii nie można cofnąć, dopóki postać ma jej zaklęcia.
 - **Korekta** (`correction`) zmienia liczbę przyznanych PD, np. po pomyłce, albo zapisuje ręczną zmianę posiadanych rzeczy (`character.edit.*.other`) — wtedy kwota to 0.
 - `pd_available` nie może spaść poniżej zera.
 
@@ -54,8 +55,8 @@ Wpisów się nie edytuje ani nie usuwa — pomyłkę naprawia nowy wpis.
 | `subject_type`       | `enum: stat \| magic \| spell \| skill \| item \| profession \| combat_style \| null` | Co kupiono, cofnięto lub zmieniono                             |
 | `subject_id`         | `uuid \| null`                                                                        | Identyfikator tej rzeczy; `null` dla statystyki                |
 | `subject_name`       | `string \| null`                                                                      | Nazwa z chwili wpisu — historia jest czytelna po zmianie nazwy |
-| `from_value`         | `string \| null`                                                                      | Ranga lub poziom przed zmianą; `null` = nie było               |
-| `to_value`           | `string \| null`                                                                      | Ranga lub poziom po zmianie                                    |
+| `from_value`         | `string \| null`                                                                      | Ranga, poziom lub liczba sztuk przed zmianą; `null` = nie było |
+| `to_value`           | `string \| null`                                                                      | To samo po zmianie; `null` = odebrano                          |
 | `reverted_id`        | `FK → PdTransaction \| null`                                                          | Cofany zakup (tylko `refund`); zakup można cofnąć raz          |
 | `actor_user_id`      | `FK → User`                                                                           | Konto, które wykonało akcję                                    |
 | `actor_character_id` | `FK → Character`                                                                      | Postać, którą ją wykonano                                      |
