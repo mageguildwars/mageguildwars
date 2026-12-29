@@ -10,24 +10,14 @@ Kolejność sekcji: najpierw to, co blokuje pierwsze moduły, potem mechaniki gr
 - Które kolory wchodzą do palety i jakie są stopnie rozmiaru (nowe tokeny w `globals.css`).
 - Jak wyszukiwać polskie słowa z odmianą w PostgreSQL.
 
-## Liczby w tabelach kosztów
-
-Zasady są ustalone ([tabele kosztów](data-model/stats.md#tabele-kosztów)), brakuje wartości dla rang E–S+:
-
-- PD za rangę statystyki — i czy Ethernano kosztuje więcej, skoro daje dwa razy więcej energii,
-- PD za rangę zaklęcia i za rangę umiejętności,
-- domyślny koszt użycia zaklęcia w Energii Magicznej.
-
 ## Przedmioty
 
-- Czy postać może mieć kilka sztuk tego samego przedmiotu — [CharacterItem](data-model/character-content.md) nie ma liczby sztuk.
 - Czy `weapon_strength` zostaje w skali 1–10, czy przechodzi na [rangi](data-model/stats.md#rangi).
 
 ## Treści gry i tytuły
 
 - Czy [gość](permissions/model.md#goście) widzi katalog treści gry i strony gildii.
 - Kto tworzy i przyznaje [tytuły](data-model/title.md) — macierz nie ma na to klucza.
-- Czy Moderator może zatwierdzić treść zgłoszoną przez postać z własnego konta. Przy kartach i PD [nie może](permissions/model.md#ograniczenia-poza-macierzą).
 
 ## Chowańce
 
