@@ -4,12 +4,12 @@ Rola należy do **postaci**, nie do konta. Konto służy do logowania; to, co wo
 
 ## Definicje ról
 
-| #   | Rola                | Klucz         | Opis                                                             |
-| --- | ------------------- | ------------- | ---------------------------------------------------------------- |
-| 1   | **Gracz**           | `player`      | Zwykła postać z kartą. W fabule gra po zatwierdzeniu karty.      |
-| 2   | **Mistrz Gry (GM)** | `game_master` | Prowadzenie sesji: wydarzenia fabularne, NPC, tworzenie lokacji. |
-| 3   | **Moderator**       | `moderator`   | Moderacja kont, wątków i postów, zatwierdzanie kart postaci.     |
-| 4   | **Administrator**   | `admin`       | Pełna władza nad systemem, w tym nadawanie profili służbowych.   |
+| #   | Rola                | Klucz         | Opis                                                                                                   |
+| --- | ------------------- | ------------- | ------------------------------------------------------------------------------------------------------ |
+| 1   | **Gracz**           | `player`      | Zwykła postać z kartą. W fabule gra po zatwierdzeniu karty.                                            |
+| 2   | **Mistrz Gry (GM)** | `game_master` | Prowadzenie sesji: wydarzenia fabularne, NPC, tworzenie lokacji, przyznawanie PD.                      |
+| 3   | **Moderator**       | `moderator`   | Moderacja kont, wątków i postów, zatwierdzanie kart postaci i zgłoszonych treści gry, przyznawanie PD. |
+| 4   | **Administrator**   | `admin`       | Pełna władza nad systemem, w tym nadawanie profili służbowych, treści systemowe i cofanie zakupów.     |
 
 ## Uwagi do ról
 

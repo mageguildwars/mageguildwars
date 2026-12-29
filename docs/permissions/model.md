@@ -42,7 +42,7 @@ Pojedyncze uprawnienie można odebrać całemu kontu przez `UserRestriction`, np
 Gość (niezalogowany) nie ma konta, postaci ani roli — może wyłącznie czytać:
 
 - te [działy](#dostęp-do-działów), które może czytać rola Gracz, z wyjątkiem [lokacji „tylko dla członków”](#lokacje-tylko-dla-członków) i ukrytych postów,
-- zatwierdzone karty postaci.
+- [część publiczną](../data-model/character.md#część-publiczna-i-prywatna) zatwierdzonych kart postaci.
 
 [Ukrytej treści](../content-format.md#ukryta-treść) gość nie widzi.
 
@@ -66,6 +66,8 @@ Dla zalogowanych:
 - Konto z profilem Administratora może zbanować, zablokować lub usunąć tylko Administrator.
 - Cudze profile służbowe edytuje tylko Administrator.
 - `character.edit.basic.own` działa tylko przed zatwierdzeniem karty (`draft`, `rejected`); po zatwierdzeniu dane podstawowe zmienia obsługa ([Edycja karty](../data-model/character.md#edycja-karty)).
+- Kartę postaci z własnego konta zatwierdza tylko Administrator i tylko on może przyznać takiej postaci PD — Mistrz Gry i Moderator nie nagradzają sami siebie.
+- Zakupy za PD (`character.edit.*.own` dla statystyk i posiadanych rzeczy) działają dopiero po zatwierdzeniu karty ([PD](../data-model/pd.md#zakup)).
 - Karty w stanie `pending` nie edytuje jej właściciel — może ją tylko wycofać do `draft`.
 
 ---
@@ -89,7 +91,7 @@ W lokacji „tylko dla członków” muszą być spełnione obie reguły — dzi
 
 ## Gildie i tytuły nie nadają uprawnień
 
-- **Tytuł** to wyłącznie napis przypisany do postaci ([Title](../data-model/title.md)) — nie nadaje uprawnień ani funkcji systemowych. Może być wymaganiem w grze ([Condition](../data-model/condition.md), `character.title`).
+- **Tytuł** to wyłącznie napis przypisany do postaci ([Title](../data-model/title.md)) — nie nadaje uprawnień ani funkcji systemowych.
 - **Gildia** to przynależność fabularna postaci (`character.guild_id`, [Guild](../data-model/guild.md)) — nie jest rolą ani zestawem uprawnień. Gildie zakłada i edytuje Administrator (`guild.manage`); członkowie nie mają panelu zarządzania gildią ani rang z uprawnieniami.
 - Gildia wpływa na dostęp tylko w dwóch miejscach: lokacja gildii oznaczona jako „tylko dla członków" (patrz niżej) i fragment [`[gildia=…]`](../content-format.md#ukryta-treść).
 
