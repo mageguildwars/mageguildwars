@@ -94,14 +94,14 @@ docs/           dokumentacja projektu
 
 ## Planowane moduły API
 
-| Moduł          | Zakres                                                                                                |
-| -------------- | ----------------------------------------------------------------------------------------------------- |
-| `auth`         | Logowanie (login/email + hasło, Google OAuth), sesje                                                  |
-| `permissions`  | Role postaci, blokady kont, rozstrzyganie uprawnień                                                   |
-| `characters`   | Karty postaci, cykl zatwierdzania, PD                                                                 |
-| `game-content` | Magie, zaklęcia, umiejętności, przedmioty, profesje, warunki (Condition), efekty (Effect)             |
-| `forum`        | Wątki, posty, lokacje                                                                                 |
-| `guilds`       | Gildie jako przynależność fabularna postaci, lokacje gildyjne (patrz [guild.md](data-model/guild.md)) |
+| Moduł          | Zakres                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `auth`         | Logowanie (login/email + hasło, Google OAuth), sesje                                                                      |
+| `permissions`  | Role postaci, blokady kont, rozstrzyganie uprawnień                                                                       |
+| `characters`   | Karty postaci, cykl zatwierdzania, statystyki, posiadane rzeczy, PD i ich historia                                        |
+| `game-content` | Magie, zaklęcia, umiejętności, przedmioty, profesje, style walki, zgłoszenia graczy, warunki (Condition), bonusy (Effect) |
+| `forum`        | Wątki, posty, lokacje                                                                                                     |
+| `guilds`       | Gildie jako przynależność fabularna postaci, lokacje gildyjne (patrz [guild.md](data-model/guild.md))                     |
 
 Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzysta z jego publicznego serwisu.
 

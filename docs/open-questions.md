@@ -10,37 +10,28 @@ Kolejność sekcji: najpierw to, co blokuje pierwsze moduły, potem mechaniki gr
 - Które kolory wchodzą do palety i jakie są stopnie rozmiaru (nowe tokeny w `globals.css`).
 - Jak wyszukiwać polskie słowa z odmianą w PostgreSQL.
 
-## Statystyki
+## Liczby w tabelach kosztów
 
-Są w macierzy (`character.edit.stats.*`) i w [Effect](data-model/effect.md) (`stat`), ale nie ma ich definicji: jakie, ile na start, skąd nowe punkty.
+Zasady są ustalone ([tabele kosztów](data-model/stats.md#tabele-kosztów)), brakuje wartości dla rang E–S+:
 
-## PD i poziom postaci
+- PD za rangę statystyki — i czy Ethernano kosztuje więcej, skoro daje dwa razy więcej energii,
+- PD za rangę zaklęcia i za rangę umiejętności,
+- domyślny koszt użycia zaklęcia w Energii Magicznej.
 
-- Kto i za co przyznaje PD — brak uprawnienia i historii przyznań.
-- Jak rośnie `level`.
-- Ile PD na start.
-- Czy wydane PD można odzyskać.
+## Przedmioty
 
-## Posiadanie magii, zaklęć, umiejętności, przedmiotów i profesji
+- Czy postać może mieć kilka sztuk tego samego przedmiotu — [CharacterItem](data-model/character-content.md) nie ma liczby sztuk.
+- Czy `weapon_strength` zostaje w skali 1–10, czy przechodzi na [rangi](data-model/stats.md#rangi).
 
-- Relacje M:M z postacią nie mają pól (posiadany poziom, data, zapłacone PD).
-- Czy `pd_cost` encji i `pd_cost` poziomu 1 się sumują.
-- Brak uprawnień do zarządzania przedmiotami i profesjami postaci.
+## Treści gry i tytuły
 
-## Treści gry: zatwierdzanie i uprawnienia
+- Czy [gość](permissions/model.md#goście) widzi katalog treści gry i strony gildii.
+- Kto tworzy i przyznaje [tytuły](data-model/title.md) — macierz nie ma na to klucza.
+- Czy Moderator może zatwierdzić treść zgłoszoną przez postać z własnego konta. Przy kartach i PD [nie może](permissions/model.md#ograniczenia-poza-macierzą).
 
-Są pola `created_by` i `is_public`, ale nie ma zatwierdzania treści tworzonych przez graczy. Macierz nie ma uprawnień do magii, zaklęć, umiejętności, przedmiotów, profesji ani tytułów. Nie wiadomo też, czy [gość](permissions/model.md#goście) widzi katalog treści gry i strony gildii.
+## Chowańce
 
-## Condition i Effect: zasady działania
-
-- Nie da się wymagać konkretnego poziomu umiejętności ([Condition](data-model/condition.md)).
-- Kto sprawdza warunek `custom`.
-- Czego dotyczy `pd.discount` i w jakiej kolejności łączą się bonusy ([Effect](data-model/effect.md)).
-- Jak mają się do siebie umiejętności [poziomu profesji](data-model/profession.md), efekt `skill.free` i warunek `character.profession`.
-
-## Chowańce i style walki
-
-`Familiar` i `CombatStyle` nie są opisane. Najpierw: czy wchodzą do pierwszej wersji.
+`Familiar` nie jest opisany. Wiadomo tylko, że chowańca kupuje się za PD, a na karcie należy do części prywatnej.
 
 ## Wydarzenia, NPC, bestiariusz, kalendarz świata
 
