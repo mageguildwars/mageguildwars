@@ -21,16 +21,8 @@ Encja reprezentująca **postać** przypisaną do konta użytkownika — grywaln�
 | `personality`      | `text`                                           | Opis osobowości i charakteru                                                                 |
 | `trivia`           | `text`                                           | Dodatkowe fakty i ciekawostki o postaci                                                      |
 | `origin`           | `string`                                         | Miejsce lub kraina pochodzenia                                                               |
-| `level`            | `integer`                                        | Poziom postaci — wartość liczbowa bez górnego limitu, startuje od 1                          |
-| `pd_total`         | `integer`                                        | Łączne PD zdobyte przez postać (nigdy nie maleje)                                            |
-| `pd_available`     | `integer`                                        | PD dostępne do wydania (`pd_total` minus wydane)                                             |
-| `magic`            | `any[]`                                          | Tymczasowe — docelowo relacja M:M z encją `Magic`                                            |
-| `spells`           | `any[]`                                          | Tymczasowe — docelowo relacja poprzez `Magic → Spell`                                        |
-| `skills`           | `any[]`                                          | Tymczasowe — docelowo relacja M:M z encją `Skill`                                            |
-| `items`            | `any[]`                                          | Tymczasowe — docelowo relacja M:M z encją `Item`                                             |
-| `familiars`        | `any[]`                                          | Tymczasowe — docelowo relacja M:M z encją `Familiar`                                         |
-| `professions`      | `any[]`                                          | Tymczasowe — docelowo relacja M:M z encją `Profession`                                       |
-| `combat_styles`    | `any[]`                                          | Tymczasowe — docelowo relacja M:M z encją `CombatStyle`                                      |
+| `pd_total`         | `integer`                                        | Łączne [PD](pd.md) przyznane postaci (maleje tylko przy korekcie)                            |
+| `pd_available`     | `integer`                                        | PD do wydania — suma [historii PD](pd.md#pdtransaction)                                      |
 | `deleted_at`       | `timestamp \| null`                              | Data [usunięcia postaci](#usuwanie-postaci); `null` = postać istnieje                        |
 | `created_at`       | `timestamp`                                      | Data utworzenia karty                                                                        |
 | `updated_at`       | `timestamp`                                      | Data ostatniej modyfikacji                                                                   |
@@ -43,6 +35,20 @@ Encja reprezentująca **postać** przypisaną do konta użytkownika — grywaln�
 - `role` → `Role` (N:1)
 - `guild` → `Guild` (N:1, wymagana od złożenia karty)
 - `titles` → `Title[]` (M:M) — postać może mieć wiele tytułów
+- `stats` → `CharacterStat[]` (1:N) — [statystyki](stats.md)
+- `pd_transactions` → `PdTransaction[]` (1:N) — [historia PD](pd.md#pdtransaction)
+- magie, zaklęcia, umiejętności, przedmioty, profesje i style walki — [co posiada postać](character-content.md)
+
+## Część publiczna i prywatna
+
+Zatwierdzona karta ma dwie części:
+
+| Część         | Zawartość                                                                                                              | Kto widzi                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Publiczna** | Imię i nazwisko, gildia i ranga, tytuły, avatar, data urodzenia, pochodzenie, wygląd, charakter, historia, ciekawostki | Wszyscy, także goście                                                              |
+| **Prywatna**  | [Statystyki i energia](stats.md), [PD z historią](pd.md), [posiadane rzeczy](character-content.md) z bonusami          | Właściciel (gdy ta postać jest aktywna) i obsługa z `character.view.private.other` |
+
+API nie wysyła części prywatnej nikomu innemu — samo schowanie jej w interfejsie nie wystarcza.
 
 ## Pierwsza postać
 
@@ -56,7 +62,7 @@ Przy rejestracji podaje się nazwę pierwszej postaci (`first_name`) — [unikal
 
 Postać z rolą `game_master`, `moderator` lub `admin`:
 
-- ma tylko nazwę, avatar i sygnaturę — bez karty, PD i zatwierdzania (od razu `approved`),
+- ma tylko nazwę, avatar i sygnaturę — bez karty, statystyk, PD i zatwierdzania (od razu `approved`),
 - zakłada ją i nadaje jej rolę Administrator (`character.role.assign`),
 - nie służy do grania.
 
@@ -70,7 +76,7 @@ draft → pending → approved
 
 - `draft` — karta w trakcie tworzenia, widoczna tylko wtedy, gdy ta postać jest aktywna
 - `pending` — złożona do zatwierdzenia, widoczna dla Moderatora i Admina (oni ją zatwierdzają lub odrzucają). Gracz nie może jej edytować, ale może ją wycofać do `draft`, poprawić i złożyć ponownie
-- `approved` — zatwierdzona, publicznie widoczna
+- `approved` — zatwierdzona; [część publiczną](#część-publiczna-i-prywatna) widzą wszyscy. Zatwierdzający przyznaje przy tym [od 0 do 60 PD na start](pd.md#przyznawanie)
 - `rejected` — odrzucona z powodem, gracz może ją poprawić i ponownie złożyć
 
 Przy postach niezatwierdzonej postaci widać jej nazwę, avatar i sygnaturę; sama karta pozostaje ukryta.
@@ -84,7 +90,7 @@ W `draft` wymagane jest tylko `first_name` — pozostałe pola karty mogą być 
 - **wymagane:** `first_name`, `avatar`, `birth_date`, `origin`, `appearance`, `personality`, `backstory`, `guild_id`,
 - **opcjonalne:** `last_name`, `trivia`, `signature`, `guild_title`.
 
-Wymagania dotyczące mechaniki (magia, umiejętności, statystyki) zostaną dopisane razem z nią.
+Mechaniki karta nie wymaga: do zatwierdzenia postać ma wszystkie statystyki na E, żadnych zdolności i żadnych PD. Kupować może dopiero po zatwierdzeniu.
 
 ## Edycja karty
 
@@ -97,9 +103,9 @@ Pola karty dzielą się na dwie grupy, którym odpowiadają klucze w [macierzy u
 
 Status `pending` dotyczy tylko wejścia do gry — edycja zatwierdzonej karty go nie przywraca, karta pozostaje `approved`.
 
-- **Gracz sam zmienia** opis zawsze, a dane podstawowe tylko przed zatwierdzeniem karty (w `draft` i `rejected`). Sam też rozwija postać: wydaje PD na magię, zaklęcia i umiejętności oraz przydziela statystyki.
+- **Gracz sam zmienia** opis zawsze, a dane podstawowe tylko przed zatwierdzeniem karty (w `draft` i `rejected`). Po zatwierdzeniu sam rozwija postać, [wydając PD](pd.md#zakup).
 - **Po zatwierdzeniu dane podstawowe zmienia tylko obsługa.**
-- Moderator może edytować w cudzej karcie dane podstawowe (w tym gildię) i opis, Administrator — wszystko. Dotyczy to także postaci z własnego konta.
+- Moderator może edytować w cudzej karcie dane podstawowe (w tym gildię) i opis, Administrator — wszystko, także statystyki i posiadane rzeczy ([korekty](pd.md#cofanie-i-korekty)). Dotyczy to także postaci z własnego konta.
 
 ## Usuwanie postaci
 
@@ -110,4 +116,4 @@ Postać usuwa tylko Administrator (`character.delete`). Usunięcie jest miękkie
 - imię się zwalnia i może je przyjąć inna postać,
 - jeśli była aktywną postacią konta, konto przechodzi na inną swoją postać; gdy żadnej nie ma, `active_character_id` = `null` i interfejs prosi o utworzenie nowej.
 
-**Powiązane:** [User](user.md) · [Guild](guild.md) · [Title](title.md) · [Magic](magic.md) · [Spell](spell.md) · [Skill](skill.md) · [Item](item.md) · [Profession](profession.md) · [Macierz uprawnień](../permissions/matrix.md)
+**Powiązane:** [User](user.md) · [Guild](guild.md) · [Title](title.md) · [Statystyki](stats.md) · [PD](pd.md) · [Posiadane rzeczy](character-content.md) · [Macierz uprawnień](../permissions/matrix.md)

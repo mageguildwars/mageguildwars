@@ -1,46 +1,49 @@
 # Skill
 
-Encja reprezentująca **umiejętność** postaci. Podobnie jak zaklęcia, umiejętności mogą być predefiniowane przez system lub tworzone przez graczy. Zawiera poziomy jako sub-model oraz wymagania do odblokowania.
+Encja reprezentująca **umiejętność** postaci. Rozwija się w [rangach](stats.md#rangi) E–S+, tak jak zaklęcie, ale nie należy do magii, nie zużywa Energii Magicznej i nie wzmacnia jej Arkana. Tworzy ją obsługa albo [zgłasza gracz](README.md#zgłaszanie-i-zatwierdzanie-treści).
 
-| Pole              | Typ                      | Opis                                                                             |
-| ----------------- | ------------------------ | -------------------------------------------------------------------------------- |
-| `id`              | `uuid`                   | Klucz główny                                                                     |
-| `created_by`      | `FK → Character \| null` | Twórca umiejętności. Null dla umiejętności systemowych                           |
-| `is_public`       | `boolean`                | Czy umiejętność jest dostępna dla wszystkich (true) czy tylko dla twórcy (false) |
-| `name`            | `string`                 | Nazwa umiejętności                                                               |
-| `description`     | `text`                   | Opis umiejętności                                                                |
-| `images`          | `string[]`               | Tablica URL-i obrazków                                                           |
-| `pd_cost`         | `integer`                | Koszt w PD nauki umiejętności                                                    |
-| `additional_info` | `text \| null`           | Dodatkowe informacje i uwagi                                                     |
-| `created_at`      | `timestamp`              | Data utworzenia                                                                  |
-| `updated_at`      | `timestamp`              | Data ostatniej modyfikacji                                                       |
+| Pole              | Typ            | Opis                                                               |
+| ----------------- | -------------- | ------------------------------------------------------------------ |
+| `id`              | `uuid`         | Klucz główny                                                       |
+| `name`            | `string`       | Nazwa umiejętności                                                 |
+| `description`     | `text`         | Opis umiejętności                                                  |
+| `images`          | `string[]`     | Tablica URL-i obrazków                                             |
+| `start_rank`      | `enum: E … S+` | Ranga startowa — od niej zaczyna się zakup ([zasady](pd.md#zakup)) |
+| `additional_info` | `text \| null` | Dodatkowe informacje i uwagi                                       |
+| `created_at`      | `timestamp`    | Data utworzenia                                                    |
+| `updated_at`      | `timestamp`    | Data ostatniej modyfikacji                                         |
+
+Do tego [wspólne pola zgłoszeń](README.md#zgłaszanie-i-zatwierdzanie-treści). Koszt w PD wynika z [tabeli dla rangi](stats.md#tabele-kosztów).
 
 **Relacje:**
 
 - `created_by` → `Character` (N:1, nullable)
-- `levels` → `SkillLevel[]` (1:N) — poziomy umiejętności
+- `ranks` → `SkillRank[]` (1:N) — rangi umiejętności
+- `profession_levels` → `ProfessionLevel[]` (M:M) — [poziomy profesji, które ją odblokowują](profession.md#umiejętności-profesji)
 - `conditions` → `Condition[]` (1:N, gdzie `owner_skill_id` jest wypełnione) — wymagania do odblokowania
-- `effects` → `Effect[]` (1:N, gdzie `owner_skill_id` jest wypełnione) — bonusy nadawane przez umiejętność
-- `characters` → `Character[]` (M:M)
+- `effects` → `Effect[]` (1:N, gdzie `owner_skill_id` jest wypełnione) — bonusy niezależne od rangi
+- `characters` → `Character[]` (M:M przez [CharacterSkill](character-content.md))
 
 ---
 
-## SkillLevel
+## SkillRank
 
-Sub-model reprezentujący **pojedynczy poziom umiejętności**. Analogiczny do `SpellLevel`.
+Sub-model reprezentujący **pojedynczą rangę umiejętności**.
 
-| Pole           | Typ          | Opis                                         |
-| -------------- | ------------ | -------------------------------------------- |
-| `id`           | `uuid`       | Klucz główny                                 |
-| `skill_id`     | `FK → Skill` | Umiejętność, do której należy poziom         |
-| `level_number` | `integer`    | Numer poziomu (1, 2, 3...)                   |
-| `pd_cost`      | `integer`    | Koszt w PD awansu na ten poziom umiejętności |
-| `description`  | `text`       | Opis działania umiejętności na tym poziomie  |
-| `images`       | `string[]`   | Tablica URL-i obrazków dla tego poziomu      |
+| Pole          | Typ            | Opis                                      |
+| ------------- | -------------- | ----------------------------------------- |
+| `id`          | `uuid`         | Klucz główny                              |
+| `skill_id`    | `FK → Skill`   | Umiejętność, do której należy ranga       |
+| `rank`        | `enum: E … S+` | Ranga                                     |
+| `description` | `text`         | Opis działania umiejętności na tej randze |
+| `images`      | `string[]`     | Tablica URL-i obrazków dla tej rangi      |
+
+Para (`skill_id`, `rank`) jest unikalna. Rangi idą po kolei od `start_rank`, ale nie muszą sięgać S+.
 
 **Relacje:**
 
 - `skill` → `Skill` (N:1)
-- `conditions` → `Condition[]` (1:N, gdzie `owner_skill_level_id` jest wypełnione) — wymagania do odblokowania tego poziomu umiejętności
+- `conditions` → `Condition[]` (1:N, gdzie `owner_skill_rank_id` jest wypełnione) — wymagania tej rangi
+- `effects` → `Effect[]` (1:N, gdzie `owner_skill_rank_id` jest wypełnione) — bonusy tej rangi
 
-**Powiązane:** [Character](character.md) · [Profession](profession.md) · [Condition](condition.md) · [Effect](effect.md)
+**Powiązane:** [Profession](profession.md) · [Statystyki](stats.md) · [Posiadane rzeczy](character-content.md) · [PD](pd.md) · [Condition](condition.md) · [Effect](effect.md)

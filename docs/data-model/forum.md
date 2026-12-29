@@ -47,6 +47,8 @@ Ustawienia dostępu do działu dla poszczególnych ról. Zmienia je postać z `s
 
 Klucz główny złożony: (`section_id`, `role_id`). Dział ma własne ustawienia (po wierszu na rolę) albo żadnych.
 
+**Wątki graczy:** działów na luźne rozmowy na razie nie przewidujemy — od tego jest Discord. Gracz zakłada wątki tylko w działach mechanicznych (np. karty postaci, zdolności, przedmioty); w pozostałych działach poza fabułą Administrator wyłącza roli Gracz `can_create_thread`. [Zgłaszanie treści gry](README.md#zgłaszanie-i-zatwierdzanie-treści) i zatwierdzanie kart mają osobne ekrany i nie wymagają wątków.
+
 ## Thread
 
 | Pole           | Typ                  | Opis                                                          |

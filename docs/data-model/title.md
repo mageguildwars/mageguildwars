@@ -1,6 +1,6 @@
 # Title
 
-Encja reprezentująca **tytuł** przyznawany postaci. Tytuł jest **wyłącznie napisem** — nie nadaje uprawnień ani funkcji systemowych. Może być jednak wymaganiem w grze, np. do opanowania zaklęcia ([Condition](condition.md), `character.title`). Jedna postać może mieć wiele tytułów.
+Encja reprezentująca **tytuł** przyznawany postaci. Tytuł jest **wyłącznie napisem** — nie nadaje uprawnień ani funkcji systemowych i nie jest [wymaganiem](condition.md) do niczego w grze. Jedna postać może mieć wiele tytułów.
 
 | Pole          | Typ         | Opis                                         |
 | ------------- | ----------- | -------------------------------------------- |
