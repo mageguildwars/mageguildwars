@@ -12,24 +12,15 @@ Kolejność sekcji: najpierw to, co blokuje pierwsze moduły, potem mechaniki gr
 
 ## Przedmioty
 
-- Czy `weapon_strength` zostaje w skali 1–10, czy przechodzi na [rangi](data-model/stats.md#rangi).
-
-## Treści gry i tytuły
-
-- Czy [gość](permissions/model.md#goście) widzi katalog treści gry i strony gildii.
-- Kto tworzy i przyznaje [tytuły](data-model/title.md) — macierz nie ma na to klucza.
+- W jakiej skali jest siła broni (`weapon_strength`, dziś 1–10). Nie może zależeć od Siły ani Wytrzymałości postaci.
 
 ## Chowańce
 
 `Familiar` nie jest opisany. Wiadomo tylko, że chowańca kupuje się za PD, a na karcie należy do części prywatnej.
 
-## Wydarzenia, NPC, bestiariusz, kalendarz świata
-
-Pojawiają się w opisie projektu lub makietach, ale nie mają modelu. Najpierw: czy wchodzą do pierwszej wersji.
-
 ## Powiadomienia
 
-W pierwszej wersji są tylko [powiadomienia o odpowiedziach w obserwowanych wątkach](data-model/notification.md). Do ustalenia na później: inne zdarzenia (np. zatwierdzenie karty) i Discord — [User](data-model/user.md) nie ma jego identyfikatora.
+W pierwszej wersji są tylko [powiadomienia o odpowiedziach w obserwowanych wątkach](data-model/notification.md). Do ustalenia na później: inne zdarzenia (np. zatwierdzenie karty, zgłoszenie do [misji](data-model/quest.md) i decyzja o przyjęciu) i Discord — [User](data-model/user.md) nie ma jego identyfikatora.
 
 ## Edytor ramek ukrytej treści — później
 

@@ -101,6 +101,7 @@ docs/           dokumentacja projektu
 | `characters`   | Karty postaci, cykl zatwierdzania, statystyki, posiadane rzeczy, PD i ich historia                                        |
 | `game-content` | Magie, zaklęcia, umiejętności, przedmioty, profesje, style walki, zgłoszenia graczy, warunki (Condition), bonusy (Effect) |
 | `forum`        | Wątki, posty, lokacje                                                                                                     |
+| `world`        | Misje i eventy z zapisami, bestiariusz, data świata                                                                       |
 | `guilds`       | Gildie jako przynależność fabularna postaci, lokacje gildyjne (patrz [guild.md](data-model/guild.md))                     |
 
 Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzysta z jego publicznego serwisu.

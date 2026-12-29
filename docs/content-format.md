@@ -54,7 +54,7 @@ Znaczniki ukrywające fragment przed częścią czytających. Działają wszędz
 
 **Kto jest kim:**
 
-- **Autor** — aktywną postacią jest ta, która napisała post albo której to karta lub sygnatura; w treściach gry ta z `created_by`. Treści systemowe (`created_by = null`) nie mają autora.
+- **Autor** — aktywną postacią jest ta, która napisała post albo której to karta lub sygnatura; w treściach gry ta z `created_by`, a w [misji lub evencie](data-model/quest.md) prowadzący. Wpisy w [bestiariuszu](data-model/creature.md) nie mają autora. Treści systemowe (`created_by = null`) nie mają autora.
 - **Moderator i Administrator** — postać z `content.view.hidden`.
 - **Mistrzowie Gry** — postać z `content.view.gm`.
 - **Wskazane postacie** — aktywna postać jest na liście. Znacznik zapisuje identyfikatory (`[dla=id1,id2]`), wybierane z listy w edytorze.
