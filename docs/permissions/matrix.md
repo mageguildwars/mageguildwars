@@ -48,9 +48,21 @@
 | Zakładanie profili służbowych i nadawanie ról                          | `character.role.assign`              |  ❌   |     ❌     |    ❌     |      ✅       |
 | Usuwanie postaci                                                       | `character.delete`                   |  ❌   |     ❌     |    ❌     |      ✅       |
 | **TREŚCI GRY**                                                         |                                      |       |            |           |               |
+| Przeglądanie katalogu treści gry                                       | `game.view`                          |  ✅   |     ✅     |    ✅     |      ✅       |
 | Zgłaszanie własnych treści (magie, zaklęcia, umiejętności, przedmioty) | `game.propose`                       |  ✅   |     ✅     |    ✅     |      ✅       |
 | Zatwierdzanie i odrzucanie zgłoszeń                                    | `game.review`                        |  ❌   |     ❌     |    ✅     |      ✅       |
 | Tworzenie treści systemowych i edycja zatwierdzonych                   | `game.manage`                        |  ❌   |     ❌     |    ❌     |      ✅       |
+| **TYTUŁY**                                                             |                                      |       |            |           |               |
+| Tworzenie, przyznawanie i odbieranie tytułów                           | `title.manage`                       |  ❌   |     ❌     |    ❌     |      ✅       |
+| **MISJE I EVENTY**                                                     |                                      |       |            |           |               |
+| Zgłaszanie własnej postaci                                             | `quest.join`                         |  ✅   |     ✅     |    ✅     |      ✅       |
+| Tworzenie i prowadzenie (własnych)                                     | `quest.manage.own`                   |  ❌   |     ✅     |    ✅     |      ✅       |
+| Zmiana i prowadzenie (cudzych)                                         | `quest.manage.other`                 |  ❌   |     ❌     |    ✅     |      ✅       |
+| **ŚWIAT**                                                              |                                      |       |            |           |               |
+| Bestiariusz: część opisowa                                             | `creature.view`                      |  ✅   |     ✅     |    ✅     |      ✅       |
+| Bestiariusz: dane dla obsługi                                          | `creature.view.private`              |  ❌   |     ✅     |    ✅     |      ✅       |
+| Dodawanie, edycja i usuwanie wpisów w bestiariuszu                     | `creature.manage`                    |  ❌   |     ✅     |    ✅     |      ✅       |
+| Zmiana daty świata                                                     | `world.manage`                       |  ❌   |     ❌     |    ❌     |      ✅       |
 | **GILDIE**                                                             |                                      |       |            |           |               |
 | Zakładanie i edycja gildii                                             | `guild.manage`                       |  ❌   |     ❌     |    ❌     |      ✅       |
 | **LOKACJE**                                                            |                                      |       |            |           |               |

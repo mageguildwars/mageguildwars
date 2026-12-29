@@ -42,9 +42,12 @@ Pojedyncze uprawnienie można odebrać całemu kontu przez `UserRestriction`, np
 Gość (niezalogowany) nie ma konta, postaci ani roli — może wyłącznie czytać:
 
 - te [działy](#dostęp-do-działów), które może czytać rola Gracz, z wyjątkiem [lokacji „tylko dla członków”](#lokacje-tylko-dla-członków) i ukrytych postów,
-- [część publiczną](../data-model/character.md#część-publiczna-i-prywatna) zatwierdzonych kart postaci.
+- [część publiczną](../data-model/character.md#część-publiczna-i-prywatna) zatwierdzonych kart postaci,
+- strony [gildii](../data-model/guild.md),
+- listę i opisy [misji i eventów](../data-model/quest.md#kto-co-może),
+- [datę świata](../data-model/world.md).
 
-[Ukrytej treści](../content-format.md#ukryta-treść) gość nie widzi.
+Gość nie widzi [ukrytej treści](../content-format.md#ukryta-treść), [bestiariusza](../data-model/creature.md) ani katalogu treści gry (magie, zaklęcia, umiejętności, przedmioty, profesje, style walki).
 
 ---
 
@@ -67,6 +70,7 @@ Dla zalogowanych:
 - Cudze profile służbowe edytuje tylko Administrator.
 - `character.edit.basic.own` działa tylko przed zatwierdzeniem karty (`draft`, `rejected`); po zatwierdzeniu dane podstawowe zmienia obsługa ([Edycja karty](../data-model/character.md#edycja-karty)).
 - Tylko Administrator może zatwierdzić kartę postaci z własnego konta, zatwierdzić [zgłoszoną przez nią treść](../data-model/README.md#zgłaszanie-i-zatwierdzanie-treści) i przyznać jej PD — Mistrz Gry i Moderator nie nagradzają sami siebie.
+- Postać z konta prowadzącego nie może brać udziału w jego [misji lub evencie](../data-model/quest.md#kto-co-może), chyba że prowadzi Administrator.
 - Zakupy za PD (`character.edit.*.own` dla statystyk i posiadanych rzeczy) działają dopiero po zatwierdzeniu karty ([PD](../data-model/pd.md#zakup)).
 - Karty w stanie `pending` nie edytuje jej właściciel — może ją tylko wycofać do `draft`.
 
