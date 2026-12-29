@@ -67,6 +67,7 @@ Klucz główny złożony: (`section_id`, `role_id`). Dział ma własne ustawieni
 
 - Dostęp do wątków z `members_only`: [Model uprawnień](../permissions/model.md#lokacje-tylko-dla-członków).
 - Mistrz Gry ustawia ograniczenie gildyjne przy tworzeniu lokacji; późniejsza zmiana wymaga `thread.manage`.
+- W wątku mogą się odbywać [misje i eventy](quest.md), także kilka. Nie zmieniają one jego ustawień ani dostępu.
 - W zamkniętym wątku piszą i edytują posty tylko postacie z `thread.close`.
 - Autor może zmienić tytuł swojego wątku (`thread.edit.title.own`), o ile wątek nie jest zamknięty. „Swój” = założony aktywną postacią.
 

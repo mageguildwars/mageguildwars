@@ -24,6 +24,8 @@ Tabela łącząca postać z tytułem.
 | `assigned_at`  | `timestamp`      | Data przyznania    |
 | `assigned_by`  | `FK → User`      | Kto przyznał tytuł |
 
+Tytuły tworzy, przyznaje i odbiera tylko Administrator (`title.manage`).
+
 **Przykłady:** Mag S-Klasy · Magnat Krawędzi 2026 · Bohater Fiore
 
 **Powiązane:** [Character](character.md) · [Condition](condition.md)

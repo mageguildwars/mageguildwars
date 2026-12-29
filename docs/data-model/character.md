@@ -64,7 +64,7 @@ Postać z rolą `game_master`, `moderator` lub `admin`:
 
 - ma tylko nazwę, avatar i sygnaturę — bez karty, statystyk, PD i zatwierdzania (od razu `approved`),
 - zakłada ją i nadaje jej rolę Administrator (`character.role.assign`),
-- nie służy do grania.
+- nie jest postacią gracza i nie bierze udziału w misjach. Mistrz Gry pisze nią posty prowadzącego, w których opisuje też **NPC** — osobnej encji NPC nie ma.
 
 ## Cykl życia karty postaci
 

@@ -23,6 +23,9 @@ Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadr
 | `Category`, `Section`, `Thread`, `Post`                                                                              | [forum.md](forum.md)                         | Thread N:1 Guild, Post N:1 Character             | ✅                        |
 | `SectionRolePermission`, `ThreadRead`                                                                                | [forum.md](forum.md)                         | Section M:M Role, User M:M Thread                | ✅                        |
 | `ThreadSubscription`, `Notification`                                                                                 | [notification.md](notification.md)           | User M:M Thread                                  | ✅                        |
+| `Quest`, `QuestParticipant`                                                                                          | [quest.md](quest.md)                         | Thread N:1, Character M:M                        | ✅                        |
+| `Creature`                                                                                                           | [creature.md](creature.md)                   | —                                                | ✅                        |
+| `WorldState`                                                                                                         | [world.md](world.md)                         | —                                                | ✅                        |
 | `Familiar`                                                                                                           | —                                            | Character M:M                                    | do rozwinięcia (Chowańce) |
 
 ## Wzorzec właściciela (`owner_*`)
@@ -57,6 +60,7 @@ Dotyczy `Magic`, `Spell`, `Skill` i `Item`. Wspólne pola:
 - Zgłasza zatwierdzona postać gracza (`game.propose`). Zatwierdza Moderator lub Administrator (`game.review`): może poprawić treść, ustala `pd_cost` magii i przedmiotu oraz może zmienić koszt energii zaklęcia.
 - Treść zgłoszoną przez postać z własnego konta zatwierdza tylko Administrator ([ograniczenia](../permissions/model.md#ograniczenia-poza-macierzą)).
 - Zaklęcie lub umiejętność z wysoką rangą startową powinny mieć [wymagania](condition.md), np. sumę energii albo rangę statystyki. Sama cena ich nie ogranicza: zaklęcie startujące od S kosztuje 30 PD, czyli mniej, niż nowa postać może dostać na start.
+- Katalog zatwierdzonych treści publicznych, także profesji i stylów walki, widzą zalogowani (`game.view`). Goście go nie widzą.
 - Kupić można tylko treść `approved`. Zatwierdzenie nie daje jej autorowi — on też [płaci PD](pd.md#zakup).
 - Treść niezatwierdzoną widzą autor i osoby z `game.review`. Zatwierdzoną prywatną (`is_public = false`) — oprócz nich także osoby z `character.view.private.other`, bo oglądają ją na karcie autora.
 - Treści systemowe tworzy Administrator (`game.manage`), od razu jako `approved`. Zatwierdzoną treść też zmienia tylko on.

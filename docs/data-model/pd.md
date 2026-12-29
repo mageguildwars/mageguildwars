@@ -7,6 +7,7 @@ Każda zmiana ma wpis w [historii](#pdtransaction). `character.pd_total` i `char
 ## Przyznawanie
 
 - PD przyznaje postać z `character.pd.grant` (Mistrz Gry, Moderator, Administrator) za aktywność fabularną: misję, event lub posty. Powód jest wymagany.
+- **Misje i eventy:** przy zakończeniu prowadzący przyznaje PD wszystkim uczestnikom naraz ([Quest](quest.md#przyznanie-pd)).
 - **PD na start:** kto zatwierdza kartę, podaje przy tym od 0 do 60 PD. Gracz wydaje je na cokolwiek.
 - PD dostają tylko zatwierdzone postacie graczy.
 - Postaci z własnego konta PD może przyznać tylko Administrator ([ograniczenia](../permissions/model.md#ograniczenia-poza-macierzą)).
@@ -52,6 +53,7 @@ Wpisów się nie edytuje ani nie usuwa — pomyłkę naprawia nowy wpis.
 | `activity`           | `enum: mission \| event \| post \| other \| null`                                     | Za co przyznano (tylko `grant`)                                |
 | `reason`             | `string \| null`                                                                      | Powód; wymagany dla `grant`, `refund` i `correction`           |
 | `thread_id`          | `FK → Thread \| null`                                                                 | Wątek misji, eventu lub posta (opcjonalny)                     |
+| `quest_id`           | `FK → Quest \| null`                                                                  | Misja lub event, za które przyznano PD przy zakończeniu        |
 | `subject_type`       | `enum: stat \| magic \| spell \| skill \| item \| profession \| combat_style \| null` | Co kupiono, cofnięto lub zmieniono                             |
 | `subject_id`         | `uuid \| null`                                                                        | Identyfikator tej rzeczy; `null` dla statystyki                |
 | `subject_name`       | `string \| null`                                                                      | Nazwa z chwili wpisu — historia jest czytelna po zmianie nazwy |
