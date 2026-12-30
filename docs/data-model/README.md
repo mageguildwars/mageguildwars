@@ -68,7 +68,7 @@ Dotyczy `Magic`, `Spell`, `Skill` i `Item`. Wspólne pola:
 
 ## Obrazki
 
-Dotyczy pól `images`, `avatar` i `crest`. Są dwie możliwości: podać **link** do obrazka z zewnątrz albo **wgrać plik** na serwer. W obu przypadkach w polu zapisujemy adres obrazka.
+Dotyczy pól `images`, `image`, `avatar` i `crest`. Są dwie możliwości: podać **link** do obrazka z zewnątrz albo **wgrać plik** na serwer. W obu przypadkach w polu zapisujemy adres obrazka.
 
 Wymiary są dowolne; avatar wyświetlamy w ramce 200×300, przycinając nadmiar.
 

@@ -11,6 +11,7 @@
 | `title`               | `string`                                                    | Tytuł                                                        |
 | `description`         | `text`                                                      | Opis                                                         |
 | `requirements`        | `text \| null`                                              | Wymagania — zwykły opis, ocenia je prowadzący                |
+| `image`               | `string \| null`                                            | Obrazek — [link lub wgrany plik](README.md#obrazki)          |
 | `max_participants`    | `integer \| null`                                           | Limit przyjętych postaci; `null` = bez limitu                |
 | `leader_character_id` | `FK → Character`                                            | Prowadzący — [profil służbowy](character.md#profil-służbowy) |
 | `leader_user_id`      | `FK → User`                                                 | Konto prowadzącego                                           |

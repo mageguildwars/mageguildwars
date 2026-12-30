@@ -2,14 +2,15 @@
 
 Gildia (np. Fairy Tail, Grimoire Heart, Raven Tail) to **byt czysto fabularny**, do którego należy **postać** (nie konto użytkownika).
 
-| Pole          | Typ         | Opis                                                    |
-| ------------- | ----------- | ------------------------------------------------------- |
-| `id`          | `uuid`      | Klucz główny                                            |
-| `name`        | `string`    | Nazwa gildii, unikalna                                  |
-| `description` | `text`      | Opis gildii w [BBCode](../content-format.md)            |
-| `crest`       | `string`    | Adres herbu — [link lub wgrany plik](README.md#obrazki) |
-| `created_at`  | `timestamp` | Data utworzenia                                         |
-| `updated_at`  | `timestamp` | Data ostatniej modyfikacji                              |
+| Pole           | Typ              | Opis                                                                             |
+| -------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `id`           | `uuid`           | Klucz główny                                                                     |
+| `name`         | `string`         | Nazwa gildii, unikalna                                                           |
+| `description`  | `text`           | Opis gildii w [BBCode](../content-format.md)                                     |
+| `crest`        | `string`         | Adres herbu — [link lub wgrany plik](README.md#obrazki)                          |
+| `headquarters` | `string \| null` | Siedziba, np. „Magnolia” — wyłącznie napis, bez powiązania z działem lub lokacją |
+| `created_at`   | `timestamp`      | Data utworzenia                                                                  |
+| `updated_at`   | `timestamp`      | Data ostatniej modyfikacji                                                       |
 
 **Relacje:**
 
@@ -19,7 +20,7 @@ Gildia (np. Fairy Tail, Grimoire Heart, Raven Tail) to **byt czysto fabularny**,
 ## Zasady
 
 - Gildie zakłada i edytuje wyłącznie Administrator (`guild.manage`).
-- Stronę gildii (nazwa, herb, opis, członkowie) widzą wszyscy, także goście — ma zachęcać do gry.
+- Stronę gildii (nazwa, herb, siedziba, opis, członkowie) widzą wszyscy, także goście — ma zachęcać do gry.
 - Przynależność: `character.guild_id`. Jedna gildia na postać. Postać gracza musi mieć gildię od [złożenia karty](character.md#składanie-karty); bez gildii jest tylko w `draft` i jako profil służbowy.
 - `character.guild_title` — ranga postaci w gildii (np. "Zastępca Mistrza") jest **wyłącznie napisem**.
 - Gildia **nie nadaje uprawnień** systemowych i nie ma rang z uprawnieniami. **Członkowie gildii nie mają i nie będą mieli panelu zarządzania gildią.**
