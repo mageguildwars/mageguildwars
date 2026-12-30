@@ -47,6 +47,8 @@ const request = async <T>(
 
   const response = await fetch(`${getApiUrl()}${path}`, {
     ...init,
+    // The session lives in a cookie of the API host, which is a different origin than the web app
+    credentials: 'include',
     body: body === undefined ? undefined : JSON.stringify(body),
     headers: requestHeaders,
     method,
