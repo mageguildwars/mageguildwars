@@ -30,3 +30,5 @@ Szczegóły, uzasadnienia i planowany układ repozytorium: [architecture.md](arc
 - **Model danych:** Relacyjny (Drizzle + PostgreSQL)
 - **Interakcja:** CRUD — tworzenie, odczytywanie, edytowanie i usuwanie postów, postaci, wątków, gildii i innych encji
 - **Użytkownicy:** Gracze, Mistrzowie Gry (GM), Moderatorzy, Administratorzy
+
+**Powiązane:** [Architektura](architecture.md) · [Model danych](data-model/README.md) · [Role](permissions/roles.md)

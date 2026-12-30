@@ -15,6 +15,7 @@ Punkt wejścia do dokumentacji. **Nie czytaj wszystkiego** — wybierz pliki dot
 | [permissions/model.md](permissions/model.md)                       | Permission-based RBAC: klucze, rola postaci + blokady konta, goście, rozstrzyganie                                | Implementacja resolvera uprawnień, guardów                                  |
 | [data-model/README.md](data-model/README.md)                       | Indeks encji, wzorzec `owner_*`, wspólne konwencje, zgłaszanie treści przez graczy                                | Projektowanie schematu bazy, nawigacja po encjach, zatwierdzanie treści gry |
 | [data-model/user.md](data-model/user.md)                           | Konto systemowe                                                                                                   | Auth, profil                                                                |
+| [data-model/auth.md](data-model/auth.md)                           | Sesje i jednorazowe linki z e-maili                                                                               | Logowanie, potwierdzenie adresu, reset hasła                                |
 | [data-model/character.md](data-model/character.md)                 | Postać, cykl życia karty, część publiczna i prywatna                                                              | Karty postaci, zatwierdzanie                                                |
 | [data-model/stats.md](data-model/stats.md)                         | Rangi E–S+ i X, statystyki, Energia Magiczna, Arkana, tabele kosztów                                              | Statystyki, energia, rangi                                                  |
 | [data-model/pd.md](data-model/pd.md)                               | Przyznawanie PD, zakupy, cofanie, historia (PdTransaction)                                                        | PD i każdy zakup                                                            |
@@ -39,6 +40,6 @@ Punkt wejścia do dokumentacji. **Nie czytaj wszystkiego** — wybierz pliki dot
 ## Konwencje
 
 - Dokumentacja po polsku; jeden plik = jedna encja / jeden temat. Sub-modele (poziomy) w pliku encji nadrzędnej.
-- Każdy plik kończy się linią **Powiązane:** z linkami do powiązanych plików.
+- Każdy plik (poza tym indeksem) kończy się linią **Powiązane:** z linkami do powiązanych plików.
 - Zmiana modelu lub uprawnień → aktualizacja właściwego pliku w tym samym commicie co kod.
 - Nowa niejasność → punkt w [open-questions.md](open-questions.md); rozstrzygnięcie → aktualizacja pliku i usunięcie punktu.

@@ -63,7 +63,7 @@ docs/           dokumentacja projektu
 - `apps/web` — reguły konwencji frontendu ([frontend.md](frontend.md)) generowane w `eslint/next.mjs` z listy katalogów `src/modules/`: granice modułów (`no-restricted-imports`), hooki TanStack Query tylko w `<moduł>/api/`, `fetch` tylko w `common/api` (`no-restricted-globals`), zakaz importu aliasu `common/components/ui` (istnieje tylko dla CLI shadcn). Do tego `@tanstack/eslint-plugin-query` (`flat/recommended`).
 - `eslint-plugin-drizzle` nie deklaruje zależności od `@typescript-eslint/utils` — uzupełnione przez `packageExtensions`.
 
-**Sortowanie importów i eksportów** — `eslint-plugin-perfectionist` (auto-fix przy zapisie w VSCode przez `source.fixAll.eslint`). Grupy: side-effect → builtin → external → internal (`@mageguildwars/*`, `@/*`) → parent/sibling/index → style. Typy sortowane razem z wartościami.
+**Sortowanie importów i eksportów** — `eslint-plugin-perfectionist` (auto-fix przy zapisie w VSCode przez `source.fixAll.eslint`). Grupy: side-effect → builtin → external → internal (`@mageguildwars/*`, w `apps/web` także aliasy modułów, np. `common/components`) → parent/sibling/index → style. Typy sortowane razem z wartościami.
 
 **Prettier** — jedna konfiguracja w roocie (`prettier.config.mjs`), z `prettier-plugin-tailwindcss` (sortuje klasy, także w `cn()` i `cva()`). Nie jest w `packages/config`, bo pnpm izoluje `node_modules` i pluginy rozwiązywane z innego pakietu są zawodne.
 
@@ -79,10 +79,10 @@ docs/           dokumentacja projektu
 
 ## Uwierzytelnianie
 
-- **Sesje w PostgreSQL**, identyfikator w ciasteczku `httpOnly`. Ban i wylogowanie działają od razu — dlatego sesje zamiast JWT.
+- **Sesje w PostgreSQL**, identyfikator w ciasteczku `httpOnly` ([Session](data-model/auth.md#session)). Ban i wylogowanie działają od razu — dlatego sesje zamiast JWT.
 - Sesja wygasa po 30 dniach bez aktywności — każde zapytanie przedłuża ją o kolejne 30 dni.
 - API wysyła e-maile: potwierdzenie adresu, reset hasła i zmiana adresu ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
-- E-maile idą przez **SMTP**; serwer i dane logowania pochodzą z konfiguracji. Lokalnie przechwytuje je Mailpit z docker compose — nic nie wychodzi na zewnątrz.
+- E-maile idą przez **SMTP**; serwer i dane logowania pochodzą z konfiguracji. Lokalnie ma je przechwytywać Mailpit, żeby nic nie wychodziło na zewnątrz — do dodania w `docker-compose.yml` razem z modułem `auth`.
 - Niepotwierdzone konta usuwa zadanie cykliczne w API ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
 - Pierwszego Administratora zakłada [skrypt seed](permissions/roles.md#uwagi-do-ról).
 
@@ -94,15 +94,19 @@ docs/           dokumentacja projektu
 
 ## Planowane moduły API
 
-| Moduł          | Zakres                                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `auth`         | Logowanie (login/email + hasło, Google OAuth), sesje                                                                      |
-| `permissions`  | Role postaci, blokady kont, rozstrzyganie uprawnień                                                                       |
-| `characters`   | Karty postaci, cykl zatwierdzania, statystyki, posiadane rzeczy, PD i ich historia                                        |
-| `game-content` | Magie, zaklęcia, umiejętności, przedmioty, profesje, style walki, zgłoszenia graczy, warunki (Condition), bonusy (Effect) |
-| `forum`        | Wątki, posty, lokacje                                                                                                     |
-| `world`        | Misje i eventy z zapisami, bestiariusz, data świata                                                                       |
-| `guilds`       | Gildie jako przynależność fabularna postaci, lokacje gildyjne (patrz [guild.md](data-model/guild.md))                     |
+| Moduł           | Zakres                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `auth`          | Rejestracja, logowanie (login/email + hasło, Google OAuth), sesje, linki z e-maili                                        |
+| `users`         | Konto i profil, zmiana adresu, ban, usuwanie konta                                                                        |
+| `permissions`   | Role postaci, blokady kont, rozstrzyganie uprawnień                                                                       |
+| `characters`    | Karty postaci, cykl zatwierdzania, statystyki, posiadane rzeczy, tytuły, PD i ich historia                                |
+| `game-content`  | Magie, zaklęcia, umiejętności, przedmioty, profesje, style walki, zgłoszenia graczy, warunki (Condition), bonusy (Effect) |
+| `forum`         | Kategorie, działy i dostęp do nich, wątki (lokacje), posty, nieprzeczytane, wyszukiwarka                                  |
+| `notifications` | Obserwowanie wątków, powiadomienia                                                                                        |
+| `world`         | Misje i eventy z zapisami, bestiariusz, data świata                                                                       |
+| `guilds`        | Gildie jako przynależność fabularna postaci, lokacje gildyjne (patrz [guild.md](data-model/guild.md))                     |
+| `files`         | Wgrywanie, serwowanie i usuwanie obrazków                                                                                 |
+| `mail`          | Wysyłka e-maili przez SMTP                                                                                                |
 
 Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzysta z jego publicznego serwisu.
 
@@ -114,7 +118,7 @@ Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzy
 
 - **Lokalnie:** sekrety w plikach `.env` / `.env.local`, które są w `.gitignore` i nigdy nie trafiają do repo.
 - W repo jest tylko `.env.example` — lista kluczy bez wartości (lub z bezpiecznymi wartościami lokalnymi, np. dla Postgresa w Dockerze).
-- **Na serwerze:** zmienne ustawiane w platformie deploymentu, dostępne **tylko w runtime** — nigdy podczas budowania obrazu. Pliki `.env*` są wykluczone w `.dockerignore`, więc nie trafiają do obrazu.
+- **Na serwerze:** zmienne ustawiane w platformie deploymentu, dostępne **tylko w runtime** — nigdy podczas budowania obrazu. Pliki `.env*` muszą być wykluczone w `.dockerignore`, żeby nie trafiły do obrazu — plik powstaje razem z pierwszym Dockerfile.
 - Osobne wartości dla dev i prod — żaden sekret nie jest współdzielony między środowiskami.
 - Te same **nazwy kluczy** we wszystkich środowiskach, różnią się tylko wartości. Format POSIX: `DATABASE_URL`, bez myślników.
 - Przy wycieku sekretu: natychmiastowa rotacja (nowa wartość + restart), nie tylko usunięcie z miejsca wycieku.
@@ -135,3 +139,5 @@ Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzy
 - osobne (sub)domeny,
 - osobni klienci OAuth (Google) dla dev i prod,
 - backupy bazy prod przechowywane **poza serwerem aplikacji**.
+
+**Powiązane:** [Frontend](frontend.md) · [Model danych](data-model/README.md) · [Model uprawnień](permissions/model.md) · [Otwarte kwestie](open-questions.md)

@@ -129,7 +129,7 @@ Pakiet `cn` jest oficjalnym pakietem shadcn (repo `shadcn-ui/cn`) — zostaje. W
 - Jedyne miejsce, w którym wolno użyć `fetch` — poza `src/modules/common/api/**` ESLint zgłasza błąd (`no-restricted-globals`).
 - `api.get/post/put/patch/delete<T>(path, { body, signal, timeoutMs })`:
   - zawsze ustawia `AbortSignal.timeout` (domyślnie 15 s) i łączy go z `signal` wywołującego (`AbortSignal.any`),
-  - wysyła i parsuje JSON,
+  - wysyła i parsuje JSON; formularz z [wgrywanym obrazkiem](data-model/README.md#obrazki) ma wysyłać jako `FormData`, bez ustawiania `Content-Type` (do dodania z pierwszym takim formularzem),
   - przy błędzie HTTP rzuca `ApiError` (`status`, `body`).
 - Adres API: `NEXT_PUBLIC_API_URL` (`apps/web/.env.example`), czytany tylko w `common/api/config.ts`.
 

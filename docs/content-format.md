@@ -37,6 +37,7 @@ API odrzuca zapis tekstu z błędnie domkniętymi znacznikami i wskazuje, który
 - Nieznane znaczniki to zwykły tekst i walidacja ich nie dotyczy.
 - `[dla=…]` i `[gildia=…]` muszą wskazywać istniejące postacie lub gildię.
 - `[misja]` wymaga `content.use.mission` i można ją dodać tylko we własnym tekście.
+- `[hide]` nie można dodać w tekście bez [autora](#ukryta-treść), np. w bestiariuszu — piszący sam by go nie zobaczył.
 
 Web sprawdza to samo [tym samym parserem](architecture.md#uzasadnienia-decyzji), żeby błąd było widać przed wysłaniem. Szkice zapisują się bez walidacji.
 
@@ -54,7 +55,7 @@ Znaczniki ukrywające fragment przed częścią czytających. Działają wszędz
 
 **Kto jest kim:**
 
-- **Autor** — aktywną postacią jest ta, która napisała post albo której to karta lub sygnatura; w treściach gry ta z `created_by`, a w [misji lub evencie](data-model/quest.md) prowadzący. Wpisy w [bestiariuszu](data-model/creature.md) nie mają autora. Treści systemowe (`created_by = null`) nie mają autora.
+- **Autor** — aktywną postacią jest ta, która napisała post albo której to karta lub sygnatura; w treściach gry ta z `created_by`, a w [misji lub evencie](data-model/quest.md) prowadzący. Wpisy w [bestiariuszu](data-model/creature.md) i opisy [gildii](data-model/guild.md) nie mają autora. Treści systemowe (`created_by = null`) nie mają autora.
 - **Moderator i Administrator** — postać z `content.view.hidden`.
 - **Mistrzowie Gry** — postać z `content.view.gm`.
 - **Wskazane postacie** — aktywna postać jest na liście. Znacznik zapisuje identyfikatory (`[dla=id1,id2]`), wybierane z listy w edytorze.

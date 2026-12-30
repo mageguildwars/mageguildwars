@@ -4,6 +4,30 @@ Rzeczy do rozstrzygnięcia lub rozbudowania. Po podjęciu decyzji: zaktualizuj w
 
 Kolejność sekcji: najpierw to, co blokuje pierwsze moduły, potem mechaniki gry, tematy na później i kwestie techniczne.
 
+## Usuwanie treści gry i gildii
+
+`game.manage` i `guild.manage` to tylko tworzenie i edycja. Do ustalenia: czy można usunąć lub wycofać zatwierdzoną treść i co wtedy z jej posiadaczami, czy autor może skasować swój szkic, co z członkami i lokacjami usuwanej [gildii](data-model/guild.md). Propozycja: treść wycofuje się z katalogu, a posiadacze ją zachowują; gildię można usunąć dopiero bez członków i lokacji.
+
+## Zaklęcie a dostępność jego magii
+
+Zakup zaklęcia wymaga posiadania [magii](data-model/magic.md), ale nic nie wiąże ich `status` i `is_public`. Publicznego zaklęcia z prywatnej magii nie kupi nikt poza autorem magii. Propozycja: zaklęcie można zatwierdzić dopiero po jego magii, a publiczne może być tylko w publicznej.
+
+## Cofanie zakupów
+
+Do uzupełnienia w [zasadach cofania](data-model/pd.md#cofanie-i-korekty):
+
+- co cofa `refund`, gdy Administrator wcześniej ręcznie zmienił tę samą rangę lub liczbę sztuk,
+- czy można cofnąć poziom profesji, gdy postać ma umiejętności, które on odblokował (magii z kupionymi zaklęciami cofnąć nie można),
+- czy ta blokada działa też przy ręcznym odebraniu (`character.edit.*.other`).
+
+## Misje: ponowne zgłoszenie
+
+Czy odrzucona postać może zgłosić się jeszcze raz. Klucz [QuestParticipant](data-model/quest.md#questparticipant) dopuszcza jeden wiersz na postać. Propozycja: nie może, ale prowadzący może zmienić decyzję do startu.
+
+## Fiore: kontynent czy królestwo
+
+[Opis projektu](overview.md) mówi o „kontynencie Fiore”, a [forum](data-model/forum.md) o „Królestwie Fiore”.
+
 ## BBCode i wyszukiwarka: przy implementacji
 
 - Parser [BBCode](content-format.md) własny czy z biblioteki.
@@ -37,3 +61,5 @@ Na start sekrety są w plikach `.env` (lokalnie) i zmiennych platformy deploymen
 ## Adres API dla Server Components
 
 `common/api` używa `NEXT_PUBLIC_API_URL` po obu stronach. Po wdrożeniu w kontenerach Server Components mogą potrzebować adresu wewnętrznego (sieć Dockera) innego niż publiczny adres dla przeglądarki. Do rozstrzygnięcia przy pierwszym Dockerfile dla `apps/web`.
+
+**Powiązane:** [Architektura](architecture.md) · [Model danych](data-model/README.md) · [Model uprawnień](permissions/model.md)
