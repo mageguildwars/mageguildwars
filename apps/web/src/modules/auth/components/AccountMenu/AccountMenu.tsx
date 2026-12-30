@@ -1,0 +1,77 @@
+'use client';
+
+import { ChevronDownIcon } from 'lucide-react';
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+import { ROLE_NAMES } from '@mageguildwars/contracts';
+import { useCurrentUser } from 'common/api';
+import {
+  Button,
+  buttonVariants,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from 'common/components';
+
+import { useSignOut } from '../../api';
+
+type AccountMenuProps = { characterSwitcher: ReactNode };
+
+export function AccountMenu({ characterSwitcher }: AccountMenuProps) {
+  const { data: user } = useCurrentUser();
+  const signOut = useSignOut();
+
+  if (user === undefined) {
+    return null;
+  }
+
+  if (user === null) {
+    return (
+      <nav className="flex items-center gap-2">
+        <Link href="/login" className={buttonVariants({ variant: 'ghost' })}>
+          Zaloguj się
+        </Link>
+        <Link href="/register" className={buttonVariants()}>
+          Załóż konto
+        </Link>
+      </nav>
+    );
+  }
+
+  const { activeCharacter } = user;
+
+  return (
+    <div className="flex items-center gap-2">
+      {!activeCharacter && (
+        <Link href="/create-character" className={buttonVariants()}>
+          Utwórz postać
+        </Link>
+      )}
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button className="h-10" variant="ghost" />}>
+          <span className="flex flex-col items-start leading-tight">
+            <span>{activeCharacter?.firstName ?? 'Twoje konto'}</span>
+            <span className="font-mono text-[0.65rem] text-muted-foreground uppercase">
+              {activeCharacter ? ROLE_NAMES[activeCharacter.role] : 'Bez postaci'}
+            </span>
+          </span>
+          <ChevronDownIcon aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60">
+          {activeCharacter && (
+            <>
+              {characterSwitcher}
+              <DropdownMenuSeparator />
+            </>
+          )}
+          <DropdownMenuItem disabled={signOut.isPending} onClick={() => signOut.mutate()}>
+            Wyloguj
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
