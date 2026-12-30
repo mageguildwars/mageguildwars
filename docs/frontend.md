@@ -31,6 +31,7 @@ src/modules/
 ├── common/          # współdzielone przez wszystkie moduły — jedyny dozwolony import między modułami
 │   ├── api/         # klient HTTP (fetch + timeout + AbortSignal), hooki do zasobów czytanych przez wiele modułów
 │   ├── components/  # własne komponenty wspólne + ui/ (shadcn/ui)
+│   ├── hooks/       # hooki wspólne (useForm)
 │   └── utils/       # czyste utility (cn)
 └── <moduł>/
     ├── api/         # hooki TanStack Query (useX.ts) + fabryka kluczy (keys.ts)
@@ -130,7 +131,9 @@ Pakiet `cn` jest oficjalnym pakietem shadcn (repo `shadcn-ui/cn`) — zostaje. W
 - `api.get/post/put/patch/delete<T>(path, { body, signal, timeoutMs })`:
   - zawsze ustawia `AbortSignal.timeout` (domyślnie 15 s) i łączy go z `signal` wywołującego (`AbortSignal.any`),
   - wysyła i parsuje JSON; formularz z [wgrywanym obrazkiem](data-model/README.md#obrazki) ma wysyłać jako `FormData`, bez ustawiania `Content-Type` (do dodania z pierwszym takim formularzem),
-  - przy błędzie HTTP rzuca `ApiError` (`status`, `body`).
+  - wysyła ciasteczko sesji (`credentials: 'include'`),
+  - przy błędzie HTTP rzuca `ApiError` (`status`, `body`); tekst dla użytkownika daje `getErrorMessage(error)`.
+- Zalogowane konto, aktywną postać i jej uprawnienia czyta każdy moduł przez `useCurrentUser` z `common/api`.
 - Adres API: `NEXT_PUBLIC_API_URL` (`apps/web/.env.example`), czytany tylko w `common/api/config.ts`.
 
 ### Po stronie klienta: TanStack Query przez własne hooki
@@ -184,6 +187,10 @@ export const useUpdateCharacter = (id: string) => {
 ```
 
 `QueryClient` powstaje w `src/app/providers.tsx` w `useState` (instancja modułowa byłaby po stronie serwera współdzielona między żądaniami, czyli użytkownikami). Domyślnie: `staleTime` 30 s, bez ponawiania przy 401/403/404, poza tym do 2 ponowień.
+
+### Formularze
+
+`useForm` z `common/hooks` łączy pola z tym samym schematem `zod` z `@mageguildwars/contracts`, którego używa API. Błędy walidacji i błędy z API trafiają pod pole, którego dotyczą, a pozostałe nad formularz. Pole tekstowe z etykietą i błędem: `TextField` z `common/components`.
 
 ### Po stronie serwera (Server Components)
 
