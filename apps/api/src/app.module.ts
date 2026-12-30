@@ -1,17 +1,43 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
+import { SessionGuard } from './auth/session.guard';
+import { CharactersModule } from './characters/characters.module';
+import { ApiExceptionFilter } from './common/api-exception.filter';
+import { OriginGuard } from './common/origin.guard';
+import { THROTTLER_OPTIONS } from './common/throttling';
+import { createValidationPipe } from './common/validation.pipe';
 import { validateEnv } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
+import { HealthController } from './health/health.controller';
+import { PermissionGuard } from './permissions/permission.guard';
+import { PermissionsModule } from './permissions/permissions.module';
+import { UsersModule } from './users/users.module';
 
 @Module({
-  controllers: [AppController],
+  controllers: [HealthController],
   imports: [
     ConfigModule.forRoot({ cache: true, isGlobal: true, validate: validateEnv }),
+    ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot(THROTTLER_OPTIONS),
+    AuthModule,
+    CharactersModule,
     DatabaseModule,
+    PermissionsModule,
+    UsersModule,
   ],
-  providers: [AppService],
+  providers: [
+    { provide: APP_FILTER, useClass: ApiExceptionFilter },
+    { provide: APP_PIPE, useFactory: createValidationPipe },
+    // Guards run in this order: cheap rejections first, then the session, then its permissions
+    { provide: APP_GUARD, useClass: OriginGuard },
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: SessionGuard },
+    { provide: APP_GUARD, useClass: PermissionGuard },
+  ],
 })
 export class AppModule {}
