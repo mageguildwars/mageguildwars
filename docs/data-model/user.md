@@ -36,6 +36,8 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 - Na konto lokalne można logować się przez `login` lub `email`, na konto Google — tylko przez Google
 - Konta Google mają `password = null`, `login = null` i wypełniony `google_id`
 - Konta lokalne mają `google_id = null`
+- `login` ma od 3 do 30 znaków: litery, cyfry, kropka, podkreślenie i łącznik. Jest unikalny bez rozróżniania wielkości liter i nie zawiera `@`, więc nie da się go pomylić z adresem
+- `email` zapisujemy małymi literami
 - Zdjęcie bana czyści `banned_at`, `banned_by` i `ban_reason` — historii banów nie ma
 - Konto ma zawsze **jedną** metodę logowania. Logowanie przez Google na adres zajęty przez konto lokalne jest odrzucane z informacją, żeby zalogować się hasłem
 
@@ -49,7 +51,11 @@ Profil cudzego konta otwiera każdy zalogowany, który ma postać (`profile.view
 
 - Konto lokalne może się zalogować dopiero po kliknięciu linku z e-maila; wysłanie linku można ponowić.
 - Konta Google mają adres potwierdzony od razu.
-- „Zapomniałem hasła” — samodzielny reset przez link z e-maila.
+- Link z e-maila otwiera stronę z przyciskiem „Potwierdź adres” — samo wejście go nie zużywa, bo linki otwierają też skanery poczty. Potwierdzenie nie loguje.
+- Hasło ma od 14 do 128 znaków, w tym małą i dużą literę, cyfrę i znak specjalny.
+- „Zapomniałem hasła” — samodzielny reset przez link z e-maila, tylko dla kont z potwierdzonym adresem.
+- Reset hasła kończy wszystkie [sesje](auth.md#session) konta, a zmiana hasła — wszystkie poza bieżącą.
+- Reset i ponowna wysyłka linku odpowiadają zawsze tak samo, żeby nie zdradzać, czy konto istnieje. Rejestracja mówi wprost, że login lub adres jest zajęty.
 - Linki z e-maili są jednorazowe. Potwierdzenie adresu jest ważne 24 godziny, reset hasła — 1 godzinę.
 - Konto lokalne, które nie potwierdzi adresu w ciągu 7 dni od rejestracji, jest usuwane trwale, a login i e-mail się zwalniają. Nie ma postaci ani postów, bo bez potwierdzenia nie da się zalogować.
 

@@ -18,7 +18,7 @@ Rola należy do **postaci**, nie do konta. Konto służy do logowania; to, co wo
 - Jedno konto może mieć postacie z różnymi rolami. Aktywna postać gracza nie ma żadnych uprawnień służbowych.
 - **Ban** nie jest rolą — dotyczy konta (`user.banned_at`). Zbanowany po zalogowaniu widzi tylko informację o banie z powodem i nie może używać żadnej postaci.
 - „Owner" to potoczne określenie Administratora — nie jest osobną rolą.
-- **Pierwszego Administratora** zakłada skrypt seed: jednorazowa komenda tworzy profil Administratora na wskazanym, już zarejestrowanym koncie. Działa tak samo lokalnie i na serwerze.
+- **Pierwszego Administratora** zakłada skrypt seed: jednorazowa komenda ([`admin:create`](../architecture.md#komendy-api)) tworzy profil Administratora na wskazanym, już zarejestrowanym koncie z potwierdzonym adresem. Działa tak samo lokalnie i na serwerze.
 - Macierz będzie rozbudowywana wraz z kolejnymi sekcjami specyfikacji.
 
 **Powiązane:** [matrix.md](matrix.md) · [model.md](model.md) · [Role / Permission](../data-model/permission.md) · [Character](../data-model/character.md)
