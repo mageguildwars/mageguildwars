@@ -5,9 +5,9 @@ Dokumentacja projektu: [docs/README.md](docs/README.md).
 
 ## Wymagania
 
-- Node.js 24+
+- Node.js 24.7+
 - pnpm 12 (`corepack enable`)
-- Docker (lokalny PostgreSQL)
+- Docker (lokalny PostgreSQL i Mailpit)
 
 ## Szybki start
 
@@ -17,11 +17,18 @@ cp .env.example .env
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 docker compose up -d
+pnpm build
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
 - Web: http://localhost:3000
 - API: http://localhost:3001
+- E-maile wysłane lokalnie (Mailpit): http://localhost:8025
+
+Pierwszy Administrator: załóż konto w aplikacji, potwierdź adres i uruchom
+`pnpm admin:create --email <adres konta> --name <nazwa profilu>`.
 
 ## Skrypty
 
@@ -32,4 +39,5 @@ pnpm dev
 | `pnpm lint` / `pnpm typecheck` / `pnpm test`    | ESLint, TypeScript, testy jednostkowe (Jest) |
 | `pnpm format` / `pnpm format:check`             | Prettier                                     |
 | `pnpm db:generate` / `db:migrate` / `db:studio` | Migracje i podgląd bazy (drizzle-kit)        |
+| `pnpm db:seed`                                  | Zapis ról i macierzy uprawnień do bazy       |
 | `pnpm --filter @mageguildwars/api test:e2e`     | Testy integracyjne API (wymagają bazy)       |
