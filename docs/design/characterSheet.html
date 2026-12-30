@@ -3,128 +3,304 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Karta postaci: Aren Vale</title>
-<!-- MageGuildWars · projekt UI v2 (inspiracja). Wygenerowane z canvasu: statyczne dane przykładowe, theme shadcn zinc + rose. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<title>Karta postaci · Aren Vale · MageGuildWars</title>
+<!-- MageGuildWars · makieta UI v3 (specyfikacja z 30.12.2026). Dane przykładowe. Pasek „Makieta · podgląd jako” nie jest częścią interfejsu. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
 <style>
 body{margin:0}
 a{color:inherit}
-button:focus-visible,a:focus-visible{outline:2px solid #FF2056;outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #FF2056;outline-offset:2px}
+[role="table"],[role="row"],label{position:relative}
+input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:none;margin:0;width:16px;height:16px;flex:none;box-sizing:border-box;border:1px solid var(--in);background:transparent;display:inline-grid;place-content:center;cursor:pointer;vertical-align:middle;transition:background .12s,border-color .12s}
+input[type="checkbox"]{border-radius:4px}
+input[type="radio"]{border-radius:50%}
+input[type="checkbox"]:checked{background:var(--p);border-color:var(--p)}
+input[type="checkbox"]:checked::after{content:"";width:8px;height:4px;border-left:2px solid var(--pf);border-bottom:2px solid var(--pf);transform:translateY(-1px) rotate(-45deg)}
+input[type="radio"]:checked{border-color:var(--p)}
+input[type="radio"]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--p)}
+input[type="checkbox"]:disabled,input[type="radio"]:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+select{-webkit-appearance:none;appearance:none;padding-right:32px!important;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%)!important;background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%!important;background-size:5px 5px,5px 5px!important;background-repeat:no-repeat!important;cursor:pointer}
+option{background:var(--cardbg);color:var(--fgc)}
+.cs-narrow{display:none}@media (max-width:640px){.cs-wide{display:none!important}.cs-narrow{display:flex!important}}
 </style>
 </head>
 <body>
 <div id="dc-root"></div>
 <template id="dc-template">
-<div style="background:{{ t.bg }};color:{{ t.fg }};font-family:Geist,sans-serif;min-height:100vh">
+<div style="--p:{{ t.primary }};--pf:{{ t.primaryFg }};--in:{{ t.input }};--mu:{{ t.muted }};--cardbg:{{ t.card }};--fgc:{{ t.fg }};color-scheme:{{ scheme }};accent-color:{{ t.primary }};background:{{ t.bg }};color:{{ t.fg }};font-family:Geist,sans-serif;min-height:100vh">
+<div role="group" aria-label="Element makiety: podgląd roli" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px clamp(16px,4vw,48px);background:{{ t.inner }};border-bottom:1px dashed {{ t.muted }};font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">
+<span style="letter-spacing:.04em">MAKIETA · PODGLĄD JAKO</span>
+<template data-for="{{ mockRoles }}" data-as="r"><button onClick="{{ r.pick }}" aria-pressed="{{ r.sel }}" style="height:26px;padding:0 10px;border-radius:6px;border:1px solid {{ r.border }};background:{{ r.bg }};color:{{ r.fg }};font:500 11px 'Geist Mono',monospace;cursor:pointer">{{ r.label }}</button></template>
 
-<header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid {{ t.border }}">
-<a href="home.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px"><span style="width:28px;height:28px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};display:flex;align-items:center;justify-content:center;font:600 13px 'Geist Mono',monospace">MG</span>MageGuildWars</a>
+<span style="margin-left:auto">nie jest częścią interfejsu</span>
+</div>
+<header style="position:relative;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px clamp(16px,4vw,48px);border-bottom:1px solid {{ t.border }};background:{{ t.bg }}">
+<a href="home.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.01em"><span style="width:28px;height:28px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};display:flex;align-items:center;justify-content:center;font:600 13px 'Geist Mono',monospace">MG</span>MageGuildWars</a>
 <nav aria-label="Główna" style="display:flex;flex-wrap:wrap;gap:2px;flex:1 1 auto;font-size:14px;font-weight:500">
-<a href="home.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Świat</a>
-<a href="location.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Sceny</a>
-<a href="characterSheet.html" aria-current="page" style="padding:8px 12px;border-radius:8px;text-decoration:none;background:{{ t.inner }}">Postacie</a>
-<a href="grimoire.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Grimuar</a>
+<template data-for="{{ nav }}" data-as="n"><a href="{{ n.href }}" aria-current="{{ n.cur }}" style="padding:8px 11px;border-radius:8px;text-decoration:none;background:{{ n.bg }};color:{{ n.fg }}">{{ n.label }}</a></template>
 </nav>
-<button onClick="{{ toggle }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 13px Geist,sans-serif;cursor:pointer">{{ themeLabel }}</button>
-</header>
-
-<section style="position:relative;overflow:hidden;background-image:linear-gradient({{ t.grid }} 1px,transparent 1px),linear-gradient(90deg,{{ t.grid }} 1px,transparent 1px);background-size:64px 64px;border-bottom:1px solid {{ t.border }}">
-<span aria-hidden="true" style="position:absolute;right:-1vw;bottom:-20px;font:800 clamp(160px,20vw,320px)/.8 Geist,sans-serif;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px {{ t.outline }};white-space:nowrap">VALE</span>
-<div style="position:relative;display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding:48px clamp(16px,4vw,48px)">
-<div style="flex:0 1 400px;min-width:260px;aspect-ratio:4/5;border-radius:14px;border:1px solid {{ t.border }};background:repeating-linear-gradient(135deg,{{ t.artA }} 0 16px,{{ t.artB }} 16px 32px);position:relative">
-<span style="position:absolute;top:14px;right:14px;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">[AVATAR · 4:5]</span>
-<span style="position:absolute;left:14px;bottom:14px;padding:10px 14px;border-radius:10px;background:{{ t.bg }}"><span style="display:block;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">POZIOM</span><strong style="font:800 36px/1 Geist,sans-serif;letter-spacing:-.03em">14</strong></span>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button onClick="{{ hdr.searchToggle }}" aria-expanded="{{ hdr.searchOpen }}" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.muted }};font:13px Geist,sans-serif;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>Szukaj</button>
+<button onClick="{{ toggleTheme }}" aria-label="{{ themeAria }}" style="width:36px;height:36px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ themeIcon }}"></path></svg></button>
+<template data-if="{{ guest }}">
+<a href="auth.html" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};text-decoration:none;font-size:13px;font-weight:500">Zaloguj się</a>
+<a href="auth.html" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};text-decoration:none;font-size:13px;font-weight:600">Załóż konto</a>
+</template>
+<template data-if="{{ logged }}">
+<button onClick="{{ hdr.bellToggle }}" aria-expanded="{{ hdr.bellOpen }}" aria-label="Powiadomienia: {{ notifCount }} nieprzeczytane" style="position:relative;width:36px;height:36px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg><template data-if="{{ hasUnread }}"><span style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:6px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 10px/16px Geist,sans-serif;text-align:center">{{ notifCount }}</span></template></button>
+<button onClick="{{ hdr.userToggle }}" aria-expanded="{{ hdr.userOpen }}" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 3px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 13px Geist,sans-serif;cursor:pointer"><span style="width:20px;height:30px;border-radius:4px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 4px,{{ t.artB }} 4px 8px)"></span><span>{{ me.name }}</span><span style="font:500 10px 'Geist Mono',monospace;color:{{ t.muted }}">{{ me.roleLabel }}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</template>
 </div>
 
-<div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px">
-<p style="margin:0;font:500 12px 'Geist Mono',monospace;letter-spacing:.04em;color:{{ t.muted }}">POSTAĆ · KONTO wedrowiec_z_hargeon</p>
-<h1 style="margin:0;font:800 clamp(56px,7vw,104px)/.9 Geist,sans-serif;letter-spacing:-.05em">Aren Vale</h1>
-<p style="margin:0;font-size:20px;color:{{ t.muted }}">„Płomień, który nie parzy przyjaciół”</p>
-<div style="display:flex;flex-wrap:wrap;gap:6px">
-<span style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:6px;background:{{ t.okSoft }};color:{{ t.ok }};font-size:12px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>Zatwierdzona</span>
-<span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:6px;background:{{ t.primary }};color:{{ t.primaryFg }};font-size:12px;font-weight:600">Fairy Tail · Mag klasy S</span>
+<template data-if="{{ hdr.searchOpen }}">
+<div role="dialog" aria-label="Wyszukiwarka" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(440px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<div style="padding:12px;border-bottom:1px solid {{ t.border }}"><label for="hdr-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Szukaj w tytułach wątków i treści postów</label><input id="hdr-q" value="ster" style="width:100%;box-sizing:border-box;height:38px;padding:0 12px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px Geist,sans-serif"><p style="margin:6px 0 0;font-size:12px;color:{{ t.muted }}">Szuka w tytułach wątków i treści postów, które możesz zobaczyć.</p></div>
+<p style="margin:0;padding:10px 14px 4px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">WĄTKI · 1</p>
+<a href="location.html" style="display:block;padding:8px 14px;text-decoration:none;font-size:14px"><strong>Port</strong> <span style="color:{{ t.muted }}">· Królestwo Fiore / Magnolia</span></a>
+<p style="margin:0;padding:10px 14px 4px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">POSTY · 2</p>
+<a href="scene.html" style="display:block;padding:8px 14px;text-decoration:none;font-size:14px;line-height:1.45">„…Ten <mark style="background:{{ t.accentSoft }};color:{{ t.fg }}">ster</mark> obraca się w rytm dzwonu…”<span style="display:block;font-size:12px;color:{{ t.muted }}">Mira Solvane · Port · 30.12.2026</span></a>
+<a href="scene.html" style="display:block;padding:8px 14px 14px;text-decoration:none;font-size:14px;line-height:1.45">„…a jednak <mark style="background:{{ t.accentSoft }};color:{{ t.fg }}">ster</mark> obracał się powoli…”<span style="display:block;font-size:12px;color:{{ t.muted }}">MG Selene · Port · 29.12.2026</span></a>
+</div>
+</template>
+
+<template data-if="{{ hdr.bellOpen }}">
+<div role="dialog" aria-label="Powiadomienia" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(400px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid {{ t.border }}"><span style="font-weight:600;font-size:14px">Powiadomienia</span><button style="height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:{{ t.muted }};font:500 12px Geist,sans-serif;cursor:pointer">Oznacz jako przeczytane</button></div>
+<template data-for="{{ notifs }}" data-as="x">
+<a href="{{ x.href }}" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid {{ t.border }};text-decoration:none">
+<span aria-label="{{ x.state }}" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{ x.dot }};border:1px solid {{ x.ring }}"></span>
+<span style="flex:1;min-width:0;font-size:14px;line-height:1.45">Nowa odpowiedź w <strong>„{{ x.thread }}”</strong><span style="display:block;font-size:12px;color:{{ t.muted }}">{{ x.who }} · {{ x.when }} · {{ x.state }}</span></span>
+</a>
+</template>
+<p style="margin:0;padding:10px 14px;font-size:12px;color:{{ t.muted }}">Powiadomienia dotyczą tylko obserwowanych wątków, najwyżej jedno nieprzeczytane na wątek.</p>
+</div>
+</template>
+
+<template data-if="{{ hdr.userOpen }}">
+<div role="menu" aria-label="Menu konta" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(320px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<p style="margin:0;padding:12px 14px 6px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">AKTYWNA POSTAĆ</p>
+<template data-for="{{ myChars }}" data-as="c">
+<button role="menuitemradio" aria-checked="{{ c.active }}" style="width:100%;display:flex;gap:10px;align-items:center;padding:8px 14px;border:0;background:{{ c.bg }};color:{{ t.fg }};text-align:left;cursor:pointer;font-family:Geist,sans-serif">
+<span style="width:24px;height:36px;flex:none;border-radius:4px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 4px,{{ t.artB }} 4px 8px)"></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:14px">{{ c.name }}</span><span style="display:block;font-size:12px;color:{{ t.muted }}">{{ c.role }} · {{ c.status }}</span></span>
+<template data-if="{{ c.active }}"><span style="height:20px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:6px;background:{{ t.accentSoft }};color:{{ t.accent }};font:600 10px 'Geist Mono',monospace">✓ AKTYWNA</span></template>
+</button>
+</template>
+<div style="border-top:1px solid {{ t.border }};padding:6px">
+<a role="menuitem" href="characterCreator.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px">+ Nowa postać</a>
+<a role="menuitem" href="account.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px">Profil i ustawienia konta</a>
+<a role="menuitem" href="auth.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Wyloguj</a>
+</div>
+</div>
+</template>
+</header>
+<section style="position:relative;overflow:hidden;background-image:linear-gradient({{ t.grid }} 1px,transparent 1px),linear-gradient(90deg,{{ t.grid }} 1px,transparent 1px);background-size:64px 64px;border-bottom:1px solid {{ t.border }}">
+<span aria-hidden="true" style="position:absolute;right:-1vw;bottom:-20px;font:800 clamp(140px,18vw,300px)/.8 Geist,sans-serif;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px {{ t.outline }};white-space:nowrap">VALE</span>
+<div style="position:relative;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-end;padding:44px clamp(16px,4vw,48px)">
+<div style="flex:none;width:200px;height:300px;border-radius:10px;border:1px solid {{ t.border }};background:repeating-linear-gradient(135deg,{{ t.artA }} 0 14px,{{ t.artB }} 14px 28px);position:relative"><span style="position:absolute;left:10px;bottom:10px;font:10px 'Geist Mono',monospace;color:{{ t.muted }}">[AVATAR 200 × 300]</span></div>
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<p style="margin:0;font:500 12px 'Geist Mono',monospace;letter-spacing:.04em;color:{{ t.muted }}">KARTA POSTACI · ROLA: GRACZ</p>
+<h1 style="margin:0;font:800 clamp(52px,7vw,100px)/.9 Geist,sans-serif;letter-spacing:-.05em">Aren Vale</h1>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+<span style="display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:6px;background:{{ t.okSoft }};color:{{ t.ok }};font-size:12px;font-weight:600"><span aria-hidden="true">✓</span>Zatwierdzona</span>
+<a href="guild.html" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:6px;background:{{ t.primary }};color:{{ t.primaryFg }};font-size:12px;font-weight:600;text-decoration:none">Fairy Tail · Mag klasy S</a>
 <span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:6px;border:1px solid {{ t.border }};font-size:12px">Płomień Magnolii</span>
 <span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:6px;border:1px solid {{ t.border }};font-size:12px">Zwycięzca Turnieju Crocus</span>
 </div>
-<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};overflow:hidden">
-<template data-for="{{ stats }}" data-as="s">
-<div style="padding:14px 16px;border-right:1px solid {{ t.border }}"><span style="display:block;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ s.label }}</span><span style="display:block;margin-top:4px;font:700 24px Geist,sans-serif;letter-spacing:-.02em;color:{{ s.color }}">{{ s.value }}</span></div>
-</template>
-</div>
-<div>
-<div style="display:flex;justify-content:space-between;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }};margin-bottom:8px"><span>DO POZIOMU 15</span><span>2 340 / 3 000 PD</span></div>
-<div role="progressbar" aria-label="Postęp do poziomu 15" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100" style="height:8px;border-radius:99px;background:{{ t.inner }};overflow:hidden"><div style="width:78%;height:100%;background:{{ t.accent }}"></div></div>
-</div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<a href="grimoire.html" style="display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};text-decoration:none;font-weight:600;font-size:14px">Wydaj PD w grimuarze</a>
-<a href="characterCreator.html" style="display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};text-decoration:none;font-weight:500;font-size:14px">Edytuj kartę</a>
-<span style="font-size:12px;color:{{ t.muted }}">Widzi tylko właściciel. Zmiany wracają do moderacji.</span>
+<p style="margin:0;font-size:18px;color:{{ t.muted }};font-style:italic">„Płomień, który nie parzy przyjaciół”</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<template data-if="{{ owner }}"><button style="height:40px;padding:0 14px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 14px Geist,sans-serif;cursor:pointer">Edytuj opisy i avatar</button><span style="font-size:12px;color:{{ t.muted }};max-width:420px">Możesz zmienić avatar, sygnaturę, wygląd, charakter, historię i ciekawostki. Resztę danych zmienia Moderator lub Administrator.</span></template>
+<template data-if="{{ modplus }}"><button style="height:40px;padding:0 14px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 14px Geist,sans-serif;cursor:pointer">Edytuj dane podstawowe</button></template>
+<template data-if="{{ staff }}"><button onClick="{{ openAward }}" style="height:40px;padding:0 14px;border:0;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 14px Geist,sans-serif;cursor:pointer">Przyznaj PD</button></template>
 </div>
 </div>
 </div>
 <nav aria-label="Sekcje karty" style="position:relative;display:flex;gap:4px;flex-wrap:wrap;padding:0 clamp(16px,4vw,48px);border-top:1px solid {{ t.border }};background:{{ t.card }}">
 <a href="#bio" style="padding:14px 12px;text-decoration:none;font-size:14px;font-weight:600;border-bottom:2px solid {{ t.accent }}">Biografia</a>
-<a href="#magia" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Magia i umiejętności</a>
-<a href="#ekw" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Ekwipunek</a>
-<a href="#sceny" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Sceny</a>
+<template data-if="{{ canPriv }}">
+<a href="#stat" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Statystyki</a>
+<a href="#energia" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Energia</a>
+<a href="#zdol" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Zdolności i przedmioty</a>
+<a href="#pd" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">PD</a>
+</template>
+<a href="#watki" style="padding:14px 12px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Wątki</a>
 </nav>
 </section>
 
-<section id="bio" style="padding:56px clamp(16px,4vw,48px) 24px">
-<div style="display:flex;align-items:baseline;gap:16px;margin-bottom:24px"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">01</span><h2 style="margin:0;font:700 32px Geist,sans-serif;letter-spacing:-.03em">Biografia</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span></div>
-<div style="display:flex;flex-wrap:wrap;gap:32px">
-<p style="flex:3 1 460px;margin:0;font-size:20px;line-height:1.7;max-width:68ch">Urodził się w kuźni w Hargeon, gdzie ogień był jedynym towarzyszem długich zim. Gdy kuźnia spłonęła, Aren ruszył do Magnolii z jedną obietnicą: nikt więcej nie straci domu przez płomień, którego nie umiał opanować.</p>
-<dl style="flex:2 1 320px;margin:0;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }}">
-<template data-for="{{ bio }}" data-as="b">
-<div style="display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:14px 16px;border-bottom:1px solid {{ t.border }}"><dt style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }};padding-top:3px">{{ b.h }}</dt><dd style="margin:0;font-size:14px;line-height:1.6">{{ b.p }}</dd></div>
-</template>
+<section id="bio" style="padding:48px clamp(16px,4vw,48px) 24px">
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:22px"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">01</span><h2 style="margin:0;font:700 30px Geist,sans-serif;letter-spacing:-.03em">Biografia</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span><span style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">PUBLICZNE</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:28px">
+<dl style="flex:2 1 320px;margin:0;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};align-self:flex-start">
+<template data-for="{{ facts }}" data-as="b"><div style="display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:12px 16px;border-bottom:1px solid {{ t.border }}"><dt style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }};padding-top:3px">{{ b.h }}</dt><dd style="margin:0;font-size:14px;line-height:1.6">{{ b.p }}</dd></div></template>
 </dl>
-</div>
-</section>
-
-<section id="magia" style="padding:40px clamp(16px,4vw,48px) 24px">
-<div style="display:flex;align-items:baseline;gap:16px;margin-bottom:24px"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">02</span><h2 style="margin:0;font:700 32px Geist,sans-serif;letter-spacing:-.03em">Magia i umiejętności</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span><a href="grimoire.html" style="font-size:14px;color:{{ t.muted }}">Otwórz grimuar</a></div>
-<div style="display:flex;flex-wrap:wrap;gap:16px">
-<div style="flex:3 1 460px;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};padding:20px">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0;font:700 22px Geist,sans-serif;letter-spacing:-.02em">Magia Ognia</h3><span style="font:500 12px 'Geist Mono',monospace;color:{{ t.muted }}">POZIOM III / V</span></div>
-<div aria-label="Poziom 3 z 5" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px"><span style="height:6px;border-radius:99px;background:{{ t.accent }}"></span><span style="height:6px;border-radius:99px;background:{{ t.accent }}"></span><span style="height:6px;border-radius:99px;background:{{ t.accent }}"></span><span style="height:6px;border-radius:99px;background:{{ t.inner }}"></span><span style="height:6px;border-radius:99px;background:{{ t.inner }}"></span></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:18px">
-<template data-for="{{ spells }}" data-as="s">
-<div style="padding:12px;border-radius:10px;border:{{ s.border }};background:{{ s.bg }}"><span style="display:block;font-weight:600;font-size:14px;color:{{ s.fg }}">{{ s.name }}</span><span style="display:block;margin-top:2px;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ s.sub }}</span></div>
-</template>
-</div>
-</div>
-<div style="flex:2 1 300px;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }}">
-<p style="margin:0;padding:14px 16px;border-bottom:1px solid {{ t.border }};font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">UMIEJĘTNOŚCI I PROFESJA</p>
-<template data-for="{{ skills }}" data-as="k">
-<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid {{ t.border }};font-size:14px"><span>{{ k.name }}</span><span style="font:500 12px 'Geist Mono',monospace;color:{{ t.accent }}">POZ. {{ k.lvl }}</span></div>
-</template>
+<div style="flex:3 1 440px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<template data-for="{{ texts }}" data-as="x"><div><h3 style="margin:0 0 6px;font:500 11px 'Geist Mono',monospace;color:{{ t.accent }}">{{ x.h }}</h3><p style="margin:0;font-size:{{ x.size }};line-height:1.7;max-width:70ch">{{ x.p }}</p></div></template>
 </div>
 </div>
 </section>
 
-<section id="ekw" style="padding:40px clamp(16px,4vw,48px) 24px">
-<div style="display:flex;align-items:baseline;gap:16px;margin-bottom:24px"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">03</span><h2 style="margin:0;font:700 32px Geist,sans-serif;letter-spacing:-.03em">Ekwipunek</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">
-<template data-for="{{ items }}" data-as="i">
-<div style="display:flex;gap:14px;padding:14px;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }}">
-<span style="width:64px;height:64px;flex:none;border-radius:10px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 6px,{{ t.artB }} 6px 12px)"></span>
-<div style="flex:1;min-width:0"><p style="margin:0;font-weight:700;font-size:15px">{{ i.name }}</p><p style="margin:2px 0 10px;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ i.kind }}</p>
-<template data-if="{{ i.weapon }}"><div aria-label="{{ i.aria }}" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px"><template data-for="{{ i.bars }}" data-as="b"><span style="height:6px;border-radius:2px;background:{{ b }}"></span></template></div></template>
-<template data-if="{{ i.bonus }}"><p style="margin:0;font-size:13px;font-weight:600;color:{{ t.accent }}">{{ i.bonus }}</p></template>
-</div></div>
+<template data-if="{{ canPriv }}">
+<div style="margin:32px clamp(16px,4vw,48px) 0;border-radius:14px;border:1px solid {{ t.border }};border-left:3px solid {{ t.accent }};background:{{ t.card }};padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ t.accent }}" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span style="font:600 12px 'Geist Mono',monospace;color:{{ t.accent }}">CZĘŚĆ PRYWATNA</span><span style="font-size:13px;color:{{ t.muted }}">{{ privWho }} Inni gracze i goście nie widzą tej sekcji wcale.</span>
+</div>
+
+<section id="stat" style="padding:32px clamp(16px,4vw,48px) 12px">
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:18px;flex-wrap:wrap"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">02</span><h2 style="margin:0;font:700 30px Geist,sans-serif;letter-spacing:-.03em">Statystyki</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span><span style="font-size:13px;color:{{ t.muted }}">Do wydania: <strong style="color:{{ t.accent }}">{{ pdLeft }} PD</strong></span></div>
+<div class="cs-wide" style="border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};overflow-x:auto">
+<div role="table" aria-label="Statystyki" style="min-width:820px">
+<div role="row" style="display:grid;grid-template-columns:150px 90px 150px 90px 150px minmax(0,1fr);gap:12px;padding:10px 16px;border-bottom:1px solid {{ t.border }};font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}"><span role="columnheader">STATYSTYKA</span><span role="columnheader">KUPIONA</span><span role="columnheader">Z BONUSEM</span><span role="columnheader">WARTOŚĆ</span><span role="columnheader">NASTĘPNA</span><span role="columnheader">ZAKUP</span></div>
+<template data-for="{{ stats }}" data-as="r">
+<div role="row" style="display:grid;grid-template-columns:150px 90px 150px 90px 150px minmax(0,1fr);gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid {{ t.border }}">
+<span role="cell" style="font-weight:600">{{ r.name }}</span>
+<span role="cell"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:6px;font:600 12px 'Geist Mono',monospace;background:{{ r.b.bg }};color:{{ r.b.fg }};border:{{ r.b.border }}">{{ r.b.k }}</span></span>
+<span role="cell" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:6px;font:600 12px 'Geist Mono',monospace;background:{{ r.e.bg }};color:{{ r.e.fg }};border:{{ r.e.border }}">{{ r.e.k }}</span><span style="font-size:11px;color:{{ t.muted }}">{{ r.bonus }}</span></span>
+<span role="cell" style="font:500 13px 'Geist Mono',monospace">{{ r.val }}</span>
+<span role="cell" style="font-size:13px"><strong style="font-family:'Geist Mono',monospace">{{ r.next }}</strong> · {{ r.cost }} PD</span>
+<span role="cell" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<template data-if="{{ r.canBuy }}"><button onClick="{{ r.buy }}" style="height:32px;padding:0 12px;border:0;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 13px Geist,sans-serif;cursor:pointer">Kup {{ r.next }}</button></template>
+<template data-if="{{ r.blocked }}"><span style="display:inline-flex;gap:6px;align-items:center;font-size:12px;color:{{ t.dest }};line-height:1.4"><span aria-hidden="true" style="font-weight:700">×</span>{{ r.why }}</span></template>
+<template data-if="{{ r.readOnly }}"><span style="font-size:12px;color:{{ t.muted }}">{{ r.roNote }}</span></template>
+</span>
+</div>
 </template>
+</div>
+</div>
+<ul class="cs-narrow" aria-label="Statystyki" style="list-style:none;margin:0;padding:0;flex-direction:column;gap:10px">
+<template data-for="{{ stats }}" data-as="r"><li style="border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="flex:1 1 auto;font-size:16px">{{ r.name }}</strong><span style="display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:6px;font:600 12px 'Geist Mono',monospace;background:{{ r.b.bg }};color:{{ r.b.fg }};border:{{ r.b.border }}" aria-label="Kupiona {{ r.b.k }}">{{ r.b.k }}</span><template data-if="{{ r.hasBonus }}"><span aria-hidden="true" style="color:{{ t.muted }}">→</span><span style="display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:6px;font:600 12px 'Geist Mono',monospace;background:{{ r.e.bg }};color:{{ r.e.fg }};border:{{ r.e.border }}" aria-label="Z bonusem {{ r.e.k }}">{{ r.e.k }}</span></template><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.muted }}">{{ r.val }}</span></div>
+<template data-if="{{ r.bonus }}"><span style="font-size:12px;color:{{ t.muted }}">{{ r.bonus }}</span></template>
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid {{ t.border }}"><span style="font-size:13px;flex:1 1 auto">Następna <strong style="font-family:'Geist Mono',monospace">{{ r.next }}</strong> · {{ r.cost }} PD</span>
+<template data-if="{{ r.canBuy }}"><button onClick="{{ r.buy }}" style="height:36px;padding:0 14px;border:0;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 13px Geist,sans-serif;cursor:pointer">Kup {{ r.next }}</button></template></div>
+<template data-if="{{ r.blocked }}"><span style="display:flex;gap:6px;font-size:13px;color:{{ t.dest }};line-height:1.45"><span aria-hidden="true" style="font-weight:700">×</span>{{ r.why }}</span></template>
+<template data-if="{{ r.readOnly }}"><span style="font-size:12px;color:{{ t.muted }}">{{ r.roNote }}</span></template>
+</li></template>
+</ul>
+<p style="margin:10px 0 0;font-size:12px;color:{{ t.muted }};line-height:1.6">Limit różnicy: kupowana ranga nie może wyprzedzić najniższej statystyki o więcej niż 3 rangi. Ciało albo magia: Ethernano na S lub S+ blokuje Siłę i Wytrzymałość na A, i odwrotnie.</p>
+</section>
+
+<section id="energia" style="padding:32px clamp(16px,4vw,48px) 12px">
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:18px"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">03</span><h2 style="margin:0;font:700 30px Geist,sans-serif;letter-spacing:-.03em">Energia Magiczna</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
+<div style="flex:1 1 260px;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};padding:20px;display:flex;flex-direction:column;gap:10px">
+<span style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">SUMA</span>
+<strong style="font:800 56px/1 Geist,sans-serif;letter-spacing:-.04em">410</strong>
+<span style="font-size:14px;color:{{ t.accent }};font-weight:500">+50, gdy walczysz przy otwartym ogniu</span>
+<span style="font-size:12px;color:{{ t.muted }};line-height:1.5">Bonus warunkowy nie wlicza się do sumy. System nie odlicza zużycia energii.</span>
+</div>
+<ul style="flex:2 1 420px;list-style:none;margin:0;padding:0;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }}">
+<template data-for="{{ energy }}" data-as="e"><li style="display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid {{ t.border }};font-size:14px"><span style="flex:1">{{ e.name }}</span><span style="font-size:12px;color:{{ t.muted }}">{{ e.note }}</span><span style="min-width:56px;text-align:right;font:600 13px 'Geist Mono',monospace">{{ e.v }}</span></li></template>
+<li style="display:flex;gap:12px;align-items:center;padding:12px 16px;font-size:14px;font-weight:700"><span style="flex:1">Razem</span><span style="font:700 14px 'Geist Mono',monospace">410</span></li>
+</ul>
 </div>
 </section>
 
-<section id="sceny" style="padding:40px clamp(16px,4vw,48px) 64px">
-<div style="display:flex;align-items:baseline;gap:16px;margin-bottom:24px"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">04</span><h2 style="margin:0;font:700 32px Geist,sans-serif;letter-spacing:-.03em">Sceny</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span></div>
+<section id="zdol" style="padding:32px clamp(16px,4vw,48px) 12px">
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:18px;flex-wrap:wrap"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">04</span><h2 style="margin:0;font:700 30px Geist,sans-serif;letter-spacing:-.03em">Zdolności i przedmioty</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span><a href="grimoire.html" style="font-size:14px;color:{{ t.muted }}">Kup w grimuarze</a></div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:3 1 520px;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">
+<template data-for="{{ groups }}" data-as="g">
 <div style="border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }}">
-<template data-for="{{ scenes }}" data-as="s">
-<a href="scene.html" style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:14px 16px;border-bottom:1px solid {{ t.border }};text-decoration:none"><span style="width:8px;height:8px;border-radius:50%;background:{{ s.dot }}"></span><span style="flex:1 1 220px;font-weight:600">{{ s.title }}</span><span style="flex:1 1 200px;font-size:13px;color:{{ t.muted }}">{{ s.place }}</span><span style="font:11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ s.when }}</span></a>
+<p style="margin:0;padding:12px 14px;border-bottom:1px solid {{ t.border }};font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ g.name }}</p>
+<template data-for="{{ g.items }}" data-as="i">
+<button onClick="{{ i.pick }}" aria-pressed="{{ i.sel }}" style="width:100%;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border:0;border-bottom:1px solid {{ t.border }};border-left:3px solid {{ i.bar }};background:{{ i.bg }};color:{{ t.fg }};font:500 14px Geist,sans-serif;text-align:left;cursor:pointer"><span>{{ i.name }}</span><span style="font:600 12px 'Geist Mono',monospace;color:{{ t.muted }}">{{ i.tag }}</span></button>
 </template>
 </div>
+</template>
+</div>
+<aside aria-label="Szczegóły" style="flex:1 1 300px;min-width:0;max-width:380px;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};padding:18px;display:flex;flex-direction:column;gap:12px">
+<p style="margin:0;font:500 11px 'Geist Mono',monospace;color:{{ t.accent }}">{{ det.kind }}</p>
+<h3 style="margin:0;font:800 24px Geist,sans-serif;letter-spacing:-.03em">{{ det.name }}</h3>
+<p style="margin:0;font-size:14px;line-height:1.6;color:{{ t.muted }}">{{ det.desc }}</p>
+<dl style="margin:0;border:1px solid {{ t.border }};border-radius:10px">
+<template data-for="{{ det.rows }}" data-as="d"><div style="display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid {{ t.border }};font-size:13px"><dt style="color:{{ t.muted }}">{{ d.k }}</dt><dd style="margin:0;font-weight:600;text-align:right">{{ d.v }}</dd></div></template>
+</dl>
+</aside>
+</div>
 </section>
+
+<section id="pd" style="padding:32px clamp(16px,4vw,48px) 12px">
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:18px;flex-wrap:wrap"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">05</span><h2 style="margin:0;font:700 30px Geist,sans-serif;letter-spacing:-.03em">Punkty Doświadczenia</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span>
+<template data-if="{{ staff }}"><button onClick="{{ openAward }}" style="height:36px;padding:0 12px;border:0;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 13px Geist,sans-serif;cursor:pointer">Przyznaj PD</button></template>
+<template data-if="{{ admin }}"><button onClick="{{ openFix }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 13px Geist,sans-serif;cursor:pointer">Korekta PD</button></template>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:1 1 220px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }}">
+<div style="padding:16px;border-right:1px solid {{ t.border }}"><span style="display:block;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">ŁĄCZNIE</span><strong style="font:800 30px Geist,sans-serif;letter-spacing:-.03em">1155</strong></div>
+<div style="padding:16px"><span style="display:block;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">DO WYDANIA</span><strong style="font:800 30px Geist,sans-serif;letter-spacing:-.03em;color:{{ t.accent }}">{{ pdLeft }}</strong></div>
+</div>
+<div class="cs-wide" style="flex:3 1 560px;min-width:0;border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }};overflow-x:auto">
+<div role="table" aria-label="Historia PD" style="min-width:720px">
+<div role="row" style="display:grid;grid-template-columns:100px 110px minmax(0,1fr) 70px 140px 80px;gap:12px;padding:10px 16px;border-bottom:1px solid {{ t.border }};font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}"><span role="columnheader">DATA</span><span role="columnheader">TYP</span><span role="columnheader">POWÓD LUB ZMIANA</span><span role="columnheader">KWOTA</span><span role="columnheader">OSOBA</span><span role="columnheader"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Akcje</span></span></div>
+<template data-for="{{ history }}" data-as="h">
+<div role="row" style="display:grid;grid-template-columns:100px 110px minmax(0,1fr) 70px 140px 80px;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid {{ t.border }};font-size:13px">
+<span role="cell" style="font:500 12px 'Geist Mono',monospace;color:{{ t.muted }}">{{ h.date }}</span>
+<span role="cell"><span style="display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;background:{{ h.b.bg }};color:{{ h.b.fg }};border:{{ h.b.border }}">{{ h.b.label }}</span></span>
+<span role="cell" style="line-height:1.45">{{ h.what }}</span>
+<span role="cell" style="font:600 13px 'Geist Mono',monospace;color:{{ h.color }}">{{ h.amt }}</span>
+<span role="cell" style="color:{{ t.muted }}">{{ h.who }}</span>
+<span role="cell"><template data-if="{{ h.canRevert }}"><button onClick="{{ openRevert }}" style="height:28px;padding:0 8px;border-radius:6px;border:1px solid {{ t.border }};background:transparent;color:{{ t.fg }};font:500 12px Geist,sans-serif;cursor:pointer">Cofnij</button></template></span>
+</div>
+</template>
+</div>
+</div>
+<ul class="cs-narrow" aria-label="Historia PD" style="flex:3 1 560px;min-width:0;list-style:none;margin:0;padding:0;flex-direction:column;gap:8px">
+<template data-for="{{ history }}" data-as="h"><li style="border:1px solid {{ t.border }};border-radius:12px;background:{{ t.card }};padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13px">
+<div style="display:flex;align-items:center;gap:8px"><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:600;background:{{ h.b.bg }};color:{{ h.b.fg }};border:{{ h.b.border }}">{{ h.b.label }}</span><span style="font:500 12px 'Geist Mono',monospace;color:{{ t.muted }}">{{ h.date }}</span><strong style="margin-left:auto;font:600 15px 'Geist Mono',monospace;color:{{ h.color }}">{{ h.amt }} PD</strong></div>
+<span style="line-height:1.45">{{ h.what }}</span>
+<div style="display:flex;align-items:center;gap:8px"><span style="color:{{ t.muted }};flex:1">{{ h.who }}</span><template data-if="{{ h.canRevert }}"><button onClick="{{ openRevert }}" style="height:32px;padding:0 10px;border-radius:6px;border:1px solid {{ t.border }};background:transparent;color:{{ t.fg }};font:500 12px Geist,sans-serif;cursor:pointer">Cofnij</button></template></div>
+</li></template>
+</ul>
+</div>
+</section>
+</template>
+
+<section id="watki" style="padding:40px clamp(16px,4vw,48px) 72px">
+<div style="display:flex;align-items:baseline;gap:14px;margin-bottom:18px"><span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">{{ threadsNo }}</span><h2 style="margin:0;font:700 30px Geist,sans-serif;letter-spacing:-.03em">Ostatnie wątki</h2><span style="flex:1;height:1px;background:{{ t.border }};align-self:center"></span></div>
+<div style="border:1px solid {{ t.border }};border-radius:14px;background:{{ t.card }}">
+<template data-for="{{ threads }}" data-as="w"><a href="scene.html" style="display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:13px 16px;border-bottom:1px solid {{ t.border }};text-decoration:none"><span style="flex:1 1 200px;font-weight:600">{{ w.title }}</span><span style="flex:1 1 220px;font-size:13px;color:{{ t.muted }}">{{ w.where }}</span><span style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ w.when }}</span></a></template>
+</div>
+</section>
+
+<template data-if="{{ dlg.open }}">
+<div role="dialog" aria-modal="true" aria-label="{{ dlg.title }}" style="position:fixed;inset:0;z-index:50;background:rgba(9,9,11,.6);display:flex;align-items:center;justify-content:center;padding:16px">
+<div style="width:min(480px,100%);border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};padding:22px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 32px);overflow:auto">
+<h2 style="margin:0;font:700 22px Geist,sans-serif;letter-spacing:-.02em">{{ dlg.title }}</h2>
+<template data-if="{{ dlg.buy }}">
+<dl style="margin:0;border:1px solid {{ t.border }};border-radius:10px;font-size:14px">
+<div style="display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px solid {{ t.border }}"><dt style="color:{{ t.muted }}">Zmiana</dt><dd style="margin:0;font-weight:600">{{ dlg.change }}</dd></div>
+<div style="display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px solid {{ t.border }}"><dt style="color:{{ t.muted }}">Koszt</dt><dd style="margin:0;font:600 14px 'Geist Mono',monospace">{{ dlg.cost }} PD</dd></div>
+<div style="display:flex;justify-content:space-between;padding:10px 12px"><dt style="color:{{ t.muted }}">PD po zakupie</dt><dd style="margin:0;font:600 14px 'Geist Mono',monospace">{{ dlg.after }} PD</dd></div>
+</dl>
+<p style="margin:0;font-size:13px;color:{{ t.muted }};line-height:1.5">Zakup nie wymaga niczyjej zgody. Cofnąć go może tylko Administrator.</p>
+</template>
+<template data-if="{{ dlg.award }}">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div style="display:flex;flex-direction:column;gap:6px"><label for="pd-amt" style="font-size:13px;font-weight:500">Kwota PD *</label><input id="pd-amt" value="40" inputmode="numeric" style="height:38px;padding:0 10px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px 'Geist Mono',monospace"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="pd-for" style="font-size:13px;font-weight:500">Za co *</label><select id="pd-for" style="height:38px;padding:0 8px;border-radius:8px;border:1px solid {{ t.input }};background:{{ t.card }};color:{{ t.fg }};font:14px Geist,sans-serif"><option>Misja</option><option>Event</option><option>Posty</option><option>Inne</option></select></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="pd-why" style="font-size:13px;font-weight:500">Powód *</label><textarea id="pd-why" rows="3" style="padding:10px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px/1.5 Geist,sans-serif">Rozdział IV misji „Mgła nad portem”.</textarea></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="pd-th" style="font-size:13px;font-weight:500">Wątek (opcjonalnie)</label><select id="pd-th" style="height:38px;padding:0 8px;border-radius:8px;border:1px solid {{ t.input }};background:{{ t.card }};color:{{ t.fg }};font:14px Geist,sans-serif"><option>Port · Magnolia</option><option>Brak</option></select></div>
+</template>
+<template data-if="{{ dlg.fix }}">
+<div style="display:flex;flex-direction:column;gap:6px"><label for="fx-amt" style="font-size:13px;font-weight:500">Zmiana PD (plus lub minus) *</label><input id="fx-amt" value="-10" style="height:38px;padding:0 10px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px 'Geist Mono',monospace"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="fx-why" style="font-size:13px;font-weight:500">Powód *</label><textarea id="fx-why" rows="3" style="padding:10px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px/1.5 Geist,sans-serif"></textarea><span style="font-size:12px;color:{{ t.dest }}">Podaj powód korekty.</span></div>
+</template>
+<template data-if="{{ dlg.revert }}">
+<p style="margin:0;font-size:14px;line-height:1.55">Cofasz zakup <strong>Ściana Ognia A → S</strong>. Postać odzyska 30 PD, a zaklęcie wróci do rangi A.</p>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="rv-why" style="font-size:13px;font-weight:500">Powód *</label><textarea id="rv-why" rows="3" style="padding:10px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px/1.5 Geist,sans-serif"></textarea></div>
+</template>
+<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+<button onClick="{{ closeDlg }}" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid {{ t.border }};background:transparent;color:{{ t.fg }};font:500 14px Geist,sans-serif;cursor:pointer">Anuluj</button>
+<button onClick="{{ dlg.confirm }}" style="height:40px;padding:0 16px;border:0;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 14px Geist,sans-serif;cursor:pointer">{{ dlg.cta }}</button>
+</div>
+</div>
+</div>
+</template>
+<template data-if="{{ toast }}">
+<div role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:10px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};font-size:14px"><span aria-hidden="true" style="color:{{ t.ok }};font-weight:700">✓</span>{{ toast }}<button onClick="{{ hideToast }}" aria-label="Zamknij" style="width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:{{ t.muted }};cursor:pointer">×</button></div>
+</template>
+
 </div>
 </template>
 <script>
@@ -208,48 +384,146 @@ button:focus-visible,a:focus-visible{outline:2px solid #FF2056;outline-offset:2p
 </script>
 <script>
 class Component extends DCLogic {
-  constructor(p){ super(p); this.state = { theme: null }; }
+  constructor(p){ super(p); this.state = {"theme": null, "role": "player", "hdrOpen": ""}; }
   renderVals() {
-    const dark = (this.state.theme ?? this.props.motyw ?? 'ciemny') === 'ciemny';
-    const t = dark ? {
-      bg:'#09090B', card:'#18181B', inner:'#27272A', fg:'#FAFAFA', muted:'#9F9FA9', border:'rgba(255,255,255,.10)',
-      primary:'#A50036', primaryFg:'#FFF1F2', accent:'#FF637E', accentSoft:'rgba(255,32,86,.14)', artA:'#24181D', artB:'#1C1418', ok:'#5EE9B5', okSoft:'rgba(94,233,181,.12)', grid:'rgba(255,255,255,.035)', outline:'rgba(255,255,255,.09)'
-    } : {
-      bg:'#FFFFFF', card:'#FFFFFF', inner:'#F4F4F5', fg:'#09090B', muted:'#71717B', border:'#E4E4E7',
-      primary:'#C70036', primaryFg:'#FFF1F2', accent:'#C70036', accentSoft:'rgba(236,0,63,.08)', artA:'#F6DCE1', artB:'#F1CDD4', ok:'#007A55', okSoft:'#ECFDF5', grid:'rgba(9,9,11,.05)', outline:'rgba(9,9,11,.10)'
+    const TOK = {
+      ciemny:{bg:'#09090B',card:'#18181B',inner:'#27272A',fg:'#FAFAFA',muted:'#9F9FA9',border:'rgba(255,255,255,.10)',input:'rgba(255,255,255,.15)',primary:'#A50036',primaryFg:'#FFF1F2',accent:'#FF637E',accentSoft:'rgba(255,32,86,.14)',artA:'#24181D',artB:'#1C1418',ok:'#5EE9B5',okSoft:'rgba(94,233,181,.12)',warn:'#FFD230',warnSoft:'rgba(255,185,0,.12)',dest:'#FF6467',destSoft:'rgba(255,100,103,.08)',destBorder:'rgba(255,100,103,.3)',grid:'rgba(255,255,255,.035)',outline:'rgba(255,255,255,.09)',speech:'#FFA1AD',shadow:'0 16px 40px rgba(0,0,0,.5)'},
+      jasny:{bg:'#FFFFFF',card:'#FFFFFF',inner:'#F4F4F5',fg:'#09090B',muted:'#71717B',border:'#E4E4E7',input:'#E4E4E7',primary:'#C70036',primaryFg:'#FFF1F2',accent:'#C70036',accentSoft:'rgba(236,0,63,.08)',artA:'#F6DCE1',artB:'#F1CDD4',ok:'#007A55',okSoft:'#ECFDF5',warn:'#A65F00',warnSoft:'#FEFCE8',dest:'#C10007',destSoft:'#FEF2F2',destBorder:'#FFC9C9',grid:'rgba(9,9,11,.05)',outline:'rgba(9,9,11,.10)',speech:'#C70036',shadow:'0 16px 40px rgba(9,9,11,.12)'}
     };
-    const bars = (n) => Array.from({ length: 10 }, (_, i) => i < n ? t.accent : t.inner);
-    const own = { border:'1px solid ' + t.border, bg: t.inner, fg: t.fg };
-    const lock = { border:'1px dashed ' + t.muted, bg:'transparent', fg: t.muted };
-    return {
-      t,
-      stats: [ { label:'PD ŁĄCZNIE', value:'12 840', color: t.fg }, { label:'DO WYDANIA', value:'460', color: t.accent }, { label:'SCENY', value:'27', color: t.fg }, { label:'WPISY', value:'412', color: t.fg } ],
-      bio: [
-        { h:'WYGLĄD', p:'Wysoki, rudy, z bliznami po oparzeniach na przedramionach. Nosi kowalski fartuch nawet na misjach.' },
-        { h:'OSOBOWOŚĆ', p:'Porywczy i lojalny do bólu. Śmieje się głośno, przeprasza jeszcze głośniej.' },
-        { h:'POCHODZENIE', p:'Hargeon, rodzina kowali.' },
-        { h:'URODZONY', p:'„W roku wielkiej burzy”' },
-        { h:'CIEKAWOSTKI', p:'Nie umie pływać. Kolekcjonuje zepsute zegarki.' }
-      ],
-      spells: [
-        { name:'Ognista Pięść', sub:'POZ. 2 / 3', ...own }, { name:'Płonąca Tarcza', sub:'POZ. 1 / 3', ...own },
-        { name:'Ryk Kuźni', sub:'POZ. 3 / 3', ...own }, { name:'Ognisty Bicz', sub:'DO KUPIENIA · 180 PD', border:'1px solid ' + t.accent, bg: t.accentSoft, fg: t.accent },
-        { name:'Nieugaszona Fala', sub:'WYMAGA POZ. IV MAGII', ...lock }, { name:'Feniks', sub:'WYMAGA POZ. V MAGII', ...lock }
-      ],
-      skills: [ { name:'Kowalstwo runiczne', lvl:'4' }, { name:'Walka wręcz', lvl:'3' }, { name:'Odporność na żar', lvl:'2' }, { name:'Profesja: Kowal run', lvl:'2' } ],
-      items: [
-        { name:'Młot „Iskra”', kind:'BROŃ DWURĘCZNA · SIŁA 7/10', weapon:true, bars: bars(7), aria:'Siła broni 7 z 10', bonus:'' },
-        { name:'Rękawice z łuski salamandry', kind:'EKWIPUNEK', weapon:false, bars:[], bonus:'+1 poziom zaklęć ognia' },
-        { name:'Sztylet kowalski', kind:'BROŃ KRÓTKA · SIŁA 3/10', weapon:true, bars: bars(3), aria:'Siła broni 3 z 10', bonus:'' }
-      ],
-      scenes: [
-        { title:'Mgła nad portem', place:'Magnolia · Port', when:'WCZORAJ', dot: t.ok },
-        { title:'Bijatyka przy barze', place:'Magnolia · Siedziba Fairy Tail', when:'2 DNI TEMU', dot: t.ok },
-        { title:'Finał Turnieju Crocus', place:'Crocus · Domus Flau', when:'X791', dot: t.muted }
-      ],
-      themeLabel: dark ? 'Jasny motyw' : 'Ciemny motyw',
-      toggle: () => this.setState({ theme: dark ? 'jasny' : 'ciemny' })
+    const s = this.state, self = this;
+    const dark = (s.theme ?? this.props.motyw ?? 'ciemny') === 'ciemny';
+    const t = TOK[dark ? 'ciemny' : 'jasny'];
+    const role = s.role;
+    const guest = role === 'guest', nochar = role === 'nochar';
+    const player = role === 'player', stranger = role === 'stranger';
+    const gm = role === 'gm', mod = role === 'mod', admin = role === 'admin';
+    const staff = gm || mod || admin, modplus = mod || admin;
+    const logged = !guest;
+    const ROLE_LABELS = {"guest": "Gość", "nochar": "Konto bez postaci", "player": "Gracz", "stranger": "Gracz (obcy)", "gm": "Mistrz Gry", "mod": "Moderator", "admin": "Administrator"};
+    const PROFILES = { guest:{name:'Gość',roleLabel:''}, nochar:{name:'Twoje konto',roleLabel:'BEZ POSTACI'}, player:{name:'Aren Vale',roleLabel:'GRACZ'}, stranger:{name:'Mira Solvane',roleLabel:'GRACZ'}, gm:{name:'MG Selene',roleLabel:'MG'}, mod:{name:'Orina',roleLabel:'MOD'}, admin:{name:'Administracja',roleLabel:'ADMIN'} };
+    const CHARS = {
+      player:[{name:'Aren Vale',role:'Gracz',status:'Zatwierdzona',active:true},{name:'Kaito Arasaki',role:'Gracz',status:'Oczekuje',active:false}],
+      stranger:[{name:'Mira Solvane',role:'Gracz',status:'Zatwierdzona',active:true}],
+      gm:[{name:'MG Selene',role:'Mistrz Gry',status:'profil służbowy',active:true}],
+      mod:[{name:'Orina',role:'Moderator',status:'profil służbowy',active:true}],
+      admin:[{name:'Administracja',role:'Administrator',status:'profil służbowy',active:true}],
+      nochar:[], guest:[]
     };
+    const NAV = [['home','Świat','home.html',0],['quests','Misje','quests.html',0],['chars','Postacie','characters.html',0],['guild','Gildie','guilds.html',0],['grimoire','Grimuar','grimoire.html',1],['bestiary','Bestiariusz','bestiary.html',1]];
+    const RANKS = ['E','D','C','B','A','S','S+'];
+    const COST = { stat:[0,15,30,45,60,75,90], eth:[0,20,40,60,80,100,120], abil:[5,10,15,20,25,30,35] };
+    const ENERGY_USE = [5,10,20,35,50,70,95];
+    const rk = (k) => { const top = k === 'S' || k === 'S+', x = k === 'X';
+      return { k, bg: x ? 'transparent' : (top ? t.fg : t.inner), fg: x ? t.accent : (top ? t.bg : t.fg), border: x ? '1px solid ' + t.accent : '1px solid ' + (top ? t.fg : t.border) }; };
+    const ladder = (start, owned, o) => { o = o || {}; const nextI = Math.max(owned + 1, start); const out = [];
+      RANKS.forEach((k, i) => { if (i < start) return;
+        const st = i <= owned ? 'own' : (i === nextI ? 'next' : 'later');
+        const blocked = st === 'next' && o.blocked;
+        out.push({ k, st, sub: st === 'own' ? 'masz' : COST.abil[i] + ' PD', isStart: i === start, startLabel: i === start ? 'START' : '',
+          bg: st === 'own' ? t.inner : (st === 'next' && !blocked ? t.accentSoft : 'transparent'),
+          fg: st === 'own' ? t.fg : (st === 'next' ? (blocked ? t.dest : t.accent) : t.muted),
+          border: st === 'own' ? '1px solid ' + t.border : (st === 'next' ? (blocked ? '1.5px dashed ' + t.dest : '2px solid ' + t.accent) : '1px dashed ' + t.muted) }); });
+      if (o.x) out.push({ k:'X', st:'x', sub:'Arkana', isStart:false, startLabel:'', bg:'transparent', fg: t.accent, border:'1px dotted ' + t.accent });
+      return out; };
+    const req = (text, ok, note) => ({ text, ok, note: note || (ok ? 'spełnione' : 'brak'), icon: ok ? '✓' : '×', radius: ok ? '50%' : '4px', bg: ok ? t.okSoft : 'transparent', border: ok ? '0' : '1.5px dashed ' + t.dest, fg: ok ? t.ok : t.dest });
+    const badge = (label, kind) => { const K = { draft:['transparent', t.muted, '1px dashed ' + t.muted, '✎'], pending:[t.warnSoft, t.warn, '0', '◷'], ok:[t.okSoft, t.ok, '0', '✓'], rejected:[t.destSoft, t.dest, '1px solid ' + t.destBorder, '×'], muted:[t.inner, t.muted, '0', '–'], accent:[t.accentSoft, t.accent, '0', '●'], fill:[t.primary, t.primaryFg, '0', '●'] }[kind];
+      return { label, bg: K[0], fg: K[1], border: K[2], icon: K[3] }; };
+    const ftMember = player || staff;
+    const NOTIFS = [
+      { thread:'Port', who:'Mira Solvane', when:'12 min temu', href:'scene.html', unread:true },
+      { thread:'Hala Fairy Tail', who:'Lyra Kestrel', when:'3 godz. temu', href:'location.html', unread:true, ft:true },
+      { thread:'Rynek', who:'Tomo Kirei', when:'wczoraj', href:'location.html', unread:false }
+    ].filter(n => !n.ft || ftMember).map(n => ({ ...n, state: n.unread ? 'nieprzeczytane' : 'przeczytane', dot: n.unread ? t.accent : 'transparent', ring: n.unread ? t.accent : t.muted }));
+    const open = s.hdrOpen || '';
+    const tog = (k) => () => self.setState({ hdrOpen: open === k ? '' : k });
+    const V = {
+      scheme: dark ? 'dark' : 'light',
+      t, role, guest, nochar, player, stranger, gm, mod, admin, staff, modplus, logged, notGuest: !guest, notStaff: !staff,
+      me: PROFILES[role] || PROFILES.player,
+      myChars: (CHARS[role] || []).map(c => ({ ...c, bg: c.active ? t.inner : 'transparent' })),
+      mockRoles: ["guest", "player", "stranger", "gm", "mod", "admin"].map(id => ({ label: ROLE_LABELS[id], sel: role === id, bg: role === id ? t.fg : 'transparent', fg: role === id ? t.bg : t.muted, border: role === id ? t.fg : t.border, pick: () => self.setState({ role: id, hdrOpen: '' }) })),
+      nav: NAV.filter(n => !(guest && n[3])).map(([id, label, href]) => ({ label, href, cur: id === 'chars' ? 'page' : 'false', bg: id === 'chars' ? t.inner : 'transparent', fg: id === 'chars' ? t.fg : t.muted })),
+      hdr: { searchOpen: open === 'search', bellOpen: open === 'bell', userOpen: open === 'user', searchToggle: tog('search'), bellToggle: tog('bell'), userToggle: tog('user') },
+      notifs: NOTIFS,
+      notifCount: String(NOTIFS.filter(n => n.unread).length),
+      hasUnread: NOTIFS.some(n => n.unread),
+      toggleTheme: () => self.setState({ theme: dark ? 'jasny' : 'ciemny' }),
+      themeAria: dark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw',
+      themeIcon: dark ? 'M12 4V2M12 22v-2M4 12H2M22 12h-2M6 6L4.5 4.5M19.5 19.5L18 18M6 18l-1.5 1.5M19.5 4.5L18 6M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z'
+    };
+    const owner = player;
+    V.owner = owner;
+    V.canPriv = owner || staff;
+    V.privWho = owner ? 'Widzisz ją jako właściciel aktywnej postaci.' : 'Widzisz ją jako obsługa (' + ({gm:'Mistrz Gry',mod:'Moderator',admin:'Administrator'})[role] + ').';
+    V.pdLeft = '60';
+    V.facts = [ {h:'IMIĘ',p:'Aren'}, {h:'NAZWISKO',p:'Vale'}, {h:'GILDIA I RANGA',p:'Fairy Tail · Mag klasy S'}, {h:'TYTUŁY',p:'Płomień Magnolii, Zwycięzca Turnieju Crocus'}, {h:'DATA URODZENIA',p:'w roku wielkiej burzy'}, {h:'POCHODZENIE',p:'Hargeon, rodzina kowali'} ];
+    V.texts = [
+      { h:'WYGLĄD', p:'Wysoki, rudy, z bliznami po oparzeniach na przedramionach. Nosi kowalski fartuch nawet na misjach.', size:'15px' },
+      { h:'CHARAKTER', p:'Porywczy i lojalny do bólu. Śmieje się głośno, przeprasza jeszcze głośniej.', size:'15px' },
+      { h:'HISTORIA', p:'Urodził się w kuźni w Hargeon, gdzie ogień był jedynym towarzyszem długich zim. Gdy kuźnia spłonęła, Aren ruszył do Magnolii z jedną obietnicą: nikt więcej nie straci domu przez płomień, którego nie umiał opanować.', size:'18px' },
+      { h:'CIEKAWOSTKI', p:'Nie umie pływać. Kolekcjonuje zepsute zegarki.', size:'15px' }
+    ];
+    const ST = [
+      { id:'sila', name:'Siła', b:'B', e:'A', bonus:'bonus: Walka wręcz II', val:'50', next:'A', cost:60 },
+      { id:'wytrz', name:'Wytrzymałość', b:'C', e:'C', bonus:'', val:'30', next:'B', cost:45 },
+      { id:'szyb', name:'Szybkość', b:'C', e:'C', bonus:'', val:'30', next:'B', cost:45 },
+      { id:'reak', name:'Reakcje', b:'C', e:'C', bonus:'', val:'30', next:'B', cost:45 },
+      { id:'ark', name:'Arkana', b:'S', e:'S', bonus:'', val:'60', next:'S+', cost:90, why:'Limit różnicy: najniższe statystyki są na C, a S+ wyprzedziłoby je o 4 rangi (limit 3).' },
+      { id:'eth', name:'Ethernano', b:'A', e:'A', bonus:'', val:'190', next:'S', cost:100, why:'Brakuje 40 PD (masz 60).' }
+    ];
+    V.stats = ST.map(r => ({ ...r, b: rk(r.b), e: rk(r.e), hasBonus: r.b !== r.e, cost: String(r.cost),
+      canBuy: owner && !r.why, blocked: owner && !!r.why, readOnly: staff, roNote: r.why ? r.why : 'Kupuje tylko właściciel postaci.',
+      buy: () => self.setState({ dlg:'buy', buyStat: r.id }) }));
+    V.energy = [ {name:'Siła',note:'A z bonusem',v:'50'}, {name:'Wytrzymałość',note:'C',v:'30'}, {name:'Szybkość',note:'C',v:'30'}, {name:'Reakcje',note:'C',v:'30'}, {name:'Arkana',note:'S',v:'60'}, {name:'Ethernano',note:'A',v:'190'}, {name:'Rękawice z łuski salamandry',note:'bonus stały',v:'+20'} ];
+    const ITEMS = {
+      ogien:{ g:'MAGIE', name:'Magia Ognia', tag:'—', kind:'MAGIA', desc:'Płomień jako przedłużenie woli. Magię kupuje się raz.', rows:[{k:'Cena',v:'75 PD (zapłacono)'},{k:'Zaklęcia',v:'4 posiadane'}] },
+      sciana:{ g:'ZAKLĘCIA', name:'Ściana Ognia', tag:'S → S+', kind:'ZAKLĘCIE · MAGIA OGNIA', desc:'Wznosi ścianę ognia, która zatrzymuje pociski i dzieli pole walki.', rows:[{k:'Ranga',v:'S → S+ (Arkana S)'},{k:'Koszt użycia',v:'70 energii, bez zmian'},{k:'Następna ranga',v:'S+ za 35 PD'}] },
+      piesc:{ g:'ZAKLĘCIA', name:'Ognista Pięść', tag:'B', kind:'ZAKLĘCIE · MAGIA OGNIA', desc:'Cios wzmocniony płomieniem.', rows:[{k:'Ranga',v:'B'},{k:'Koszt użycia',v:'35 energii'},{k:'Następna ranga',v:'A za 25 PD'}] },
+      ryk:{ g:'ZAKLĘCIA', name:'Ryk Kuźni', tag:'C', kind:'ZAKLĘCIE · MAGIA OGNIA', desc:'Fala gorąca odpychająca wszystkich wokół.', rows:[{k:'Ranga',v:'C'},{k:'Koszt użycia',v:'20 energii'},{k:'Następna ranga',v:'B za 20 PD'}] },
+      iskra:{ g:'ZAKLĘCIA', name:'Iskra', tag:'E', kind:'ZAKLĘCIE · MAGIA OGNIA', desc:'Drobny płomyk do rozpalania i sygnałów.', rows:[{k:'Ranga',v:'E'},{k:'Koszt użycia',v:'5 energii'},{k:'Następna ranga',v:'D za 10 PD'}] },
+      kowal_u:{ g:'UMIEJĘTNOŚCI', name:'Kowalstwo runiczne', tag:'B', kind:'UMIEJĘTNOŚĆ', desc:'Wykuwanie run w metalu.', rows:[{k:'Ranga',v:'B'},{k:'Wymaga',v:'profesji Kowal II'},{k:'Następna ranga',v:'A za 25 PD'}] },
+      zar:{ g:'UMIEJĘTNOŚCI', name:'Odporność na żar', tag:'D', kind:'UMIEJĘTNOŚĆ', desc:'Ciało przyzwyczajone do ognia kuźni.', rows:[{k:'Ranga',v:'D'},{k:'Bonus warunkowy',v:'+50 energii przy otwartym ogniu'},{k:'Następna ranga',v:'C za 15 PD'}] },
+      kowal:{ g:'PROFESJE', name:'Kowal', tag:'III', kind:'PROFESJA', desc:'Rzemiosło kuźni.', rows:[{k:'Poziom',v:'III z V'},{k:'Odblokowuje',v:'Kowalstwo runiczne (od II)'},{k:'Następny poziom',v:'IV za 40 PD'}] },
+      wrecz:{ g:'STYLE WALKI', name:'Walka wręcz', tag:'II', kind:'STYL WALKI', desc:'Walka pięściami i bliskim chwytem.', rows:[{k:'Poziom',v:'II z V'},{k:'Bonus stały',v:'Siła +1 ranga'},{k:'Następny poziom',v:'III za 30 PD'}] },
+      mlot:{ g:'PRZEDMIOTY', name:'Młot kuźniczy z Hargeon', tag:'1 szt.', kind:'PRZEDMIOT · BROŃ', desc:'Ciężki młot z rodzinnej kuźni.', rows:[{k:'Siła broni',v:'7 / 10'},{k:'Cena',v:'30 PD za sztukę'}] },
+      rek:{ g:'PRZEDMIOTY', name:'Rękawice z łuski salamandry', tag:'1 szt.', kind:'PRZEDMIOT', desc:'Chronią dłonie przed żarem.', rows:[{k:'Bonus stały',v:'+20 energii'},{k:'Cena',v:'30 PD za sztukę'}] },
+      eliksir:{ g:'PRZEDMIOTY', name:'Eliksir leczniczy', tag:'3 szt.', kind:'PRZEDMIOT', desc:'Leczy drobne rany.', rows:[{k:'Posiadasz',v:'3 sztuki'},{k:'Cena',v:'5 PD za sztukę'}] }
+    };
+    const selId = s.sel || 'sciana';
+    const order = ['MAGIE','ZAKLĘCIA','UMIEJĘTNOŚCI','PROFESJE','STYLE WALKI','PRZEDMIOTY'];
+    V.groups = order.map(g => ({ name: g, items: Object.keys(ITEMS).filter(k => ITEMS[k].g === g).map(k => ({ name: ITEMS[k].name, tag: ITEMS[k].tag, sel: k === selId, bg: k === selId ? t.inner : 'transparent', bar: k === selId ? t.accent : 'transparent', pick: () => self.setState({ sel: k }) })) }));
+    V.det = ITEMS[selId];
+    const HB = (label, kind) => badge(label, kind);
+    V.history = [
+      { date:'28.12.2026', b: HB('Zakup','muted'), what:'Ściana Ognia A → S', amt:'−30', who:'Aren Vale', rev:1 },
+      { date:'27.12.2026', b: HB('Przyznanie','ok'), what:'Misja „Zlecenie z pieczęcią Rady”', amt:'+90', who:'MG Selene' },
+      { date:'21.12.2026', b: HB('Zakup','muted'), what:'Eliksir leczniczy · 3 szt.', amt:'−15', who:'Aren Vale', rev:1 },
+      { date:'20.12.2026', b: HB('Cofnięcie','pending'), what:'Cofnięto zakup „Sztylet kowalski”: przedmiot spoza puli postaci', amt:'+20', who:'Administracja' },
+      { date:'18.12.2026', b: HB('Korekta','draft'), what:'Podwójnie naliczone PD za posty', amt:'−10', who:'Administracja' },
+      { date:'02.03.2026', b: HB('Na start','accent'), what:'Zatwierdzenie karty', amt:'+60', who:'Orina' }
+    ].map(h => ({ ...h, color: h.amt[0] === '+' ? t.ok : t.fg, canRevert: admin && !!h.rev }));
+    V.openRevert = () => self.setState({ dlg:'revert' });
+    V.threadsNo = V.canPriv ? '06' : '02';
+    V.threads = [
+      { title:'Port', where:'Królestwo Fiore / Magnolia · misja „Mgła nad portem”', when:'WCZORAJ', vis:1 },
+      { title:'Hala Fairy Tail', where:'Królestwo Fiore / Magnolia · tylko dla członków', when:'2 DNI TEMU', vis: owner || staff },
+      { title:'Rynek', where:'Królestwo Fiore / Magnolia', when:'12.12.2026', vis:1 }
+    ].filter(w => w.vis);
+    const dlg = s.dlg || '';
+    const stat = ST.find(x => x.id === s.buyStat) || ST[0];
+    const titles = { buy:'Potwierdź zakup', award:'Przyznaj PD · Aren Vale', fix:'Korekta PD · Aren Vale', revert:'Cofnij zakup' };
+    const ctas = { buy:'Kup za ' + stat.cost + ' PD', award:'Przyznaj PD', fix:'Zapisz korektę', revert:'Cofnij zakup' };
+    const toasts = { buy:'Kupiono: ' + stat.name + ' ' + stat.b + ' → ' + stat.next + '.', award:'Przyznano 40 PD postaci Aren Vale.', fix:'Zapisano korektę PD.', revert:'Cofnięto zakup, zwrócono 30 PD.' };
+    V.dlg = { open: !!dlg, buy: dlg === 'buy', award: dlg === 'award', fix: dlg === 'fix', revert: dlg === 'revert', title: titles[dlg] || '', cta: ctas[dlg] || '',
+      change: stat.name + ' ' + stat.b + ' → ' + stat.next, cost: String(stat.cost), after: String(60 - stat.cost),
+      confirm: () => self.setState({ dlg:'', toast: toasts[dlg] }) };
+    V.toast = s.toast || '';
+    V.hideToast = () => self.setState({ toast:'' });
+    V.openAward = () => self.setState({ dlg:'award' });
+    V.openFix = () => self.setState({ dlg:'fix' });
+    V.closeDlg = () => self.setState({ dlg:'' });
+
+    return V;
   }
 }
 window.__mountDC(Component, {"motyw": "ciemny"});

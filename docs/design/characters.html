@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postacie · MageGuildWars</title>
+<!-- MageGuildWars · makieta UI v3 (specyfikacja z 30.12.2026). Dane przykładowe. Pasek „Makieta · podgląd jako” nie jest częścią interfejsu. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #FF2056;outline-offset:2px}
+[role="table"],[role="row"],label{position:relative}
+input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:none;margin:0;width:16px;height:16px;flex:none;box-sizing:border-box;border:1px solid var(--in);background:transparent;display:inline-grid;place-content:center;cursor:pointer;vertical-align:middle;transition:background .12s,border-color .12s}
+input[type="checkbox"]{border-radius:4px}
+input[type="radio"]{border-radius:50%}
+input[type="checkbox"]:checked{background:var(--p);border-color:var(--p)}
+input[type="checkbox"]:checked::after{content:"";width:8px;height:4px;border-left:2px solid var(--pf);border-bottom:2px solid var(--pf);transform:translateY(-1px) rotate(-45deg)}
+input[type="radio"]:checked{border-color:var(--p)}
+input[type="radio"]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--p)}
+input[type="checkbox"]:disabled,input[type="radio"]:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+select{-webkit-appearance:none;appearance:none;padding-right:32px!important;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%)!important;background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%!important;background-size:5px 5px,5px 5px!important;background-repeat:no-repeat!important;cursor:pointer}
+option{background:var(--cardbg);color:var(--fgc)}
+
+</style>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="--p:{{ t.primary }};--pf:{{ t.primaryFg }};--in:{{ t.input }};--mu:{{ t.muted }};--cardbg:{{ t.card }};--fgc:{{ t.fg }};color-scheme:{{ scheme }};accent-color:{{ t.primary }};background:{{ t.bg }};color:{{ t.fg }};font-family:Geist,sans-serif;min-height:100vh">
+<div role="group" aria-label="Element makiety: podgląd roli" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px clamp(16px,4vw,48px);background:{{ t.inner }};border-bottom:1px dashed {{ t.muted }};font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">
+<span style="letter-spacing:.04em">MAKIETA · PODGLĄD JAKO</span>
+<template data-for="{{ mockRoles }}" data-as="r"><button onClick="{{ r.pick }}" aria-pressed="{{ r.sel }}" style="height:26px;padding:0 10px;border-radius:6px;border:1px solid {{ r.border }};background:{{ r.bg }};color:{{ r.fg }};font:500 11px 'Geist Mono',monospace;cursor:pointer">{{ r.label }}</button></template>
+
+<span style="margin-left:auto">nie jest częścią interfejsu</span>
+</div>
+<header style="position:relative;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px clamp(16px,4vw,48px);border-bottom:1px solid {{ t.border }};background:{{ t.bg }}">
+<a href="home.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.01em"><span style="width:28px;height:28px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};display:flex;align-items:center;justify-content:center;font:600 13px 'Geist Mono',monospace">MG</span>MageGuildWars</a>
+<nav aria-label="Główna" style="display:flex;flex-wrap:wrap;gap:2px;flex:1 1 auto;font-size:14px;font-weight:500">
+<template data-for="{{ nav }}" data-as="n"><a href="{{ n.href }}" aria-current="{{ n.cur }}" style="padding:8px 11px;border-radius:8px;text-decoration:none;background:{{ n.bg }};color:{{ n.fg }}">{{ n.label }}</a></template>
+</nav>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button onClick="{{ hdr.searchToggle }}" aria-expanded="{{ hdr.searchOpen }}" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.muted }};font:13px Geist,sans-serif;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>Szukaj</button>
+<button onClick="{{ toggleTheme }}" aria-label="{{ themeAria }}" style="width:36px;height:36px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ themeIcon }}"></path></svg></button>
+<template data-if="{{ guest }}">
+<a href="auth.html" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};text-decoration:none;font-size:13px;font-weight:500">Zaloguj się</a>
+<a href="auth.html" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};text-decoration:none;font-size:13px;font-weight:600">Załóż konto</a>
+</template>
+<template data-if="{{ logged }}">
+<button onClick="{{ hdr.bellToggle }}" aria-expanded="{{ hdr.bellOpen }}" aria-label="Powiadomienia: {{ notifCount }} nieprzeczytane" style="position:relative;width:36px;height:36px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg><template data-if="{{ hasUnread }}"><span style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:6px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 10px/16px Geist,sans-serif;text-align:center">{{ notifCount }}</span></template></button>
+<button onClick="{{ hdr.userToggle }}" aria-expanded="{{ hdr.userOpen }}" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 3px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 13px Geist,sans-serif;cursor:pointer"><span style="width:20px;height:30px;border-radius:4px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 4px,{{ t.artB }} 4px 8px)"></span><span>{{ me.name }}</span><span style="font:500 10px 'Geist Mono',monospace;color:{{ t.muted }}">{{ me.roleLabel }}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</template>
+</div>
+
+<template data-if="{{ hdr.searchOpen }}">
+<div role="dialog" aria-label="Wyszukiwarka" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(440px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<div style="padding:12px;border-bottom:1px solid {{ t.border }}"><label for="hdr-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Szukaj w tytułach wątków i treści postów</label><input id="hdr-q" value="ster" style="width:100%;box-sizing:border-box;height:38px;padding:0 12px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px Geist,sans-serif"><p style="margin:6px 0 0;font-size:12px;color:{{ t.muted }}">Szuka w tytułach wątków i treści postów, które możesz zobaczyć.</p></div>
+<p style="margin:0;padding:10px 14px 4px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">WĄTKI · 1</p>
+<a href="location.html" style="display:block;padding:8px 14px;text-decoration:none;font-size:14px"><strong>Port</strong> <span style="color:{{ t.muted }}">· Królestwo Fiore / Magnolia</span></a>
+<p style="margin:0;padding:10px 14px 4px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">POSTY · 2</p>
+<a href="scene.html" style="display:block;padding:8px 14px;text-decoration:none;font-size:14px;line-height:1.45">„…Ten <mark style="background:{{ t.accentSoft }};color:{{ t.fg }}">ster</mark> obraca się w rytm dzwonu…”<span style="display:block;font-size:12px;color:{{ t.muted }}">Mira Solvane · Port · 30.12.2026</span></a>
+<a href="scene.html" style="display:block;padding:8px 14px 14px;text-decoration:none;font-size:14px;line-height:1.45">„…a jednak <mark style="background:{{ t.accentSoft }};color:{{ t.fg }}">ster</mark> obracał się powoli…”<span style="display:block;font-size:12px;color:{{ t.muted }}">MG Selene · Port · 29.12.2026</span></a>
+</div>
+</template>
+
+<template data-if="{{ hdr.bellOpen }}">
+<div role="dialog" aria-label="Powiadomienia" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(400px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid {{ t.border }}"><span style="font-weight:600;font-size:14px">Powiadomienia</span><button style="height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:{{ t.muted }};font:500 12px Geist,sans-serif;cursor:pointer">Oznacz jako przeczytane</button></div>
+<template data-for="{{ notifs }}" data-as="x">
+<a href="{{ x.href }}" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid {{ t.border }};text-decoration:none">
+<span aria-label="{{ x.state }}" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{ x.dot }};border:1px solid {{ x.ring }}"></span>
+<span style="flex:1;min-width:0;font-size:14px;line-height:1.45">Nowa odpowiedź w <strong>„{{ x.thread }}”</strong><span style="display:block;font-size:12px;color:{{ t.muted }}">{{ x.who }} · {{ x.when }} · {{ x.state }}</span></span>
+</a>
+</template>
+<p style="margin:0;padding:10px 14px;font-size:12px;color:{{ t.muted }}">Powiadomienia dotyczą tylko obserwowanych wątków, najwyżej jedno nieprzeczytane na wątek.</p>
+</div>
+</template>
+
+<template data-if="{{ hdr.userOpen }}">
+<div role="menu" aria-label="Menu konta" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(320px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<p style="margin:0;padding:12px 14px 6px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">AKTYWNA POSTAĆ</p>
+<template data-for="{{ myChars }}" data-as="c">
+<button role="menuitemradio" aria-checked="{{ c.active }}" style="width:100%;display:flex;gap:10px;align-items:center;padding:8px 14px;border:0;background:{{ c.bg }};color:{{ t.fg }};text-align:left;cursor:pointer;font-family:Geist,sans-serif">
+<span style="width:24px;height:36px;flex:none;border-radius:4px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 4px,{{ t.artB }} 4px 8px)"></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:14px">{{ c.name }}</span><span style="display:block;font-size:12px;color:{{ t.muted }}">{{ c.role }} · {{ c.status }}</span></span>
+<template data-if="{{ c.active }}"><span style="height:20px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:6px;background:{{ t.accentSoft }};color:{{ t.accent }};font:600 10px 'Geist Mono',monospace">✓ AKTYWNA</span></template>
+</button>
+</template>
+<div style="border-top:1px solid {{ t.border }};padding:6px">
+<a role="menuitem" href="characterCreator.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px">+ Nowa postać</a>
+<a role="menuitem" href="account.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px">Profil i ustawienia konta</a>
+<a role="menuitem" href="auth.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Wyloguj</a>
+</div>
+</div>
+</template>
+</header>
+<section style="background-image:linear-gradient({{ t.grid }} 1px,transparent 1px),linear-gradient(90deg,{{ t.grid }} 1px,transparent 1px);background-size:64px 64px;border-bottom:1px solid {{ t.border }}">
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;padding:40px clamp(16px,4vw,48px) 24px">
+<div><p style="margin:0;font:500 12px 'Geist Mono',monospace;color:{{ t.muted }}">ZATWIERDZONE KARTY</p><h1 style="margin:10px 0 0;font:800 clamp(48px,6vw,84px)/.92 Geist,sans-serif;letter-spacing:-.05em">Postacie</h1><p style="margin:12px 0 0;font-size:16px;color:{{ t.muted }};max-width:560px;line-height:1.6">Magowie, którzy już piszą w Fiore. Kliknij postać, żeby zobaczyć jej kartę.</p></div>
+<template data-if="{{ player }}"><a href="characterCreator.html" style="display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};text-decoration:none;font-weight:600;font-size:14px">+ Nowa postać</a></template>
+<template data-if="{{ guest }}"><a href="auth.html" style="display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};text-decoration:none;font-weight:600;font-size:14px">Załóż konto i stwórz postać</a></template>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px clamp(16px,4vw,48px);border-top:1px solid {{ t.border }};background:{{ t.card }}">
+<label style="display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:8px;border:1px solid {{ t.input }};background:{{ t.bg }};flex:0 1 300px;min-width:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Szukaj postaci</span><input placeholder="Imię, nazwisko lub tytuł" style="flex:1;min-width:0;border:0;background:transparent;color:{{ t.fg }};font:14px Geist,sans-serif;outline:none"></label>
+<span style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">GILDIA</span>
+<div role="radiogroup" aria-label="Gildia" style="display:flex;flex-wrap:wrap;padding:3px;border-radius:8px;background:{{ t.inner }}"><template data-for="{{ guildF }}" data-as="f"><button role="radio" aria-checked="{{ f.sel }}" onClick="{{ f.pick }}" style="height:30px;padding:0 10px;border:0;border-radius:6px;font:500 13px Geist,sans-serif;cursor:pointer;background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button></template></div>
+<span style="margin-left:auto;font:500 12px 'Geist Mono',monospace;color:{{ t.muted }}">{{ count }}</span>
+</div>
+</section>
+<main style="padding:28px clamp(16px,4vw,48px) 64px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">
+<template data-for="{{ chars }}" data-as="c">
+<a href="characterSheet.html" style="display:flex;gap:14px;padding:12px;border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};text-decoration:none">
+<span style="width:80px;height:120px;flex:none;border-radius:8px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 8px,{{ t.artB }} 8px 16px)"></span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+<span style="font:700 18px Geist,sans-serif;letter-spacing:-.01em">{{ c.name }}</span>
+<span style="font-size:13px;color:{{ t.muted }}">{{ c.guild }} · {{ c.rank }}</span>
+<template data-if="{{ c.title }}"><span style="font-size:13px;color:{{ t.accent }}">{{ c.title }}</span></template>
+<template data-if="{{ c.mine }}"><span style="margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:6px;background:{{ t.accentSoft }};color:{{ t.accent }};font:600 10px 'Geist Mono',monospace">TWOJA POSTAĆ</span></template>
+</span>
+</a>
+</template>
+</main>
+<p style="margin:-40px clamp(16px,4vw,48px) 48px;font-size:13px;color:{{ t.muted }}">Lista pokazuje tylko zatwierdzone karty.</p>
+
+</div>
+</template>
+<script>
+(function(){
+  var HOLE=/\{\{\s*([^}]+?)\s*\}\}/g;
+  function lookup(scope, path){
+    path=path.trim();
+    if(path==='true')return true; if(path==='false')return false; if(path==='null')return null;
+    if(/^-?\d+(\.\d+)?$/.test(path))return Number(path);
+    if(/^'.*'$/.test(path)||/^".*"$/.test(path))return path.slice(1,-1);
+    var parts=path.split('.'), v=scope;
+    for(var i=0;i<parts.length;i++){ if(v==null)return undefined; v=v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope){ return str.replace(HOLE,function(_,p){ var v=lookup(scope,p); return v==null?'':String(v); }); }
+  var BOOL={disabled:1,checked:1,hidden:1,selected:1,readonly:1,required:1,open:1};
+  function processAttrs(el, scope){
+    var attrs=Array.prototype.slice.call(el.attributes);
+    attrs.forEach(function(a){
+      if(a.name.indexOf('hint-')===0){ el.removeAttribute(a.name); return; }
+      if(a.value.indexOf('{{')<0) return;
+      var whole=a.value.trim().match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+      if(a.name.indexOf('on')===0){
+        el.removeAttribute(a.name);
+        var fn=whole?lookup(scope,whole[1]):null;
+        if(typeof fn==='function') el.addEventListener(a.name.slice(2), function(e){ if(el.tagName==='A'&&el.getAttribute('href')==='#')e.preventDefault(); fn(e); });
+        return;
+      }
+      if(whole){
+        var v=lookup(scope,whole[1]);
+        if(BOOL[a.name]){ if(v) el.setAttribute(a.name,''); else el.removeAttribute(a.name); return; }
+        if(v===undefined||v===null||(v===false&&a.name.indexOf('aria-')!==0)){ el.removeAttribute(a.name); return; }
+        el.setAttribute(a.name,String(v)); return;
+      }
+      el.setAttribute(a.name, interp(a.value, scope));
+    });
+  }
+  function processChildren(parent, scope){
+    var kids=Array.prototype.slice.call(parent.childNodes);
+    kids.forEach(function(n){ processNode(n, scope); });
+  }
+  function processNode(n, scope){
+    if(n.nodeType===3){ if(n.nodeValue.indexOf('{{')>=0) n.nodeValue=interp(n.nodeValue,scope); return; }
+    if(n.nodeType!==1) return;
+    if(n.tagName==='TEMPLATE' && (n.hasAttribute('data-for')||n.hasAttribute('data-if'))){
+      var frag=document.createDocumentFragment();
+      if(n.hasAttribute('data-for')){
+        var m=n.getAttribute('data-for').match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+        var list=m?lookup(scope,m[1]):[]; var as=n.getAttribute('data-as')||'item';
+        (list||[]).forEach(function(item,i){
+          var s=Object.create(scope); s[as]=item; s.$index=i;
+          var c=n.content.cloneNode(true); processChildren(c,s); frag.appendChild(c);
+        });
+      } else {
+        var m2=n.getAttribute('data-if').match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+        if(m2&&lookup(scope,m2[1])){ var c2=n.content.cloneNode(true); processChildren(c2,scope); frag.appendChild(c2); }
+      }
+      n.parentNode.replaceChild(frag,n); return;
+    }
+    processAttrs(n, scope);
+    if(n.tagName==='TEMPLATE'){ processChildren(n.content, scope); return; }
+    processChildren(n, scope);
+  }
+  window.DCLogic=function(props){ this.props=props||{}; this.state={}; };
+  window.DCLogic.prototype.setState=function(p){ Object.assign(this.state, typeof p==='function'?p(this.state):p); this.__render&&this.__render(); };
+  window.DCLogic.prototype.forceUpdate=function(){ this.__render&&this.__render(); };
+  window.__mountDC=function(Component, props){
+    var tpl=document.getElementById('dc-template'), root=document.getElementById('dc-root');
+    var inst=new Component(props);
+    inst.__render=function(){
+      var y=window.scrollY;
+      var vals=inst.renderVals?inst.renderVals():{};
+      var c=tpl.content.cloneNode(true); processChildren(c, vals);
+      root.innerHTML=''; root.appendChild(c); window.scrollTo(0,y);
+    };
+    inst.__render();
+    if(inst.componentDidMount) inst.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = {"theme": null, "role": "guest", "hdrOpen": ""}; }
+  renderVals() {
+    const TOK = {
+      ciemny:{bg:'#09090B',card:'#18181B',inner:'#27272A',fg:'#FAFAFA',muted:'#9F9FA9',border:'rgba(255,255,255,.10)',input:'rgba(255,255,255,.15)',primary:'#A50036',primaryFg:'#FFF1F2',accent:'#FF637E',accentSoft:'rgba(255,32,86,.14)',artA:'#24181D',artB:'#1C1418',ok:'#5EE9B5',okSoft:'rgba(94,233,181,.12)',warn:'#FFD230',warnSoft:'rgba(255,185,0,.12)',dest:'#FF6467',destSoft:'rgba(255,100,103,.08)',destBorder:'rgba(255,100,103,.3)',grid:'rgba(255,255,255,.035)',outline:'rgba(255,255,255,.09)',speech:'#FFA1AD',shadow:'0 16px 40px rgba(0,0,0,.5)'},
+      jasny:{bg:'#FFFFFF',card:'#FFFFFF',inner:'#F4F4F5',fg:'#09090B',muted:'#71717B',border:'#E4E4E7',input:'#E4E4E7',primary:'#C70036',primaryFg:'#FFF1F2',accent:'#C70036',accentSoft:'rgba(236,0,63,.08)',artA:'#F6DCE1',artB:'#F1CDD4',ok:'#007A55',okSoft:'#ECFDF5',warn:'#A65F00',warnSoft:'#FEFCE8',dest:'#C10007',destSoft:'#FEF2F2',destBorder:'#FFC9C9',grid:'rgba(9,9,11,.05)',outline:'rgba(9,9,11,.10)',speech:'#C70036',shadow:'0 16px 40px rgba(9,9,11,.12)'}
+    };
+    const s = this.state, self = this;
+    const dark = (s.theme ?? this.props.motyw ?? 'ciemny') === 'ciemny';
+    const t = TOK[dark ? 'ciemny' : 'jasny'];
+    const role = s.role;
+    const guest = role === 'guest', nochar = role === 'nochar';
+    const player = role === 'player', stranger = role === 'stranger';
+    const gm = role === 'gm', mod = role === 'mod', admin = role === 'admin';
+    const staff = gm || mod || admin, modplus = mod || admin;
+    const logged = !guest;
+    const ROLE_LABELS = {"guest": "Gość", "nochar": "Konto bez postaci", "player": "Gracz", "stranger": "Gracz (obcy)", "gm": "Mistrz Gry", "mod": "Moderator", "admin": "Administrator"};
+    const PROFILES = { guest:{name:'Gość',roleLabel:''}, nochar:{name:'Twoje konto',roleLabel:'BEZ POSTACI'}, player:{name:'Aren Vale',roleLabel:'GRACZ'}, stranger:{name:'Mira Solvane',roleLabel:'GRACZ'}, gm:{name:'MG Selene',roleLabel:'MG'}, mod:{name:'Orina',roleLabel:'MOD'}, admin:{name:'Administracja',roleLabel:'ADMIN'} };
+    const CHARS = {
+      player:[{name:'Aren Vale',role:'Gracz',status:'Zatwierdzona',active:true},{name:'Kaito Arasaki',role:'Gracz',status:'Oczekuje',active:false}],
+      stranger:[{name:'Mira Solvane',role:'Gracz',status:'Zatwierdzona',active:true}],
+      gm:[{name:'MG Selene',role:'Mistrz Gry',status:'profil służbowy',active:true}],
+      mod:[{name:'Orina',role:'Moderator',status:'profil służbowy',active:true}],
+      admin:[{name:'Administracja',role:'Administrator',status:'profil służbowy',active:true}],
+      nochar:[], guest:[]
+    };
+    const NAV = [['home','Świat','home.html',0],['quests','Misje','quests.html',0],['chars','Postacie','characters.html',0],['guild','Gildie','guilds.html',0],['grimoire','Grimuar','grimoire.html',1],['bestiary','Bestiariusz','bestiary.html',1]];
+    const RANKS = ['E','D','C','B','A','S','S+'];
+    const COST = { stat:[0,15,30,45,60,75,90], eth:[0,20,40,60,80,100,120], abil:[5,10,15,20,25,30,35] };
+    const ENERGY_USE = [5,10,20,35,50,70,95];
+    const rk = (k) => { const top = k === 'S' || k === 'S+', x = k === 'X';
+      return { k, bg: x ? 'transparent' : (top ? t.fg : t.inner), fg: x ? t.accent : (top ? t.bg : t.fg), border: x ? '1px solid ' + t.accent : '1px solid ' + (top ? t.fg : t.border) }; };
+    const ladder = (start, owned, o) => { o = o || {}; const nextI = Math.max(owned + 1, start); const out = [];
+      RANKS.forEach((k, i) => { if (i < start) return;
+        const st = i <= owned ? 'own' : (i === nextI ? 'next' : 'later');
+        const blocked = st === 'next' && o.blocked;
+        out.push({ k, st, sub: st === 'own' ? 'masz' : COST.abil[i] + ' PD', isStart: i === start, startLabel: i === start ? 'START' : '',
+          bg: st === 'own' ? t.inner : (st === 'next' && !blocked ? t.accentSoft : 'transparent'),
+          fg: st === 'own' ? t.fg : (st === 'next' ? (blocked ? t.dest : t.accent) : t.muted),
+          border: st === 'own' ? '1px solid ' + t.border : (st === 'next' ? (blocked ? '1.5px dashed ' + t.dest : '2px solid ' + t.accent) : '1px dashed ' + t.muted) }); });
+      if (o.x) out.push({ k:'X', st:'x', sub:'Arkana', isStart:false, startLabel:'', bg:'transparent', fg: t.accent, border:'1px dotted ' + t.accent });
+      return out; };
+    const req = (text, ok, note) => ({ text, ok, note: note || (ok ? 'spełnione' : 'brak'), icon: ok ? '✓' : '×', radius: ok ? '50%' : '4px', bg: ok ? t.okSoft : 'transparent', border: ok ? '0' : '1.5px dashed ' + t.dest, fg: ok ? t.ok : t.dest });
+    const badge = (label, kind) => { const K = { draft:['transparent', t.muted, '1px dashed ' + t.muted, '✎'], pending:[t.warnSoft, t.warn, '0', '◷'], ok:[t.okSoft, t.ok, '0', '✓'], rejected:[t.destSoft, t.dest, '1px solid ' + t.destBorder, '×'], muted:[t.inner, t.muted, '0', '–'], accent:[t.accentSoft, t.accent, '0', '●'], fill:[t.primary, t.primaryFg, '0', '●'] }[kind];
+      return { label, bg: K[0], fg: K[1], border: K[2], icon: K[3] }; };
+    const ftMember = player || staff;
+    const NOTIFS = [
+      { thread:'Port', who:'Mira Solvane', when:'12 min temu', href:'scene.html', unread:true },
+      { thread:'Hala Fairy Tail', who:'Lyra Kestrel', when:'3 godz. temu', href:'location.html', unread:true, ft:true },
+      { thread:'Rynek', who:'Tomo Kirei', when:'wczoraj', href:'location.html', unread:false }
+    ].filter(n => !n.ft || ftMember).map(n => ({ ...n, state: n.unread ? 'nieprzeczytane' : 'przeczytane', dot: n.unread ? t.accent : 'transparent', ring: n.unread ? t.accent : t.muted }));
+    const open = s.hdrOpen || '';
+    const tog = (k) => () => self.setState({ hdrOpen: open === k ? '' : k });
+    const V = {
+      scheme: dark ? 'dark' : 'light',
+      t, role, guest, nochar, player, stranger, gm, mod, admin, staff, modplus, logged, notGuest: !guest, notStaff: !staff,
+      me: PROFILES[role] || PROFILES.player,
+      myChars: (CHARS[role] || []).map(c => ({ ...c, bg: c.active ? t.inner : 'transparent' })),
+      mockRoles: ["guest", "player", "stranger"].map(id => ({ label: ROLE_LABELS[id], sel: role === id, bg: role === id ? t.fg : 'transparent', fg: role === id ? t.bg : t.muted, border: role === id ? t.fg : t.border, pick: () => self.setState({ role: id, hdrOpen: '' }) })),
+      nav: NAV.filter(n => !(guest && n[3])).map(([id, label, href]) => ({ label, href, cur: id === 'chars' ? 'page' : 'false', bg: id === 'chars' ? t.inner : 'transparent', fg: id === 'chars' ? t.fg : t.muted })),
+      hdr: { searchOpen: open === 'search', bellOpen: open === 'bell', userOpen: open === 'user', searchToggle: tog('search'), bellToggle: tog('bell'), userToggle: tog('user') },
+      notifs: NOTIFS,
+      notifCount: String(NOTIFS.filter(n => n.unread).length),
+      hasUnread: NOTIFS.some(n => n.unread),
+      toggleTheme: () => self.setState({ theme: dark ? 'jasny' : 'ciemny' }),
+      themeAria: dark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw',
+      themeIcon: dark ? 'M12 4V2M12 22v-2M4 12H2M22 12h-2M6 6L4.5 4.5M19.5 19.5L18 18M6 18l-1.5 1.5M19.5 4.5L18 6M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z'
+    };
+    const gf = s.gf || 'all';
+    const C = [
+      { name:'Aren Vale', guild:'Fairy Tail', g:'ft', rank:'Mag klasy S', title:'Płomień Magnolii · Zwycięzca Turnieju Crocus', mine: player },
+      { name:'Hollis Dreyvan', guild:'Fairy Tail', g:'ft', rank:'Mistrz gildii', title:'Mistrz Fairy Tail' },
+      { name:'Iria Thorne', guild:'Fairy Tail', g:'ft', rank:'Mag klasy S', title:'Strażniczka Kardii' },
+      { name:'Lyra Kestrel', guild:'Fairy Tail', g:'ft', rank:'Członek', title:'' },
+      { name:'Dorran Pike', guild:'Fairy Tail', g:'ft', rank:'Członek', title:'' },
+      { name:'Sela Moor', guild:'Fairy Tail', g:'ft', rank:'Członek', title:'' },
+      { name:'Mira Solvane', guild:'Lamia Scale', g:'ls', rank:'Członek', title:'', mine: stranger },
+      { name:'Tomo Kirei', guild:'Lamia Scale', g:'ls', rank:'Członek', title:'' },
+      { name:'Seren Holt', guild:'Grimoire Heart', g:'gh', rank:'Członek', title:'' }
+    ];
+    const F = C.filter(c => gf === 'all' || c.g === gf);
+    V.chars = F.map(c => ({ ...c, mine: !!c.mine }));
+    V.count = F.length + ' ' + (F.length === 1 ? 'POSTAĆ' : (F.length < 5 ? 'POSTACIE' : 'POSTACI'));
+    V.guildF = [['all','Wszystkie'],['ft','Fairy Tail'],['ls','Lamia Scale'],['gh','Grimoire Heart']].map(([id, label]) => ({ label, sel: gf === id, bg: gf === id ? t.card : 'transparent', fg: gf === id ? t.fg : t.muted, pick: () => self.setState({ gf: id }) }));
+
+    return V;
+  }
+}
+window.__mountDC(Component, {"motyw": "ciemny"});
+</script>
+</body>
+</html>

@@ -3,125 +3,184 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lokacja: Magnolia</title>
-<!-- MageGuildWars · projekt UI v2 (inspiracja). Wygenerowane z canvasu: statyczne dane przykładowe, theme shadcn zinc + rose. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<title>Magnolia · lokacje · MageGuildWars</title>
+<!-- MageGuildWars · makieta UI v3 (specyfikacja z 30.12.2026). Dane przykładowe. Pasek „Makieta · podgląd jako” nie jest częścią interfejsu. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
 <style>
 body{margin:0}
 a{color:inherit}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #FF2056;outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #FF2056;outline-offset:2px}
+[role="table"],[role="row"],label{position:relative}
+input[type="checkbox"],input[type="radio"]{-webkit-appearance:none;appearance:none;margin:0;width:16px;height:16px;flex:none;box-sizing:border-box;border:1px solid var(--in);background:transparent;display:inline-grid;place-content:center;cursor:pointer;vertical-align:middle;transition:background .12s,border-color .12s}
+input[type="checkbox"]{border-radius:4px}
+input[type="radio"]{border-radius:50%}
+input[type="checkbox"]:checked{background:var(--p);border-color:var(--p)}
+input[type="checkbox"]:checked::after{content:"";width:8px;height:4px;border-left:2px solid var(--pf);border-bottom:2px solid var(--pf);transform:translateY(-1px) rotate(-45deg)}
+input[type="radio"]:checked{border-color:var(--p)}
+input[type="radio"]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--p)}
+input[type="checkbox"]:disabled,input[type="radio"]:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+select{-webkit-appearance:none;appearance:none;padding-right:32px!important;background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%)!important;background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%!important;background-size:5px 5px,5px 5px!important;background-repeat:no-repeat!important;cursor:pointer}
+option{background:var(--cardbg);color:var(--fgc)}
+
 </style>
 </head>
 <body>
 <div id="dc-root"></div>
 <template id="dc-template">
-<div style="background:{{ t.bg }};color:{{ t.fg }};font-family:Geist,sans-serif;min-height:100vh">
+<div style="--p:{{ t.primary }};--pf:{{ t.primaryFg }};--in:{{ t.input }};--mu:{{ t.muted }};--cardbg:{{ t.card }};--fgc:{{ t.fg }};color-scheme:{{ scheme }};accent-color:{{ t.primary }};background:{{ t.bg }};color:{{ t.fg }};font-family:Geist,sans-serif;min-height:100vh">
+<div role="group" aria-label="Element makiety: podgląd roli" style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px clamp(16px,4vw,48px);background:{{ t.inner }};border-bottom:1px dashed {{ t.muted }};font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">
+<span style="letter-spacing:.04em">MAKIETA · PODGLĄD JAKO</span>
+<template data-for="{{ mockRoles }}" data-as="r"><button onClick="{{ r.pick }}" aria-pressed="{{ r.sel }}" style="height:26px;padding:0 10px;border-radius:6px;border:1px solid {{ r.border }};background:{{ r.bg }};color:{{ r.fg }};font:500 11px 'Geist Mono',monospace;cursor:pointer">{{ r.label }}</button></template>
 
-<header style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid {{ t.border }}">
-<a href="home.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px"><span style="width:28px;height:28px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};display:flex;align-items:center;justify-content:center;font:600 13px 'Geist Mono',monospace">MG</span>MageGuildWars</a>
+<span style="margin-left:auto">nie jest częścią interfejsu</span>
+</div>
+<header style="position:relative;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px clamp(16px,4vw,48px);border-bottom:1px solid {{ t.border }};background:{{ t.bg }}">
+<a href="home.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:17px;letter-spacing:-.01em"><span style="width:28px;height:28px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};display:flex;align-items:center;justify-content:center;font:600 13px 'Geist Mono',monospace">MG</span>MageGuildWars</a>
 <nav aria-label="Główna" style="display:flex;flex-wrap:wrap;gap:2px;flex:1 1 auto;font-size:14px;font-weight:500">
-<a href="home.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Świat</a>
-<a href="location.html" aria-current="page" style="padding:8px 12px;border-radius:8px;text-decoration:none;background:{{ t.inner }}">Sceny</a>
-<a href="characterSheet.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Postacie</a>
-<a href="grimoire.html" style="padding:8px 12px;border-radius:8px;text-decoration:none;color:{{ t.muted }}">Grimuar</a>
+<template data-for="{{ nav }}" data-as="n"><a href="{{ n.href }}" aria-current="{{ n.cur }}" style="padding:8px 11px;border-radius:8px;text-decoration:none;background:{{ n.bg }};color:{{ n.fg }}">{{ n.label }}</a></template>
 </nav>
-<button onClick="{{ toggle }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 13px Geist,sans-serif;cursor:pointer">{{ themeLabel }}</button>
-</header>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<button onClick="{{ hdr.searchToggle }}" aria-expanded="{{ hdr.searchOpen }}" style="height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.muted }};font:13px Geist,sans-serif;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"></path></svg>Szukaj</button>
+<button onClick="{{ toggleTheme }}" aria-label="{{ themeAria }}" style="width:36px;height:36px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ themeIcon }}"></path></svg></button>
+<template data-if="{{ guest }}">
+<a href="auth.html" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};text-decoration:none;font-size:13px;font-weight:500">Zaloguj się</a>
+<a href="auth.html" style="display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};text-decoration:none;font-size:13px;font-weight:600">Załóż konto</a>
+</template>
+<template data-if="{{ logged }}">
+<button onClick="{{ hdr.bellToggle }}" aria-expanded="{{ hdr.bellOpen }}" aria-label="Powiadomienia: {{ notifCount }} nieprzeczytane" style="position:relative;width:36px;height:36px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg><template data-if="{{ hasUnread }}"><span style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:6px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 10px/16px Geist,sans-serif;text-align:center">{{ notifCount }}</span></template></button>
+<button onClick="{{ hdr.userToggle }}" aria-expanded="{{ hdr.userOpen }}" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 10px 0 3px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};color:{{ t.fg }};font:500 13px Geist,sans-serif;cursor:pointer"><span style="width:20px;height:30px;border-radius:4px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 4px,{{ t.artB }} 4px 8px)"></span><span>{{ me.name }}</span><span style="font:500 10px 'Geist Mono',monospace;color:{{ t.muted }}">{{ me.roleLabel }}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</template>
+</div>
 
+<template data-if="{{ hdr.searchOpen }}">
+<div role="dialog" aria-label="Wyszukiwarka" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(440px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<div style="padding:12px;border-bottom:1px solid {{ t.border }}"><label for="hdr-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Szukaj w tytułach wątków i treści postów</label><input id="hdr-q" value="ster" style="width:100%;box-sizing:border-box;height:38px;padding:0 12px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px Geist,sans-serif"><p style="margin:6px 0 0;font-size:12px;color:{{ t.muted }}">Szuka w tytułach wątków i treści postów, które możesz zobaczyć.</p></div>
+<p style="margin:0;padding:10px 14px 4px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">WĄTKI · 1</p>
+<a href="location.html" style="display:block;padding:8px 14px;text-decoration:none;font-size:14px"><strong>Port</strong> <span style="color:{{ t.muted }}">· Królestwo Fiore / Magnolia</span></a>
+<p style="margin:0;padding:10px 14px 4px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">POSTY · 2</p>
+<a href="scene.html" style="display:block;padding:8px 14px;text-decoration:none;font-size:14px;line-height:1.45">„…Ten <mark style="background:{{ t.accentSoft }};color:{{ t.fg }}">ster</mark> obraca się w rytm dzwonu…”<span style="display:block;font-size:12px;color:{{ t.muted }}">Mira Solvane · Port · 30.12.2026</span></a>
+<a href="scene.html" style="display:block;padding:8px 14px 14px;text-decoration:none;font-size:14px;line-height:1.45">„…a jednak <mark style="background:{{ t.accentSoft }};color:{{ t.fg }}">ster</mark> obracał się powoli…”<span style="display:block;font-size:12px;color:{{ t.muted }}">MG Selene · Port · 29.12.2026</span></a>
+</div>
+</template>
+
+<template data-if="{{ hdr.bellOpen }}">
+<div role="dialog" aria-label="Powiadomienia" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(400px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid {{ t.border }}"><span style="font-weight:600;font-size:14px">Powiadomienia</span><button style="height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:{{ t.muted }};font:500 12px Geist,sans-serif;cursor:pointer">Oznacz jako przeczytane</button></div>
+<template data-for="{{ notifs }}" data-as="x">
+<a href="{{ x.href }}" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-bottom:1px solid {{ t.border }};text-decoration:none">
+<span aria-label="{{ x.state }}" style="width:8px;height:8px;margin-top:6px;flex:none;border-radius:50%;background:{{ x.dot }};border:1px solid {{ x.ring }}"></span>
+<span style="flex:1;min-width:0;font-size:14px;line-height:1.45">Nowa odpowiedź w <strong>„{{ x.thread }}”</strong><span style="display:block;font-size:12px;color:{{ t.muted }}">{{ x.who }} · {{ x.when }} · {{ x.state }}</span></span>
+</a>
+</template>
+<p style="margin:0;padding:10px 14px;font-size:12px;color:{{ t.muted }}">Powiadomienia dotyczą tylko obserwowanych wątków, najwyżej jedno nieprzeczytane na wątek.</p>
+</div>
+</template>
+
+<template data-if="{{ hdr.userOpen }}">
+<div role="menu" aria-label="Menu konta" style="position:absolute;right:clamp(16px,4vw,48px);top:58px;width:min(320px,calc(100vw - 32px));border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};box-shadow:{{ t.shadow }};overflow:hidden">
+<p style="margin:0;padding:12px 14px 6px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">AKTYWNA POSTAĆ</p>
+<template data-for="{{ myChars }}" data-as="c">
+<button role="menuitemradio" aria-checked="{{ c.active }}" style="width:100%;display:flex;gap:10px;align-items:center;padding:8px 14px;border:0;background:{{ c.bg }};color:{{ t.fg }};text-align:left;cursor:pointer;font-family:Geist,sans-serif">
+<span style="width:24px;height:36px;flex:none;border-radius:4px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 4px,{{ t.artB }} 4px 8px)"></span>
+<span style="flex:1;min-width:0"><span style="display:block;font-weight:600;font-size:14px">{{ c.name }}</span><span style="display:block;font-size:12px;color:{{ t.muted }}">{{ c.role }} · {{ c.status }}</span></span>
+<template data-if="{{ c.active }}"><span style="height:20px;display:inline-flex;align-items:center;gap:4px;padding:0 6px;border-radius:6px;background:{{ t.accentSoft }};color:{{ t.accent }};font:600 10px 'Geist Mono',monospace">✓ AKTYWNA</span></template>
+</button>
+</template>
+<div style="border-top:1px solid {{ t.border }};padding:6px">
+<a role="menuitem" href="characterCreator.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px">+ Nowa postać</a>
+<a role="menuitem" href="account.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px">Profil i ustawienia konta</a>
+<a role="menuitem" href="auth.html" style="display:block;padding:8px 10px;border-radius:8px;text-decoration:none;font-size:14px;color:{{ t.muted }}">Wyloguj</a>
+</div>
+</div>
+</template>
+</header>
 <section style="position:relative;overflow:hidden;background-image:linear-gradient({{ t.grid }} 1px,transparent 1px),linear-gradient(90deg,{{ t.grid }} 1px,transparent 1px);background-size:64px 64px;border-bottom:1px solid {{ t.border }}">
 <span aria-hidden="true" style="position:absolute;right:-2vw;top:30px;font:800 clamp(140px,18vw,280px)/.8 Geist,sans-serif;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px {{ t.outline }};white-space:nowrap">MAGNOLIA</span>
-<div style="position:relative;display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding:48px clamp(16px,4vw,48px)">
-<div style="flex:6 1 440px;min-width:0">
-<p style="margin:0;font:500 12px 'Geist Mono',monospace;letter-spacing:.04em;color:{{ t.muted }}"><a href="home.html" style="text-decoration:none">FIORE</a> / REGION · MIASTO</p>
+<div style="position:relative;display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding:44px clamp(16px,4vw,48px)">
+<div style="flex:6 1 420px;min-width:0">
+<p style="margin:0;font:500 12px 'Geist Mono',monospace;letter-spacing:.04em;color:{{ t.muted }}">FABUŁA / <a href="home.html#swiat" style="text-decoration:none">KRÓLESTWO FIORE</a> / PODDZIAŁ</p>
 <h1 style="margin:14px 0 0;font:800 clamp(56px,7vw,104px)/.92 Geist,sans-serif;letter-spacing:-.05em">Magnolia</h1>
-<p style="margin:18px 0 0;font-size:18px;line-height:1.6;color:{{ t.muted }};max-width:540px">Kupieckie miasto u stóp gór i dom gildii Fairy Tail. Port, rynek i katedra tętnią życiem, odkąd w okolicy znów widać mgłę.</p>
+<p style="margin:18px 0 0;font-size:18px;line-height:1.6;color:{{ t.muted }};max-width:540px">Kupieckie miasto u stóp gór i dom gildii Fairy Tail. Każda lokacja to osobny wątek.</p>
 <div style="display:flex;gap:10px;margin-top:26px;flex-wrap:wrap">
-<a href="scene.html" style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};text-decoration:none;font-weight:600;font-size:15px">+ Nowa scena</a>
+<template data-if="{{ staff }}"><button onClick="{{ openForm }}" style="height:44px;padding:0 18px;border:0;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 15px Geist,sans-serif;cursor:pointer">+ Nowa lokacja</button></template>
 <a href="#" style="display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.card }};text-decoration:none;font-weight:500;font-size:15px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"></path></svg>Pokaż na mapie</a>
-<button style="height:44px;padding:0 16px;border-radius:8px;border:0;background:transparent;color:{{ t.fg }};font:500 15px Geist,sans-serif;cursor:pointer">Obserwuj</button>
 </div>
 </div>
-<div style="flex:5 1 380px;min-width:0;max-width:560px;aspect-ratio:4/3;border-radius:14px;border:1px solid {{ t.border }};background:repeating-linear-gradient(135deg,{{ t.artA }} 0 16px,{{ t.artB }} 16px 32px);position:relative">
-<span style="position:absolute;top:14px;right:14px;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">[PANORAMA MIASTA]</span>
-<span style="position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 12px Geist,sans-serif">5 nowych wpisów od wczoraj</span>
-</div>
+<div style="flex:5 1 360px;min-width:0;max-width:540px;aspect-ratio:4/3;border-radius:14px;border:1px solid {{ t.border }};background:repeating-linear-gradient(135deg,{{ t.artA }} 0 16px,{{ t.artB }} 16px 32px);position:relative"><span style="position:absolute;top:14px;right:14px;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">[PANORAMA MIASTA]</span></div>
 </div>
 <div style="position:relative;display:flex;flex-wrap:wrap;border-top:1px solid {{ t.border }};background:{{ t.card }}">
-<template data-for="{{ stats }}" data-as="s">
-<div style="flex:1 1 180px;padding:14px clamp(16px,2vw,28px);border-right:1px solid {{ t.border }}"><span style="display:block;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ s.label }}</span><span style="display:block;margin-top:4px;font:700 20px Geist,sans-serif">{{ s.value }}</span></div>
-</template>
+<template data-for="{{ stats }}" data-as="s"><div style="flex:1 1 170px;padding:14px clamp(16px,2vw,28px);border-right:1px solid {{ t.border }}"><span style="display:block;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ s.label }}</span><span style="display:block;margin-top:4px;font:700 20px Geist,sans-serif">{{ s.value }}</span></div></template>
 </div>
 </section>
 
-<section aria-label="Miejsca" style="padding:56px clamp(16px,4vw,48px)">
-<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+<template data-if="{{ formOpen }}">
+<section aria-label="Nowa lokacja" style="margin:32px clamp(16px,4vw,48px) 0;border:1px solid {{ t.accent }};border-radius:14px;background:{{ t.card }};padding:20px;display:flex;flex-direction:column;gap:14px;max-width:900px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;font:700 22px Geist,sans-serif;letter-spacing:-.02em">Nowa lokacja w Magnolii</h2><span style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">TYLKO OBSŁUGA</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="nl-t" style="font-size:14px;font-weight:500">Tytuł <span style="font:500 11px 'Geist Mono',monospace;color:{{ t.accent }}">WYMAGANE</span></label><input id="nl-t" value="Stara latarnia" style="height:40px;padding:0 12px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px Geist,sans-serif"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:14px;font-weight:500">Pierwszy post <span style="font:500 11px 'Geist Mono',monospace;color:{{ t.accent }}">WYMAGANE · BBCODE</span></span>
+<div style="border:1px solid {{ t.input }};border-radius:10px;overflow:hidden"><div role="toolbar" aria-label="Formatowanie" style="display:flex;flex-wrap:wrap;gap:2px;padding:6px;border-bottom:1px solid {{ t.border }}"><template data-for="{{ miniTb }}" data-as="b"><button aria-label="{{ b.aria }}" style="min-width:30px;height:30px;padding:0 6px;border:0;border-radius:6px;background:{{ b.bg }};color:{{ b.fg }};font:{{ b.font }}">{{ b.label }}</button></template></div>
+<label for="nl-p" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Pierwszy post</label><textarea id="nl-p" rows="4" style="display:block;width:100%;box-sizing:border-box;border:0;padding:10px 12px;background:transparent;color:{{ t.fg }};font:14px/1.7 'Geist Mono',monospace">Na końcu falochronu stoi wieża, której światło od lat nie płonęło. [mg]Tu zaczyna się rozdział V misji.[/mg]</textarea></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
+<div style="display:flex;flex-direction:column;gap:6px"><label for="nl-g" style="font-size:14px;font-weight:500">Gildia <span style="font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">OPCJONALNIE</span></label><select id="nl-g" style="height:40px;min-width:200px;padding:0 10px;border-radius:8px;border:1px solid {{ t.input }};background:{{ t.card }};color:{{ t.fg }};font:14px Geist,sans-serif"><option>Brak</option><option>Fairy Tail</option><option>Lamia Scale</option><option>Grimoire Heart</option></select></div>
+<label style="display:flex;gap:8px;align-items:center;height:40px;font-size:14px"><input type="checkbox">Tylko dla członków wybranej gildii</label>
+</div>
+<p style="margin:0;font-size:12px;color:{{ t.muted }}">Lokacja „tylko dla członków” jest całkiem niewidoczna dla postaci spoza gildii i dla gości. Obsługa widzi wszystkie.</p>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button onClick="{{ closeForm }}" style="height:40px;padding:0 14px;border-radius:8px;border:1px solid {{ t.border }};background:transparent;color:{{ t.fg }};font:500 14px Geist,sans-serif;cursor:pointer">Anuluj</button><button onClick="{{ closeForm }}" style="height:40px;padding:0 16px;border:0;border-radius:8px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 14px Geist,sans-serif;cursor:pointer">Utwórz lokację</button></div>
+</section>
+</template>
+
+<section aria-label="Lokacje" style="padding:48px clamp(16px,4vw,48px)">
+<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px">
 <span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">01</span>
-<h2 style="margin:0;font:700 32px Geist,sans-serif;letter-spacing:-.03em">Miejsca i sceny</h2>
+<h2 style="margin:0;font:700 32px Geist,sans-serif;letter-spacing:-.03em">Lokacje</h2>
 <span style="flex:1;min-width:40px;height:1px;background:{{ t.border }};align-self:center"></span>
 </div>
-
-<div role="tablist" aria-label="Miejsca w Magnolii" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
-<template data-for="{{ places }}" data-as="p">
-<button role="tab" aria-selected="{{ p.sel }}" onClick="{{ p.pick }}" style="height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:8px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.fg }};font:500 14px Geist,sans-serif;cursor:pointer">{{ p.name }}<span style="font:500 11px 'Geist Mono',monospace;opacity:.75">{{ p.count }}</span></button>
-</template>
-</div>
-
-<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
-<article style="flex:1 1 300px;max-width:400px;min-height:480px;border-radius:14px;overflow:hidden;border:1px solid {{ t.border }};position:relative;display:flex;flex-direction:column;justify-content:flex-end;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 16px,{{ t.artB }} 16px 32px)">
-<span style="position:absolute;top:14px;right:14px;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">[ILUSTRACJA MIEJSCA]</span>
-<div style="margin:12px;padding:18px;border-radius:10px;background:{{ t.bg }}">
-<p style="margin:0;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ cur.kind }}</p>
-<h3 style="margin:6px 0 0;font:800 34px/1 Geist,sans-serif;letter-spacing:-.04em">{{ cur.name }}</h3>
-<template data-if="{{ cur.members }}"><span style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;height:24px;padding:0 8px;border-radius:6px;background:{{ t.accentSoft }};color:{{ t.accent }};font-size:12px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Pisać mogą tylko członkowie Fairy Tail</span></template>
-<p style="margin:10px 0 0;font-size:14px;line-height:1.6;color:{{ t.muted }}">{{ cur.desc }}</p>
-</div>
-</article>
-
-<div style="flex:3 1 520px;min-width:0;border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};display:flex;flex-direction:column">
+<div style="border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }}">
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-bottom:1px solid {{ t.border }}">
-<div role="tablist" aria-label="Filtr scen" style="display:flex;padding:3px;border-radius:8px;background:{{ t.inner }}">
-<template data-for="{{ filters }}" data-as="f"><button role="tab" aria-selected="{{ f.sel }}" onClick="{{ f.pick }}" style="height:30px;padding:0 10px;border:0;border-radius:6px;font:500 13px Geist,sans-serif;cursor:pointer;background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button></template>
-</div>
-<label for="ls" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Szukaj sceny</label>
-<input id="ls" placeholder="Szukaj sceny lub postaci" style="flex:1 1 200px;height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.border }};background:transparent;color:{{ t.fg }};font:14px Geist,sans-serif">
+<template data-if="{{ notGuest }}"><div role="tablist" aria-label="Filtr" style="display:flex;padding:3px;border-radius:8px;background:{{ t.inner }}"><template data-for="{{ filters }}" data-as="f"><button role="tab" aria-selected="{{ f.sel }}" onClick="{{ f.pick }}" style="height:30px;padding:0 10px;border:0;border-radius:6px;font:500 13px Geist,sans-serif;cursor:pointer;background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button></template></div></template>
+<label for="ls" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Szukaj lokacji</label>
+<input id="ls" placeholder="Szukaj w Magnolii" style="flex:1 1 200px;height:36px;padding:0 12px;border-radius:8px;border:1px solid {{ t.input }};background:transparent;color:{{ t.fg }};font:14px Geist,sans-serif">
 </div>
 <div style="overflow-x:auto">
-<div role="table" aria-label="Sceny" style="min-width:640px">
-<div role="row" style="display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.1fr) minmax(0,.7fr) minmax(0,1.4fr) 44px;gap:12px;padding:10px 16px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }};border-bottom:1px solid {{ t.border }}">
-<span role="columnheader">SCENA</span><span role="columnheader">PROWADZENIE</span><span role="columnheader">WPISY</span><span role="columnheader">OSTATNI WPIS</span><span role="columnheader"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nowe</span></span>
-</div>
-<template data-for="{{ scenes }}" data-as="c">
-<a role="row" href="scene.html" style="display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.1fr) minmax(0,.7fr) minmax(0,1.4fr) 44px;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid {{ t.border }};text-decoration:none">
-<span role="cell" style="display:flex;gap:12px;align-items:center;min-width:0"><span style="width:8px;height:8px;flex:none;border-radius:50%;background:{{ c.dot }}"></span><span style="min-width:0"><span style="display:block;font-weight:600;font-size:15px">{{ c.title }}</span><span style="display:block;font-size:12px;color:{{ t.muted }}">{{ c.cast }}</span></span></span>
-<span role="cell" style="font-size:13px">{{ c.lead }}</span>
+<div role="table" aria-label="Lokacje w Magnolii" style="min-width:760px">
+<div role="row" style="display:grid;grid-template-columns:minmax(0,2.6fr) 70px minmax(0,1.3fr) 110px;gap:12px;padding:10px 16px;font:500 11px 'Geist Mono',monospace;color:{{ t.muted }};border-bottom:1px solid {{ t.border }}"><span role="columnheader">LOKACJA</span><span role="columnheader">POSTY</span><span role="columnheader">OSTATNI POST</span><span role="columnheader"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Nieprzeczytane i obserwowanie</span></span></div>
+<template data-for="{{ threads }}" data-as="c">
+<div role="row" style="display:grid;grid-template-columns:minmax(0,2.6fr) 70px minmax(0,1.3fr) 110px;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid {{ t.border }};background:{{ c.bg }}">
+<span role="cell" style="min-width:0">
+<a href="{{ c.href }}" style="font-weight:600;font-size:16px;text-decoration:none">{{ c.title }}</a>
+<span style="display:block;margin-top:2px;font-size:12px;color:{{ t.muted }}">założył(a) {{ c.author }}</span>
+<span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><template data-for="{{ c.flags }}" data-as="b"><span style="display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:600;background:{{ b.bg }};color:{{ b.fg }};border:{{ b.border }}"><span aria-hidden="true">{{ b.icon }}</span>{{ b.label }}</span></template></span>
+</span>
 <span role="cell" style="font:500 13px 'Geist Mono',monospace">{{ c.posts }}</span>
-<span role="cell" style="font-size:13px;min-width:0"><span style="display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.last }}</span><span style="display:block;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ c.when }}</span></span>
-<span role="cell"><template data-if="{{ c.hasNew }}"><span style="display:inline-block;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:6px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 11px/22px Geist,sans-serif;text-align:center">+{{ c.n }}</span></template></span>
-</a>
+<span role="cell" style="font-size:13px;min-width:0"><span style="display:block;font-weight:500">{{ c.last }}</span><span style="display:block;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ c.when }}</span></span>
+<span role="cell" style="display:flex;gap:6px;align-items:center;justify-content:flex-end">
+<template data-if="{{ c.hasNew }}"><span aria-label="{{ c.newAria }}" style="min-width:26px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:6px;background:{{ t.primary }};color:{{ t.primaryFg }};font:600 11px/22px Geist,sans-serif;text-align:center">+{{ c.n }}</span></template>
+<template data-if="{{ notGuest }}"><button onClick="{{ c.watch }}" aria-pressed="{{ c.watching }}" aria-label="{{ c.watchAria }}" title="{{ c.watchAria }}" style="width:34px;height:34px;border-radius:8px;border:1px solid {{ c.wBorder }};background:{{ c.wBg }};color:{{ c.wFg }};display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg></button></template>
+</span>
+</div>
 </template>
-<template data-if="{{ empty }}"><p style="margin:0;padding:28px 16px;font-size:14px;color:{{ t.muted }}">Brak scen dla tego filtra.</p></template>
 </div>
 </div>
-</div>
+<p style="margin:0;padding:12px 16px;font-size:12px;color:{{ t.muted }}">{{ visNote }}</p>
 </div>
 </section>
 
 <section aria-label="Teraz w Magnolii" style="padding:0 clamp(16px,4vw,48px) 64px">
-<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+<div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px">
 <span style="font:500 13px 'Geist Mono',monospace;color:{{ t.accent }}">02</span>
 <h2 style="margin:0;font:700 32px Geist,sans-serif;letter-spacing:-.03em">Teraz w Magnolii</h2>
 <span style="flex:1;min-width:40px;height:1px;background:{{ t.border }};align-self:center"></span>
-<span style="font-size:14px;color:{{ t.muted }}">9 postaci w aktywnych scenach</span>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
 <template data-for="{{ people }}" data-as="p">
 <a href="characterSheet.html" style="display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid {{ t.border }};background:{{ t.card }};text-decoration:none">
-<span style="width:48px;height:56px;flex:none;border-radius:8px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 6px,{{ t.artB }} 6px 12px)"></span>
+<span style="width:40px;height:60px;flex:none;border-radius:6px;background:repeating-linear-gradient(135deg,{{ t.artA }} 0 6px,{{ t.artB }} 6px 12px)"></span>
 <span style="min-width:0"><span style="display:block;font-weight:700;font-size:15px">{{ p.name }}</span><span style="display:block;font:11px 'Geist Mono',monospace;color:{{ t.muted }}">{{ p.meta }}</span><span style="display:block;margin-top:2px;font-size:12px;color:{{ t.accent }}">{{ p.where }}</span></span>
 </a>
 </template>
 </div>
 </section>
+
 </div>
 </template>
 <script>
@@ -205,49 +264,106 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #FF20
 </script>
 <script>
 class Component extends DCLogic {
-  constructor(p){ super(p); this.state = { theme: null, place: 'port', f: 'all' }; }
+  constructor(p){ super(p); this.state = {"theme": null, "role": "player", "hdrOpen": ""}; }
   renderVals() {
-    const dark = (this.state.theme ?? this.props.motyw ?? 'ciemny') === 'ciemny';
-    const t = dark ? {
-      bg:'#09090B', card:'#18181B', inner:'#27272A', fg:'#FAFAFA', muted:'#9F9FA9', border:'rgba(255,255,255,.10)',
-      primary:'#A50036', primaryFg:'#FFF1F2', accent:'#FF637E', accentSoft:'rgba(255,32,86,.14)', artA:'#24181D', artB:'#1C1418', ok:'#5EE9B5', grid:'rgba(255,255,255,.035)', outline:'rgba(255,255,255,.09)'
-    } : {
-      bg:'#FFFFFF', card:'#FFFFFF', inner:'#F4F4F5', fg:'#09090B', muted:'#71717B', border:'#E4E4E7',
-      primary:'#C70036', primaryFg:'#FFF1F2', accent:'#C70036', accentSoft:'rgba(236,0,63,.08)', artA:'#F6DCE1', artB:'#F1CDD4', ok:'#007A55', grid:'rgba(9,9,11,.05)', outline:'rgba(9,9,11,.10)'
+    const TOK = {
+      ciemny:{bg:'#09090B',card:'#18181B',inner:'#27272A',fg:'#FAFAFA',muted:'#9F9FA9',border:'rgba(255,255,255,.10)',input:'rgba(255,255,255,.15)',primary:'#A50036',primaryFg:'#FFF1F2',accent:'#FF637E',accentSoft:'rgba(255,32,86,.14)',artA:'#24181D',artB:'#1C1418',ok:'#5EE9B5',okSoft:'rgba(94,233,181,.12)',warn:'#FFD230',warnSoft:'rgba(255,185,0,.12)',dest:'#FF6467',destSoft:'rgba(255,100,103,.08)',destBorder:'rgba(255,100,103,.3)',grid:'rgba(255,255,255,.035)',outline:'rgba(255,255,255,.09)',speech:'#FFA1AD',shadow:'0 16px 40px rgba(0,0,0,.5)'},
+      jasny:{bg:'#FFFFFF',card:'#FFFFFF',inner:'#F4F4F5',fg:'#09090B',muted:'#71717B',border:'#E4E4E7',input:'#E4E4E7',primary:'#C70036',primaryFg:'#FFF1F2',accent:'#C70036',accentSoft:'rgba(236,0,63,.08)',artA:'#F6DCE1',artB:'#F1CDD4',ok:'#007A55',okSoft:'#ECFDF5',warn:'#A65F00',warnSoft:'#FEFCE8',dest:'#C10007',destSoft:'#FEF2F2',destBorder:'#FFC9C9',grid:'rgba(9,9,11,.05)',outline:'rgba(9,9,11,.10)',speech:'#C70036',shadow:'0 16px 40px rgba(9,9,11,.12)'}
     };
-    const P = [
-      { id:'port', name:'Port', kind:'NABRZEŻE · LATARNIA · MAGAZYNY', members:false, desc:'Od tygodnia zasnuty mgłą, która nie chce odejść. Dzwon w starej latarni bije sam.',
-        scenes:[ { title:'Mgła nad portem', cast:'Aren Vale, Lyra Kestrel, Mira Solvane +1', lead:'MG Selene', posts:'14', last:'Mira Solvane', when:'12 MIN TEMU', n:2, live:true },
-                 { title:'Przemytnicy z Bosco', cast:'Kaito Arasaki, Seren Holt', lead:'swobodna', posts:'31', last:'Kaito Arasaki', when:'WCZORAJ', n:0, live:true },
-                 { title:'Ostatni rejs „Mewy”', cast:'5 postaci', lead:'MG Orin', posts:'88', last:'MG Orin', when:'3 TYG. TEMU', n:0, live:false } ] },
-      { id:'ft', name:'Siedziba Fairy Tail', kind:'HALA · TABLICA ZLECEŃ · PIĘTRO S', members:true, desc:'Gwarna hala z tablicą zleceń i barem. Każdy może czytać, pisać mogą tylko członkowie gildii.',
-        scenes:[ { title:'Zlecenie z pieczęcią Rady', cast:'Lyra Kestrel, Aren Vale +1', lead:'MG Selene', posts:'22', last:'Lyra Kestrel', when:'3 GODZ. TEMU', n:3, live:true },
-                 { title:'Bijatyka przy barze', cast:'6 postaci', lead:'swobodna', posts:'140', last:'Aren Vale', when:'2 DNI TEMU', n:0, live:true } ] },
-      { id:'rynek', name:'Rynek', kind:'STRAGANY · PLOTKI · DLA NOWYCH', members:false, desc:'Stragany z magicznymi przedmiotami i zlecenia dorywcze. Dobre miejsce na pierwszą scenę.',
-        scenes:[ { title:'Kolczyk z księżycowego kamienia', cast:'Seren Holt, Tomo Kirei', lead:'swobodna', posts:'9', last:'Seren Holt', when:'5 GODZ. TEMU', n:0, live:true } ] },
-      { id:'katedra', name:'Katedra Kardia', kind:'ŚWIĄTYNIA · DZWONNICA', members:false, desc:'Najwyższy budynek miasta. Z dzwonnicy widać cały port.', scenes:[] }
+    const s = this.state, self = this;
+    const dark = (s.theme ?? this.props.motyw ?? 'ciemny') === 'ciemny';
+    const t = TOK[dark ? 'ciemny' : 'jasny'];
+    const role = s.role;
+    const guest = role === 'guest', nochar = role === 'nochar';
+    const player = role === 'player', stranger = role === 'stranger';
+    const gm = role === 'gm', mod = role === 'mod', admin = role === 'admin';
+    const staff = gm || mod || admin, modplus = mod || admin;
+    const logged = !guest;
+    const ROLE_LABELS = {"guest": "Gość", "nochar": "Konto bez postaci", "player": "Gracz", "stranger": "Gracz (obcy)", "gm": "Mistrz Gry", "mod": "Moderator", "admin": "Administrator"};
+    const PROFILES = { guest:{name:'Gość',roleLabel:''}, nochar:{name:'Twoje konto',roleLabel:'BEZ POSTACI'}, player:{name:'Aren Vale',roleLabel:'GRACZ'}, stranger:{name:'Mira Solvane',roleLabel:'GRACZ'}, gm:{name:'MG Selene',roleLabel:'MG'}, mod:{name:'Orina',roleLabel:'MOD'}, admin:{name:'Administracja',roleLabel:'ADMIN'} };
+    const CHARS = {
+      player:[{name:'Aren Vale',role:'Gracz',status:'Zatwierdzona',active:true},{name:'Kaito Arasaki',role:'Gracz',status:'Oczekuje',active:false}],
+      stranger:[{name:'Mira Solvane',role:'Gracz',status:'Zatwierdzona',active:true}],
+      gm:[{name:'MG Selene',role:'Mistrz Gry',status:'profil służbowy',active:true}],
+      mod:[{name:'Orina',role:'Moderator',status:'profil służbowy',active:true}],
+      admin:[{name:'Administracja',role:'Administrator',status:'profil służbowy',active:true}],
+      nochar:[], guest:[]
+    };
+    const NAV = [['home','Świat','home.html',0],['quests','Misje','quests.html',0],['chars','Postacie','characters.html',0],['guild','Gildie','guilds.html',0],['grimoire','Grimuar','grimoire.html',1],['bestiary','Bestiariusz','bestiary.html',1]];
+    const RANKS = ['E','D','C','B','A','S','S+'];
+    const COST = { stat:[0,15,30,45,60,75,90], eth:[0,20,40,60,80,100,120], abil:[5,10,15,20,25,30,35] };
+    const ENERGY_USE = [5,10,20,35,50,70,95];
+    const rk = (k) => { const top = k === 'S' || k === 'S+', x = k === 'X';
+      return { k, bg: x ? 'transparent' : (top ? t.fg : t.inner), fg: x ? t.accent : (top ? t.bg : t.fg), border: x ? '1px solid ' + t.accent : '1px solid ' + (top ? t.fg : t.border) }; };
+    const ladder = (start, owned, o) => { o = o || {}; const nextI = Math.max(owned + 1, start); const out = [];
+      RANKS.forEach((k, i) => { if (i < start) return;
+        const st = i <= owned ? 'own' : (i === nextI ? 'next' : 'later');
+        const blocked = st === 'next' && o.blocked;
+        out.push({ k, st, sub: st === 'own' ? 'masz' : COST.abil[i] + ' PD', isStart: i === start, startLabel: i === start ? 'START' : '',
+          bg: st === 'own' ? t.inner : (st === 'next' && !blocked ? t.accentSoft : 'transparent'),
+          fg: st === 'own' ? t.fg : (st === 'next' ? (blocked ? t.dest : t.accent) : t.muted),
+          border: st === 'own' ? '1px solid ' + t.border : (st === 'next' ? (blocked ? '1.5px dashed ' + t.dest : '2px solid ' + t.accent) : '1px dashed ' + t.muted) }); });
+      if (o.x) out.push({ k:'X', st:'x', sub:'Arkana', isStart:false, startLabel:'', bg:'transparent', fg: t.accent, border:'1px dotted ' + t.accent });
+      return out; };
+    const req = (text, ok, note) => ({ text, ok, note: note || (ok ? 'spełnione' : 'brak'), icon: ok ? '✓' : '×', radius: ok ? '50%' : '4px', bg: ok ? t.okSoft : 'transparent', border: ok ? '0' : '1.5px dashed ' + t.dest, fg: ok ? t.ok : t.dest });
+    const badge = (label, kind) => { const K = { draft:['transparent', t.muted, '1px dashed ' + t.muted, '✎'], pending:[t.warnSoft, t.warn, '0', '◷'], ok:[t.okSoft, t.ok, '0', '✓'], rejected:[t.destSoft, t.dest, '1px solid ' + t.destBorder, '×'], muted:[t.inner, t.muted, '0', '–'], accent:[t.accentSoft, t.accent, '0', '●'], fill:[t.primary, t.primaryFg, '0', '●'] }[kind];
+      return { label, bg: K[0], fg: K[1], border: K[2], icon: K[3] }; };
+    const ftMember = player || staff;
+    const NOTIFS = [
+      { thread:'Port', who:'Mira Solvane', when:'12 min temu', href:'scene.html', unread:true },
+      { thread:'Hala Fairy Tail', who:'Lyra Kestrel', when:'3 godz. temu', href:'location.html', unread:true, ft:true },
+      { thread:'Rynek', who:'Tomo Kirei', when:'wczoraj', href:'location.html', unread:false }
+    ].filter(n => !n.ft || ftMember).map(n => ({ ...n, state: n.unread ? 'nieprzeczytane' : 'przeczytane', dot: n.unread ? t.accent : 'transparent', ring: n.unread ? t.accent : t.muted }));
+    const open = s.hdrOpen || '';
+    const tog = (k) => () => self.setState({ hdrOpen: open === k ? '' : k });
+    const V = {
+      scheme: dark ? 'dark' : 'light',
+      t, role, guest, nochar, player, stranger, gm, mod, admin, staff, modplus, logged, notGuest: !guest, notStaff: !staff,
+      me: PROFILES[role] || PROFILES.player,
+      myChars: (CHARS[role] || []).map(c => ({ ...c, bg: c.active ? t.inner : 'transparent' })),
+      mockRoles: ["guest", "player", "stranger", "gm", "mod", "admin"].map(id => ({ label: ROLE_LABELS[id], sel: role === id, bg: role === id ? t.fg : 'transparent', fg: role === id ? t.bg : t.muted, border: role === id ? t.fg : t.border, pick: () => self.setState({ role: id, hdrOpen: '' }) })),
+      nav: NAV.filter(n => !(guest && n[3])).map(([id, label, href]) => ({ label, href, cur: id === 'home' ? 'page' : 'false', bg: id === 'home' ? t.inner : 'transparent', fg: id === 'home' ? t.fg : t.muted })),
+      hdr: { searchOpen: open === 'search', bellOpen: open === 'bell', userOpen: open === 'user', searchToggle: tog('search'), bellToggle: tog('bell'), userToggle: tog('user') },
+      notifs: NOTIFS,
+      notifCount: String(NOTIFS.filter(n => n.unread).length),
+      hasUnread: NOTIFS.some(n => n.unread),
+      toggleTheme: () => self.setState({ theme: dark ? 'jasny' : 'ciemny' }),
+      themeAria: dark ? 'Włącz jasny motyw' : 'Włącz ciemny motyw',
+      themeIcon: dark ? 'M12 4V2M12 22v-2M4 12H2M22 12h-2M6 6L4.5 4.5M19.5 19.5L18 18M6 18l-1.5 1.5M19.5 4.5L18 6M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z' : 'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z'
+    };
+    const member = player || staff;
+    V.formOpen = staff && !!s.form; V.openForm = () => self.setState({ form: true }); V.closeForm = () => self.setState({ form: false });
+    const mt = (label, aria, font) => ({ label, aria, font: font || '600 12px Geist,sans-serif', bg:'transparent', fg: t.fg });
+    V.miniTb = [ mt('B','Pogrubienie','700 13px Geist,sans-serif'), mt('I','Kursywa','italic 13px Georgia,serif'), mt('U','Podkreślenie','500 13px Geist,sans-serif;text-decoration:underline'), mt('Kolor ▾','Kolor'), mt('❝','Cytat'), mt('Link','Link'), mt('Spoiler','Spoiler'), Object.assign(mt('Ukryj ▾','Ukryj'), { bg: t.accentSoft, fg: t.accent }) ];
+    const W = s.w || { port:true, hala:true };
+    const f = s.f || 'all';
+    const PIN = Object.assign(badge('Przyklejony','muted'), { icon:'↑' }), CLOSED = Object.assign(badge('Zamknięty','muted'), { icon:'⊘' }), MEM = Object.assign(badge('Tylko dla członków · Fairy Tail','accent'), { icon:'◆' }), QUEST = badge('Misja w trakcie: Mgła nad portem','ok');
+    const TH = [
+      { id:'guide', title:'Przewodnik po Magnolii', author:'Administracja', posts:'1', last:'Administracja', when:'02.03.2026', n:0, flags:[PIN, CLOSED] },
+      { id:'port', title:'Port', author:'MG Selene', posts:'16', last:'Mira Solvane', when:'12 MIN TEMU', n:2, flags:[QUEST], href:'scene.html' },
+      { id:'hala', title:'Hala Fairy Tail', author:'Administracja', posts:'140', last:'Lyra Kestrel', when:'3 GODZ. TEMU', n:3, flags:[MEM], members:1 },
+      { id:'rynek', title:'Rynek', author:'MG Selene', posts:'9', last:'Tomo Kirei', when:'WCZORAJ', n:0, flags:[] },
+      { id:'katedra', title:'Katedra Kardia', author:'MG Selene', posts:'0', last:'brak postów', when:'—', n:0, flags:[] }
     ];
-    const pl = P.find(p => p.id === this.state.place);
-    const f = this.state.f;
-    const scenes = pl.scenes.filter(c => f === 'all' || (f === 'live' && c.live) || (f === 'new' && c.n > 0))
-      .map(c => ({ ...c, n: String(c.n), hasNew: c.n > 0, dot: c.live ? t.ok : t.muted }));
-    const F = [['all','Wszystkie'],['live','Trwające'],['new','Z nowymi']];
-    return {
-      t, cur: pl, scenes, empty: scenes.length === 0,
-      places: P.map(p => { const s = p.id === pl.id; return { name: p.name, count: String(p.scenes.length), sel: s, bg: s ? t.fg : t.card, fg: s ? t.bg : t.fg, border: s ? t.fg : t.border, pick: () => this.setState({ place: p.id }) }; }),
-      filters: F.map(([id, label]) => ({ label, sel: f === id, bg: f === id ? t.card : 'transparent', fg: f === id ? t.fg : t.muted, pick: () => this.setState({ f: id }) })),
-      stats: [ { label:'SCENY', value:'14' }, { label:'WPISY', value:'2 318' }, { label:'POSTACIE TERAZ', value:'9' }, { label:'GILDIA', value:'Fairy Tail' } ],
-      people: [
-        { name:'Aren Vale', meta:'POZ. 14 · FAIRY TAIL', where:'Mgła nad portem' },
-        { name:'Lyra Kestrel', meta:'POZ. 11 · FAIRY TAIL', where:'Zlecenie z pieczęcią' },
-        { name:'Mira Solvane', meta:'POZ. 9 · BEZ GILDII', where:'Mgła nad portem' },
-        { name:'Kaito Arasaki', meta:'POZ. 1 · BEZ GILDII', where:'Przemytnicy z Bosco' },
-        { name:'Seren Holt', meta:'POZ. 4 · GRIMOIRE HEART', where:'Kolczyk z księżyca' },
-        { name:'Kapitan Rune', meta:'NPC · MG SELENE', where:'Mgła nad portem' }
-      ],
-      themeLabel: dark ? 'Jasny motyw' : 'Ciemny motyw',
-      toggle: () => this.setState({ theme: dark ? 'jasny' : 'ciemny' })
-    };
+    const visible = TH.filter(x => !x.members || member);
+    const shown = visible.filter(x => f === 'all' || (f === 'new' && x.n > 0 && logged) || (f === 'watch' && W[x.id]));
+    V.threads = shown.map(x => { const on = !!W[x.id];
+      return { ...x, href: x.href || 'scene.html', bg: 'transparent', hasNew: logged && x.n > 0, n: String(x.n), newAria: x.n + ' nieprzeczytane posty',
+        watching: on, watchAria: on ? 'Obserwujesz wątek ' + x.title : 'Obserwuj wątek ' + x.title, wBg: on ? t.accentSoft : 'transparent', wFg: on ? t.accent : t.muted, wBorder: on ? t.accent : t.border,
+        watch: () => self.setState({ w: Object.assign({}, W, { [x.id]: !on }) }) }; });
+    const F = [['all','Wszystkie'],['new','Z nieprzeczytanymi'],['watch','Obserwowane']];
+    V.filters = F.map(([id, label]) => ({ label, sel: f === id, bg: f === id ? t.card : 'transparent', fg: f === id ? t.fg : t.muted, pick: () => self.setState({ f: id }) }));
+    V.visNote = staff ? 'Jako obsługa widzisz wszystkie lokacje, także te tylko dla członków gildii.' : (member ? 'Widzisz Halę Fairy Tail, bo Twoja aktywna postać należy do tej gildii.' : 'Lokacje tylko dla członków gildii nie są pokazywane postaciom spoza gildii ani gościom.');
+    V.stats = [ { label:'LOKACJE', value: String(visible.length) }, { label:'POSTY', value: member ? '166' : '26' }, { label:'POSTACIE TERAZ', value:'5' }, { label:'GILDIA', value:'Fairy Tail' } ];
+    V.people = [
+      { name:'Aren Vale', meta:'FAIRY TAIL · MAG KLASY S', where:'Port' },
+      { name:'Lyra Kestrel', meta:'FAIRY TAIL', where:'Port' },
+      { name:'Mira Solvane', meta:'LAMIA SCALE', where:'Port' },
+      { name:'Tomo Kirei', meta:'LAMIA SCALE', where:'Rynek' },
+      { name:'Seren Holt', meta:'GRIMOIRE HEART', where:'Rynek' }
+    ];
+
+    return V;
   }
 }
 window.__mountDC(Component, {"motyw": "ciemny"});
