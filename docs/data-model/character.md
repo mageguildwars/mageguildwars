@@ -11,23 +11,27 @@ Encja reprezentująca **postać** przypisaną do konta użytkownika — grywaln�
 | `guild_title`      | `string \| null`                                 | Ranga postaci w gildii (np. "Zastępca Mistrza"). Dokładnie jedna na postać. Wyłącznie napis  |
 | `status`           | `enum: draft \| pending \| approved \| rejected` | Stan karty postaci w procesie zatwierdzania                                                  |
 | `rejection_reason` | `string \| null`                                 | Powód odrzucenia KP przez Moderatora/Admina                                                  |
+| `reviewed_by`      | `FK → User \| null`                              | Kto ostatnio zatwierdził lub odrzucił kartę                                                  |
+| `reviewed_at`      | `timestamp \| null`                              | Kiedy                                                                                        |
 | `first_name`       | `string`                                         | Imię postaci, [unikalne](#imię-postaci)                                                      |
 | `last_name`        | `string \| null`                                 | Nazwisko postaci (opcjonalne)                                                                |
-| `birth_date`       | `string`                                         | Data urodzenia w dowolnym formacie (elastyczność dla świata fantasy)                         |
-| `avatar`           | `string`                                         | Adres avatara — [link lub wgrany plik](README.md#obrazki)                                    |
-| `signature`        | `string`                                         | Sygnatura wyświetlana pod postami tej postaci                                                |
-| `backstory`        | `text`                                           | Prolog / historia postaci                                                                    |
-| `appearance`       | `text`                                           | Opis wyglądu postaci                                                                         |
-| `personality`      | `text`                                           | Opis osobowości i charakteru                                                                 |
-| `trivia`           | `text`                                           | Dodatkowe fakty i ciekawostki o postaci                                                      |
-| `origin`           | `string`                                         | Miejsce lub kraina pochodzenia                                                               |
+| `birth_date`       | `string \| null`                                 | Data urodzenia w dowolnym formacie (elastyczność dla świata fantasy)                         |
+| `avatar`           | `string \| null`                                 | Adres avatara — [link lub wgrany plik](README.md#obrazki)                                    |
+| `signature`        | `text \| null`                                   | Sygnatura wyświetlana pod postami tej postaci                                                |
+| `backstory`        | `text \| null`                                   | Prolog / historia postaci                                                                    |
+| `appearance`       | `text \| null`                                   | Opis wyglądu postaci                                                                         |
+| `personality`      | `text \| null`                                   | Opis osobowości i charakteru                                                                 |
+| `trivia`           | `text \| null`                                   | Dodatkowe fakty i ciekawostki o postaci                                                      |
+| `origin`           | `string \| null`                                 | Miejsce lub kraina pochodzenia                                                               |
 | `pd_total`         | `integer`                                        | Łączne [PD](pd.md) przyznane postaci (maleje tylko przy korekcie)                            |
 | `pd_available`     | `integer`                                        | PD do wydania — suma [historii PD](pd.md#pdtransaction)                                      |
 | `deleted_at`       | `timestamp \| null`                              | Data [usunięcia postaci](#usuwanie-postaci); `null` = postać istnieje                        |
 | `created_at`       | `timestamp`                                      | Data utworzenia karty                                                                        |
 | `updated_at`       | `timestamp`                                      | Data ostatniej modyfikacji                                                                   |
 
-`signature` i pola typu `text` są pisane w [BBCode](../content-format.md), także z [ukrytą treścią](../content-format.md#ukryta-treść).
+Pola typu `text` są pisane w [BBCode](../content-format.md), także z [ukrytą treścią](../content-format.md#ukryta-treść).
+
+Pola karty mogą być `null`, bo w `draft` wystarczy imię, a profil służbowy ma tylko nazwę, avatar i sygnaturę. Komplet sprawdza API przy [składaniu karty](#składanie-karty).
 
 **Relacje:**
 
@@ -52,7 +56,7 @@ API nie wysyła części prywatnej nikomu innemu — samo schowanie jej w interf
 
 ## Pierwsza postać
 
-Przy rejestracji podaje się nazwę pierwszej postaci (`first_name`) — [unikalność](#imię-postaci) sprawdzamy już w formularzu rejestracji. Powstaje postać gracza w stanie `draft` i staje się aktywna — po [potwierdzeniu adresu](user.md#potwierdzenie-adresu-i-hasło) i zalogowaniu można nią od razu pisać poza fabułą.
+Rejestracja tworzy samo [konto](user.md), bez postaci. Pierwszą postać gracz zakłada po zalogowaniu, podając jej imię (`first_name`, [unikalne](#imię-postaci)). Powstaje postać gracza w stanie `draft` i od razu staje się aktywna — można nią pisać poza fabułą. Do tego czasu konto [tylko czyta](../permissions/model.md#rozstrzyganie).
 
 ## Imię postaci
 
@@ -77,7 +81,7 @@ draft → pending → approved
 - `draft` — karta w trakcie tworzenia, widoczna tylko wtedy, gdy ta postać jest aktywna
 - `pending` — złożona do zatwierdzenia, widoczna dla Moderatora i Admina (oni ją zatwierdzają lub odrzucają). Gracz nie może jej edytować, ale może ją wycofać do `draft`, poprawić i złożyć ponownie
 - `approved` — zatwierdzona; [część publiczną](#część-publiczna-i-prywatna) widzą wszyscy. Zatwierdzający przyznaje przy tym [od 0 do 60 PD na start](pd.md#przyznawanie)
-- `rejected` — odrzucona z powodem, gracz może ją poprawić i ponownie złożyć
+- `rejected` — odrzucona z powodem, widoczna dla właściciela, Moderatora i Admina. Gracz może ją poprawić i ponownie złożyć
 
 Przy postach niezatwierdzonej postaci widać jej nazwę, avatar i sygnaturę; sama karta pozostaje ukryta.
 
@@ -103,8 +107,8 @@ Pola karty dzielą się na dwie grupy, którym odpowiadają klucze w [macierzy u
 
 Status `pending` dotyczy tylko wejścia do gry — edycja zatwierdzonej karty go nie przywraca, karta pozostaje `approved`.
 
-- **Gracz sam zmienia** opis zawsze, a dane podstawowe tylko przed zatwierdzeniem karty (w `draft` i `rejected`). Po zatwierdzeniu sam rozwija postać, [wydając PD](pd.md#zakup).
-- **Po zatwierdzeniu dane podstawowe zmienia tylko obsługa.**
+- **Gracz sam zmienia** opis zawsze poza `pending`, a dane podstawowe tylko przed zatwierdzeniem karty (w `draft` i `rejected`). Po zatwierdzeniu sam rozwija postać, [wydając PD](pd.md#zakup).
+- **Po zatwierdzeniu dane podstawowe zmienia tylko Moderator lub Administrator.**
 - Moderator może edytować w cudzej karcie dane podstawowe (w tym gildię) i opis, Administrator — wszystko, także statystyki i posiadane rzeczy ([korekty](pd.md#cofanie-i-korekty)). Dotyczy to także postaci z własnego konta.
 
 ## Usuwanie postaci
@@ -114,6 +118,6 @@ Postać usuwa tylko Administrator (`character.delete`). Usunięcie jest miękkie
 - postać znika z list i wyszukiwarki, nie można jej wybrać jako aktywnej ani użyć do posta,
 - jej posty i wątki zostają; przy nich nazwa postaci ma dopisek „(Gracz)”, np. „Natsu (Gracz)”. Dopisek wynika z `deleted_at` przy wyświetlaniu — `first_name` w bazie się nie zmienia,
 - imię się zwalnia i może je przyjąć inna postać,
-- jeśli była aktywną postacią konta, konto przechodzi na inną swoją postać; gdy żadnej nie ma, `active_character_id` = `null` i interfejs prosi o utworzenie nowej.
+- jeśli była aktywną postacią konta, konto przechodzi na inną swoją postać; gdy żadnej nie ma, `active_character_id` = `null` i interfejs prosi o utworzenie nowej ([co wolno takiemu kontu](../permissions/model.md#rozstrzyganie)).
 
 **Powiązane:** [User](user.md) · [Guild](guild.md) · [Title](title.md) · [Statystyki](stats.md) · [PD](pd.md) · [Posiadane rzeczy](character-content.md) · [Macierz uprawnień](../permissions/matrix.md)

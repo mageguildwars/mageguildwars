@@ -45,6 +45,9 @@ Klucz główny złożony: (`role_id`, `permission_id`).
 | --------------- | ----------------- | -------------------- |
 | `user_id`       | `FK → User`       | Zablokowane konto    |
 | `permission_id` | `FK → Permission` | Odebrane uprawnienie |
+| `reason`        | `string`          | Powód blokady        |
+| `created_by`    | `FK → User`       | Kto nałożył blokadę  |
+| `created_at`    | `timestamp`       | Kiedy                |
 
 Klucz główny złożony: (`user_id`, `permission_id`).
 

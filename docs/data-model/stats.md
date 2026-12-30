@@ -33,7 +33,7 @@ Każda postać gracza zaczyna ze wszystkimi statystykami na E. Kolejne rangi, po
 
 Klucz główny złożony: (`character_id`, `stat`). Sześć wierszy powstaje razem z postacią gracza; [profil służbowy](character.md#profil-służbowy) ich nie ma.
 
-Bonusy stałe mogą podnieść statystykę najwyżej do S+. Koszt awansu liczymy od rangi kupionej, nie podniesionej bonusem.
+Bonusy stałe mogą podnieść statystykę najwyżej do S+, a ujemne obniżyć ją najniżej do E. Koszt awansu liczymy od rangi kupionej, nie podniesionej bonusem.
 
 ## Ograniczenia rozwoju
 

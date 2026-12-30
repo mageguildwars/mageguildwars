@@ -5,6 +5,7 @@ Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadr
 | Encja                                                                                                                | Plik                                         | Powiązanie                                       | Status                    |
 | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ | ------------------------- |
 | `User`                                                                                                               | [user.md](user.md)                           | Character 1:N                                    | ✅                        |
+| `Session`, `EmailToken`                                                                                              | [auth.md](auth.md)                           | User N:1                                         | ✅                        |
 | `Character`                                                                                                          | [character.md](character.md)                 | User N:1, Guild N:1, Role N:1                    | ✅                        |
 | `Title` + `CharacterTitle`                                                                                           | [title.md](title.md)                         | Character M:M                                    | ✅                        |
 | `CharacterStat`                                                                                                      | [stats.md](stats.md)                         | Character N:1                                    | ✅                        |
@@ -14,7 +15,7 @@ Każda encja ma osobny plik; sub-modele (poziomy) są opisane w pliku encji nadr
 | `Spell` + `SpellRank`                                                                                                | [spell.md](spell.md)                         | Magic N:1, Character M:M                         | ✅                        |
 | `Skill` + `SkillRank`                                                                                                | [skill.md](skill.md)                         | Character M:M, ProfessionLevel M:M               | ✅                        |
 | `Item`                                                                                                               | [item.md](item.md)                           | Character M:M                                    | ✅                        |
-| `Profession` + `ProfessionLevel`                                                                                     | [profession.md](profession.md)               | Character M:M                                    | ✅                        |
+| `Profession` + `ProfessionLevel`, `ProfessionLevelSkill`                                                             | [profession.md](profession.md)               | Character M:M                                    | ✅                        |
 | `CombatStyle` + `CombatStyleLevel`                                                                                   | [combat-style.md](combat-style.md)           | Character M:M                                    | ✅                        |
 | `Condition`                                                                                                          | [condition.md](condition.md)                 | Magic/Spell/Skill/Item/Profession/CombatStyle    | ✅                        |
 | `Effect`                                                                                                             | [effect.md](effect.md)                       | Spell/Skill/Item/Profession/CombatStyle          | ✅                        |
@@ -62,7 +63,7 @@ Dotyczy `Magic`, `Spell`, `Skill` i `Item`. Wspólne pola:
 - Zaklęcie lub umiejętność z wysoką rangą startową powinny mieć [wymagania](condition.md), np. sumę energii albo rangę statystyki. Sama cena ich nie ogranicza: zaklęcie startujące od S kosztuje 30 PD, czyli mniej, niż nowa postać może dostać na start.
 - Katalog zatwierdzonych treści publicznych, także profesji i stylów walki, widzą zalogowani (`game.view`). Goście go nie widzą.
 - Kupić można tylko treść `approved`. Zatwierdzenie nie daje jej autorowi — on też [płaci PD](pd.md#zakup).
-- Treść niezatwierdzoną widzą autor i osoby z `game.review`. Zatwierdzoną prywatną (`is_public = false`) — oprócz nich także osoby z `character.view.private.other`, bo oglądają ją na karcie autora.
+- Treść w `draft` widzi tylko autor, a w `pending` i `rejected` także osoby z `game.review`. Zatwierdzoną prywatną (`is_public = false`) widzą autor, osoby z `game.review` i osoby z `character.view.private.other`, bo oglądają ją na karcie autora.
 - Treści systemowe tworzy Administrator (`game.manage`), od razu jako `approved`. Zatwierdzoną treść też zmienia tylko on.
 
 ## Obrazki
@@ -80,3 +81,5 @@ Zasady wgrywania (linków zewnętrznych nie dotyczą):
 - Przy podmianie albo usunięciu obrazka lub całej encji API usuwa wgrany plik. Linków zewnętrznych nie rusza.
 
 Gdzie leżą pliki: [architektura](../architecture.md#pliki-wgrywane-przez-użytkowników).
+
+**Powiązane:** [Format treści](../content-format.md) · [Macierz uprawnień](../permissions/matrix.md) · [Architektura](../architecture.md)

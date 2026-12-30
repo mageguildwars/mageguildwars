@@ -73,16 +73,18 @@ Klucz główny złożony: (`section_id`, `role_id`). Dział ma własne ustawieni
 
 ## Post
 
-| Pole           | Typ              | Opis                        |
-| -------------- | ---------------- | --------------------------- |
-| `id`           | `uuid`           | Klucz główny                |
-| `thread_id`    | `FK → Thread`    | Wątek                       |
-| `user_id`      | `FK → User`      | Konto autora                |
-| `character_id` | `FK → Character` | Postać, którą napisano post |
-| `content`      | `text`           | Treść posta w BBCode        |
-| `is_hidden`    | `boolean`        | Post ukryty                 |
-| `created_at`   | `timestamp`      | Data utworzenia             |
-| `updated_at`   | `timestamp`      | Data ostatniej modyfikacji  |
+| Pole           | Typ                 | Opis                                              |
+| -------------- | ------------------- | ------------------------------------------------- |
+| `id`           | `uuid`              | Klucz główny                                      |
+| `thread_id`    | `FK → Thread`       | Wątek                                             |
+| `user_id`      | `FK → User`         | Konto autora                                      |
+| `character_id` | `FK → Character`    | Postać, którą napisano post                       |
+| `content`      | `text`              | Treść posta w BBCode                              |
+| `is_hidden`    | `boolean`           | Post ukryty                                       |
+| `edited_by`    | `FK → User \| null` | Kto ostatnio zmienił treść; `null` = nieedytowany |
+| `edited_at`    | `timestamp \| null` | Kiedy                                             |
+| `created_at`   | `timestamp`         | Data utworzenia                                   |
+| `updated_at`   | `timestamp`         | Data ostatniej modyfikacji                        |
 
 ### Autor posta
 
@@ -101,7 +103,7 @@ Każdy post pisze **postać** z konta autora.
 
 ### Moderacja
 
-Ukryty post widzą tylko postacie z `post.hide`. Usunięcie posta jest trwałe. Kto może co robić: [Macierz uprawnień](../permissions/matrix.md).
+Ukryty post widzą tylko postacie z `post.hide`. Usunięcie posta jest trwałe. Po edycji zapisujemy tylko, kto i kiedy ostatnio zmienił treść (`edited_by`, `edited_at`) — wcześniejszych wersji nie przechowujemy. Kto może co robić: [Macierz uprawnień](../permissions/matrix.md).
 
 Ukrycie całego posta to co innego niż [znaczniki ukrytej treści](../content-format.md#ukryta-treść), którymi ukrywa się fragment.
 

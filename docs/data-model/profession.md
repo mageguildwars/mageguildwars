@@ -38,10 +38,19 @@ Para (`profession_id`, `level_number`) jest unikalna. Poziomy kupuje się po kol
 
 - `conditions` → `Condition[]` (1:N, gdzie `owner_profession_level_id` jest wypełnione) — wymagania poziomu
 - `effects` → `Effect[]` (1:N, gdzie `owner_profession_level_id` jest wypełnione) — bonusy poziomu
-- `skills` → `Skill[]` (M:M) — [umiejętności odblokowane na tym poziomie](#umiejętności-profesji)
+- `skills` → `Skill[]` (M:M przez [ProfessionLevelSkill](#umiejętności-profesji)) — [umiejętności odblokowane na tym poziomie](#umiejętności-profesji)
 
 ## Umiejętności profesji
 
 Umiejętność przypisaną do poziomu profesji może kupić tylko postać, która ma ten poziom lub wyższy. Odblokowanie jej nie daje — nadal kosztuje [PD](pd.md#zakup). Gdy umiejętność jest przypisana do kilku profesji, wystarczy jedna z nich. Umiejętność bez przypisania jest dostępna dla wszystkich.
+
+Przypisania trzyma tabela `ProfessionLevelSkill`:
+
+| Pole                  | Typ                    | Opis                                    |
+| --------------------- | ---------------------- | --------------------------------------- |
+| `profession_level_id` | `FK → ProfessionLevel` | Poziom profesji                         |
+| `skill_id`            | `FK → Skill`           | Umiejętność odblokowana na tym poziomie |
+
+Klucz główny złożony: (`profession_level_id`, `skill_id`).
 
 **Powiązane:** [Skill](skill.md) · [CombatStyle](combat-style.md) · [Posiadane rzeczy](character-content.md) · [PD](pd.md) · [Condition](condition.md) · [Effect](effect.md)

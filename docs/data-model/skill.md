@@ -1,6 +1,6 @@
 # Skill
 
-Encja reprezentująca **umiejętność** postaci. Rozwija się w [rangach](stats.md#rangi) E–S+, tak jak zaklęcie, ale nie należy do magii, nie zużywa Energii Magicznej i nie wzmacnia jej Arkana. Tworzy ją obsługa albo [zgłasza gracz](README.md#zgłaszanie-i-zatwierdzanie-treści).
+Encja reprezentująca **umiejętność** postaci. Rozwija się w [rangach](stats.md#rangi) E–S+, tak jak zaklęcie, ale nie należy do magii, nie zużywa Energii Magicznej i nie wzmacnia jej Arkana. Tworzy ją Administrator albo [zgłasza gracz](README.md#zgłaszanie-i-zatwierdzanie-treści).
 
 | Pole              | Typ            | Opis                                                               |
 | ----------------- | -------------- | ------------------------------------------------------------------ |
@@ -19,7 +19,7 @@ Do tego [wspólne pola zgłoszeń](README.md#zgłaszanie-i-zatwierdzanie-treści
 
 - `created_by` → `Character` (N:1, nullable)
 - `ranks` → `SkillRank[]` (1:N) — rangi umiejętności
-- `profession_levels` → `ProfessionLevel[]` (M:M) — [poziomy profesji, które ją odblokowują](profession.md#umiejętności-profesji)
+- `profession_levels` → `ProfessionLevel[]` (M:M przez `ProfessionLevelSkill`) — [poziomy profesji, które ją odblokowują](profession.md#umiejętności-profesji)
 - `conditions` → `Condition[]` (1:N, gdzie `owner_skill_id` jest wypełnione) — wymagania do odblokowania
 - `effects` → `Effect[]` (1:N, gdzie `owner_skill_id` jest wypełnione) — bonusy niezależne od rangi
 - `characters` → `Character[]` (M:M przez [CharacterSkill](character-content.md))

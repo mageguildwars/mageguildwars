@@ -1,6 +1,6 @@
 # Spell
 
-Encja reprezentująca **zaklęcie** należące do jednej [magii](magic.md). Rozwija się w [rangach](stats.md#rangi) E–S+. Tworzy je obsługa albo [zgłasza gracz](README.md#zgłaszanie-i-zatwierdzanie-treści).
+Encja reprezentująca **zaklęcie** należące do jednej [magii](magic.md). Rozwija się w [rangach](stats.md#rangi) E–S+. Tworzy je Administrator albo [zgłasza gracz](README.md#zgłaszanie-i-zatwierdzanie-treści).
 
 | Pole              | Typ            | Opis                                                               |
 | ----------------- | -------------- | ------------------------------------------------------------------ |

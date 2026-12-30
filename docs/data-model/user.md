@@ -2,37 +2,48 @@
 
 Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzytelnienia i zarządzania dostępem. Nie zawiera danych fabularnych (avatar, podpis, tytuł — te należą do Postaci).
 
-| Pole                    | Typ                      | Opis                                                         |
-| ----------------------- | ------------------------ | ------------------------------------------------------------ |
-| `id`                    | `uuid`                   | Klucz główny                                                 |
-| `login`                 | `string \| null` (unik.) | Nazwa użytkownika do logowania; `null` po usunięciu konta    |
-| `email`                 | `string \| null` (unik.) | Adres email do logowania; `null` po usunięciu konta          |
-| `email_verified_at`     | `timestamp \| null`      | Data potwierdzenia adresu; `null` = niepotwierdzony          |
-| `pending_email`         | `string \| null`         | Nowy adres czekający na potwierdzenie                        |
-| `password`              | `string \| null`         | Hash hasła. Nullable dla kont Google                         |
-| `google_id`             | `string \| null`         | Identyfikator konta Google OAuth                             |
-| `auth_provider`         | `enum: local \| google`  | Metoda uwierzytelnienia                                      |
-| `active_character_id`   | `FK → Character \| null` | Aktywna postać — dowolna z tego konta, także niezatwierdzona |
-| `banned_at`             | `timestamp \| null`      | Data zbanowania konta; `null` = konto niezbanowane           |
-| `app_notifications`     | `boolean`                | Powiadomienia w aplikacji                                    |
-| `discord_notifications` | `boolean`                | Powiadomienia przez Discord                                  |
-| `deleted_at`            | `timestamp \| null`      | Data usunięcia (anonimizacji) konta                          |
-| `created_at`            | `timestamp`              | Data założenia konta                                         |
-| `updated_at`            | `timestamp`              | Data ostatniej modyfikacji konta                             |
+| Pole                    | Typ                      | Opis                                                                                           |
+| ----------------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `id`                    | `uuid`                   | Klucz główny                                                                                   |
+| `login`                 | `string \| null` (unik.) | Nazwa użytkownika do logowania; `null` na kontach Google i po usunięciu konta                  |
+| `email`                 | `string \| null` (unik.) | Adres email do logowania; `null` po usunięciu konta                                            |
+| `email_verified_at`     | `timestamp \| null`      | Data potwierdzenia adresu; `null` = niepotwierdzony                                            |
+| `pending_email`         | `string \| null`         | Nowy adres czekający na potwierdzenie                                                          |
+| `password`              | `string \| null`         | Hash hasła. Nullable dla kont Google                                                           |
+| `google_id`             | `string \| null` (unik.) | Identyfikator konta Google OAuth                                                               |
+| `auth_provider`         | `enum: local \| google`  | Metoda uwierzytelnienia                                                                        |
+| `active_character_id`   | `FK → Character \| null` | Aktywna postać — dowolna z tego konta, także niezatwierdzona; `null`, gdy konto nie ma postaci |
+| `banned_at`             | `timestamp \| null`      | Data zbanowania konta; `null` = konto niezbanowane                                             |
+| `banned_by`             | `FK → User \| null`      | Kto zbanował                                                                                   |
+| `ban_reason`            | `string \| null`         | Powód bana — wymagany przy banowaniu, widzi go zbanowany                                       |
+| `app_notifications`     | `boolean`                | Powiadomienia w aplikacji                                                                      |
+| `discord_notifications` | `boolean`                | Powiadomienia przez Discord                                                                    |
+| `deleted_at`            | `timestamp \| null`      | Data usunięcia (anonimizacji) konta                                                            |
+| `created_at`            | `timestamp`              | Data założenia konta                                                                           |
+| `updated_at`            | `timestamp`              | Data ostatniej modyfikacji konta                                                               |
 
 **Relacje:**
 
 - `characters` → `Character[]` (1:N) — jeden user może mieć wiele postaci
 - `restrictions` → `UserRestriction[]` (1:N) — blokady konta
+- `sessions` → `Session[]`, `email_tokens` → `EmailToken[]` (1:N) — [sesje i linki z e-maili](auth.md)
 
 **Uwagi:**
 
 - Konto nie ma roli — [role](../permissions/roles.md) należą do postaci
-- Przy rejestracji (także przez Google) powstaje [pierwsza postać](character.md#pierwsza-postać)
-- Użytkownik może logować się przez `login` lub `email`
-- Konta Google mają `password = null` i wypełniony `google_id`
+- „Dane podstawowe” konta (`profile.edit.basic.*`) to `login` i `email`. Cudze zmienia Moderator lub Administrator, zgodnie z [hierarchią kont](../permissions/model.md#ograniczenia-poza-macierzą)
+- Rejestracja, także przez Google, tworzy samo konto. [Pierwszą postać](character.md#pierwsza-postać) gracz zakłada po zalogowaniu
+- Na konto lokalne można logować się przez `login` lub `email`, na konto Google — tylko przez Google
+- Konta Google mają `password = null`, `login = null` i wypełniony `google_id`
 - Konta lokalne mają `google_id = null`
+- Zdjęcie bana czyści `banned_at`, `banned_by` i `ban_reason` — historii banów nie ma
 - Konto ma zawsze **jedną** metodę logowania. Logowanie przez Google na adres zajęty przez konto lokalne jest odrzucane z informacją, żeby zalogować się hasłem
+
+## Profil
+
+Profil cudzego konta otwiera każdy zalogowany, który ma postać (`profile.view`). Widzi na nim listę zatwierdzonych, nieusuniętych postaci konta, także [profile służbowe](character.md#profil-służbowy). Postaci niezatwierdzonych lista nie pokazuje.
+
+`login` i `email` widzą tylko właściciel oraz Moderator i Administrator, zgodnie z [hierarchią kont](../permissions/model.md#ograniczenia-poza-macierzą). API nie wysyła ich nikomu innemu.
 
 ## Potwierdzenie adresu i hasło
 
@@ -40,9 +51,11 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 - Konta Google mają adres potwierdzony od razu.
 - „Zapomniałem hasła” — samodzielny reset przez link z e-maila.
 - Linki z e-maili są jednorazowe. Potwierdzenie adresu jest ważne 24 godziny, reset hasła — 1 godzinę.
-- Konto lokalne, które nie potwierdzi adresu w ciągu 7 dni od rejestracji, jest usuwane trwale razem ze swoją postacią. Login, e-mail i imię postaci się zwalniają. Postać nie ma postów, bo bez potwierdzenia nie da się zalogować.
+- Konto lokalne, które nie potwierdzi adresu w ciągu 7 dni od rejestracji, jest usuwane trwale, a login i e-mail się zwalniają. Nie ma postaci ani postów, bo bez potwierdzenia nie da się zalogować.
 
 ## Zmiana adresu e-mail
+
+Dotyczy tylko kont lokalnych. Adres konta Google pochodzi z Google i nikt go nie zmienia, także Administrator.
 
 Nowy adres trafia do `pending_email`, a na niego idzie link potwierdzający. Do kliknięcia linku konto działa na starym adresie. Po potwierdzeniu nowy adres zastępuje stary, a na stary idzie informacja o zmianie.
 
@@ -50,6 +63,6 @@ Nowy adres musi być wolny — nie może go mieć żadne konto w `email`.
 
 ## Usuwanie konta
 
-Użytkownik nie usuwa konta sam — robi to na jego prośbę Administrator (`user.delete`). Usunięcie to **anonimizacja**: `login`, `email`, `password` i `google_id` są czyszczone, sesje kończone, a postacie i posty zostają.
+Użytkownik nie usuwa konta sam — robi to na jego prośbę Administrator (`user.delete`). Usunięcie to **anonimizacja**: `login`, `email`, `pending_email`, `password` i `google_id` są czyszczone, [sesje i niewykorzystane linki](auth.md) usuwane, a postacie i posty zostają.
 
-**Powiązane:** [Character](character.md) · [Role / Permission / UserRestriction](permission.md) · [Role](../permissions/roles.md) · [Model uprawnień](../permissions/model.md)
+**Powiązane:** [Character](character.md) · [Sesje i linki](auth.md) · [Role / Permission / UserRestriction](permission.md) · [Role](../permissions/roles.md) · [Model uprawnień](../permissions/model.md)
