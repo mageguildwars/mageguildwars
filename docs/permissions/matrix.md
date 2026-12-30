@@ -7,7 +7,7 @@
 | Nazwa uprawnienia                                                      | Klucz uprawnienia                    | Gracz | Mistrz Gry | Moderator | Administrator |
 | ---------------------------------------------------------------------- | ------------------------------------ | :---: | :--------: | :-------: | :-----------: |
 | **PROFIL**                                                             |                                      |       |            |           |               |
-| Podgląd profilu                                                        | `profile.view`                       |  ✅   |     ✅     |    ✅     |      ✅       |
+| Podgląd profilu konta (lista postaci)                                  | `profile.view`                       |  ✅   |     ✅     |    ✅     |      ✅       |
 | Edycja danych podstawowych (własnych)                                  | `profile.edit.basic.own`             |  ✅   |     ✅     |    ✅     |      ✅       |
 | Edycja powiadomień (własnych)                                          | `profile.edit.notifications.own`     |  ✅   |     ✅     |    ✅     |      ✅       |
 | Zmiana hasła (własnego)                                                | `profile.password.change.own`        |  ✅   |     ✅     |    ✅     |      ✅       |
@@ -26,13 +26,13 @@
 | Utworzenie karty postaci                                               | `character.create`                   |  ✅   |     ✅     |    ✅     |      ✅       |
 | Edycja danych podstawowych (własnych)                                  | `character.edit.basic.own`           |  ✅   |     ✅     |    ✅     |      ✅       |
 | Edycja historii postaci (własnej)                                      | `character.edit.history.own`         |  ✅   |     ✅     |    ✅     |      ✅       |
-| Zarządzanie magią (własną)                                             | `character.edit.magic.own`           |  ✅   |     ✅     |    ✅     |      ✅       |
-| Zarządzanie zaklęciami (własnymi)                                      | `character.edit.spells.own`          |  ✅   |     ✅     |    ✅     |      ✅       |
-| Zarządzanie umiejętnościami (własnymi)                                 | `character.edit.skills.own`          |  ✅   |     ✅     |    ✅     |      ✅       |
-| Rozwijanie statystyk (własnych)                                        | `character.edit.stats.own`           |  ✅   |     ✅     |    ✅     |      ✅       |
-| Zarządzanie przedmiotami (własnymi)                                    | `character.edit.items.own`           |  ✅   |     ✅     |    ✅     |      ✅       |
-| Zarządzanie profesjami (własnymi)                                      | `character.edit.professions.own`     |  ✅   |     ✅     |    ✅     |      ✅       |
-| Zarządzanie stylami walki (własnymi)                                   | `character.edit.combat_styles.own`   |  ✅   |     ✅     |    ✅     |      ✅       |
+| Zarządzanie magią (własną)                                             | `character.edit.magic.own`           |  ✅   |     ❌     |    ❌     |      ❌       |
+| Zarządzanie zaklęciami (własnymi)                                      | `character.edit.spells.own`          |  ✅   |     ❌     |    ❌     |      ❌       |
+| Zarządzanie umiejętnościami (własnymi)                                 | `character.edit.skills.own`          |  ✅   |     ❌     |    ❌     |      ❌       |
+| Rozwijanie statystyk (własnych)                                        | `character.edit.stats.own`           |  ✅   |     ❌     |    ❌     |      ❌       |
+| Zarządzanie przedmiotami (własnymi)                                    | `character.edit.items.own`           |  ✅   |     ❌     |    ❌     |      ❌       |
+| Zarządzanie profesjami (własnymi)                                      | `character.edit.professions.own`     |  ✅   |     ❌     |    ❌     |      ❌       |
+| Zarządzanie stylami walki (własnymi)                                   | `character.edit.combat_styles.own`   |  ✅   |     ❌     |    ❌     |      ❌       |
 | Zatwierdzenie / odrzucenie karty postaci                               | `character.approve`                  |  ❌   |     ❌     |    ✅     |      ✅       |
 | Edycja danych podstawowych (cudzych)                                   | `character.edit.basic.other`         |  ❌   |     ❌     |    ✅     |      ✅       |
 | Edycja historii postaci (cudzej)                                       | `character.edit.history.other`       |  ❌   |     ❌     |    ✅     |      ✅       |
@@ -49,13 +49,13 @@
 | Usuwanie postaci                                                       | `character.delete`                   |  ❌   |     ❌     |    ❌     |      ✅       |
 | **TREŚCI GRY**                                                         |                                      |       |            |           |               |
 | Przeglądanie katalogu treści gry                                       | `game.view`                          |  ✅   |     ✅     |    ✅     |      ✅       |
-| Zgłaszanie własnych treści (magie, zaklęcia, umiejętności, przedmioty) | `game.propose`                       |  ✅   |     ✅     |    ✅     |      ✅       |
+| Zgłaszanie własnych treści (magie, zaklęcia, umiejętności, przedmioty) | `game.propose`                       |  ✅   |     ❌     |    ❌     |      ❌       |
 | Zatwierdzanie i odrzucanie zgłoszeń                                    | `game.review`                        |  ❌   |     ❌     |    ✅     |      ✅       |
 | Tworzenie treści systemowych i edycja zatwierdzonych                   | `game.manage`                        |  ❌   |     ❌     |    ❌     |      ✅       |
 | **TYTUŁY**                                                             |                                      |       |            |           |               |
 | Tworzenie, przyznawanie i odbieranie tytułów                           | `title.manage`                       |  ❌   |     ❌     |    ❌     |      ✅       |
 | **MISJE I EVENTY**                                                     |                                      |       |            |           |               |
-| Zgłaszanie własnej postaci                                             | `quest.join`                         |  ✅   |     ✅     |    ✅     |      ✅       |
+| Zgłaszanie własnej postaci                                             | `quest.join`                         |  ✅   |     ❌     |    ❌     |      ❌       |
 | Tworzenie i prowadzenie (własnych)                                     | `quest.manage.own`                   |  ❌   |     ✅     |    ✅     |      ✅       |
 | Zmiana i prowadzenie (cudzych)                                         | `quest.manage.other`                 |  ❌   |     ❌     |    ✅     |      ✅       |
 | **ŚWIAT**                                                              |                                      |       |            |           |               |
@@ -89,5 +89,7 @@
 | Wyszukiwanie w ukrytych fragmentach                                    | `content.search.hidden`              |  ❌   |     ❌     |    ✅     |      ✅       |
 
 Klucze `character.edit.*.own` dla statystyk i posiadanych rzeczy oznaczają [zakup za PD](../data-model/pd.md#zakup), a `.other` — [ręczną zmianę](../data-model/pd.md#cofanie-i-korekty) bez kosztu.
+
+[Profile służbowe](../data-model/character.md#profil-służbowy) nie są postaciami graczy, dlatego nie kupują za PD, nie zgłaszają treści i nie biorą udziału w misjach.
 
 **Powiązane:** [roles.md](roles.md) · [model.md](model.md) · [Character](../data-model/character.md) · [PD](../data-model/pd.md) · [Zgłaszanie treści](../data-model/README.md#zgłaszanie-i-zatwierdzanie-treści)

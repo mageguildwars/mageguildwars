@@ -13,9 +13,10 @@ Rola należy do **postaci**, nie do konta. Konto służy do logowania; to, co wo
 
 ## Uwagi do ról
 
+- **Obsługa** w tej dokumentacji to razem Mistrz Gry, Moderator i Administrator. Gdy coś wolno tylko części z nich, wymieniamy role z nazwy.
 - **Mistrz Gry**, **Moderator** i **Administrator** to [profile służbowe](../data-model/character.md#profil-służbowy) — nie służą do grania. Kto prowadzi sesje i gra, ma na koncie dwie postacie.
 - Jedno konto może mieć postacie z różnymi rolami. Aktywna postać gracza nie ma żadnych uprawnień służbowych.
-- **Ban** nie jest rolą — dotyczy konta (`user.banned_at`). Zbanowany po zalogowaniu widzi tylko informację o banie i nie może używać żadnej postaci.
+- **Ban** nie jest rolą — dotyczy konta (`user.banned_at`). Zbanowany po zalogowaniu widzi tylko informację o banie z powodem i nie może używać żadnej postaci.
 - „Owner" to potoczne określenie Administratora — nie jest osobną rolą.
 - **Pierwszego Administratora** zakłada skrypt seed: jednorazowa komenda tworzy profil Administratora na wskazanym, już zarejestrowanym koncie. Działa tak samo lokalnie i na serwerze.
 - Macierz będzie rozbudowywana wraz z kolejnymi sekcjami specyfikacji.

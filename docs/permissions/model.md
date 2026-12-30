@@ -47,7 +47,7 @@ Gość (niezalogowany) nie ma konta, postaci ani roli — może wyłącznie czyt
 - listę i opisy [misji i eventów](../data-model/quest.md#kto-co-może),
 - [datę świata](../data-model/world.md).
 
-Gość nie widzi [ukrytej treści](../content-format.md#ukryta-treść), [bestiariusza](../data-model/creature.md) ani katalogu treści gry (magie, zaklęcia, umiejętności, przedmioty, profesje, style walki).
+Gość nie widzi [profili kont](../data-model/user.md#profil), [ukrytej treści](../content-format.md#ukryta-treść), [bestiariusza](../data-model/creature.md) ani katalogu treści gry (magie, zaklęcia, umiejętności, przedmioty, profesje, style walki).
 
 ---
 
@@ -56,21 +56,24 @@ Gość nie widzi [ukrytej treści](../content-format.md#ukryta-treść), [bestia
 Dla zalogowanych:
 
 ```
-1. konto zbanowane (user.banned_at)  → ❌ nic, tylko ekran z informacją o banie
+1. konto zbanowane (user.banned_at)  → ❌ nic, tylko ekran z informacją o banie i powodem
 2. blokada konta na to uprawnienie   → ❌
-3. rola postaci ma uprawnienie       → ✅
-4. w pozostałych przypadkach         → ❌
+3. konto bez aktywnej postaci        → ✅ tylko character.create i profile.*.own
+4. rola postaci ma uprawnienie       → ✅
+5. w pozostałych przypadkach         → ❌
 ```
+
+Konto nie ma aktywnej postaci od rejestracji do założenia [pierwszej postaci](../data-model/character.md#pierwsza-postać) oraz gdy [usunięto jego ostatnią](../data-model/character.md#usuwanie-postaci). Do utworzenia nowej czyta to samo, co [gość](#goście).
 
 ---
 
 ## Ograniczenia poza macierzą
 
-- Konto z profilem Administratora może zbanować, zablokować lub usunąć tylko Administrator.
+- **Hierarchia kont:** Gracz < Mistrz Gry < Moderator < Administrator. O randze konta decyduje najwyższa rola wśród jego nieusuniętych postaci, nie tylko aktywnej; konto bez postaci liczy się jak Gracz. Moderator edytuje, banuje i blokuje tylko konta o randze niższej niż Moderator. Administratora hierarchia nie ogranicza.
 - Cudze profile służbowe edytuje tylko Administrator.
-- `character.edit.basic.own` działa tylko przed zatwierdzeniem karty (`draft`, `rejected`); po zatwierdzeniu dane podstawowe zmienia obsługa ([Edycja karty](../data-model/character.md#edycja-karty)).
+- `character.edit.basic.own` działa tylko przed zatwierdzeniem karty (`draft`, `rejected`); po zatwierdzeniu dane podstawowe zmienia Moderator lub Administrator ([Edycja karty](../data-model/character.md#edycja-karty)).
 - Tylko Administrator może zatwierdzić kartę postaci z własnego konta, zatwierdzić [zgłoszoną przez nią treść](../data-model/README.md#zgłaszanie-i-zatwierdzanie-treści) i przyznać jej PD — Mistrz Gry i Moderator nie nagradzają sami siebie.
-- Postać z konta prowadzącego nie może brać udziału w jego [misji lub evencie](../data-model/quest.md#kto-co-może), chyba że prowadzi Administrator.
+- Postać z konta prowadzącego nie może brać udziału w jego [misji lub evencie](../data-model/quest.md#kto-co-może), chyba że prowadzi Administrator. Tak samo tylko Administrator może przejąć lub zakończyć misję, w której uczestniczy postać z jego konta.
 - Zakupy za PD (`character.edit.*.own` dla statystyk i posiadanych rzeczy) działają dopiero po zatwierdzeniu karty ([PD](../data-model/pd.md#zakup)).
 - Karty w stanie `pending` nie edytuje jej właściciel — może ją tylko wycofać do `draft`.
 
