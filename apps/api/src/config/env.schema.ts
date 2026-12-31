@@ -1,8 +1,15 @@
 import { z } from 'zod';
 
+/** NODE_ENV chooses the file, so it has to come from the process and not from the file itself */
+export const getEnvFileName = (nodeEnv = 'development') => `.env.${nodeEnv}`;
+
 export const envSchema = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    GOOGLE_CLIENT_ID: z.string().min(1),
+    GOOGLE_CLIENT_SECRET: z.string().min(1),
+    // Has to match the address registered in Google exactly
+    GOOGLE_REDIRECT_URI: z.url({ protocol: /^https?$/ }),
     MAIL_FROM: z.string().min(1),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(3001),

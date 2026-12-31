@@ -1,12 +1,25 @@
-import { validateEnv } from './env.schema';
+import { getEnvFileName, validateEnv } from './env.schema';
 
 const REQUIRED = {
   DATABASE_URL: 'postgres://user:password@localhost:5432/db',
+  GOOGLE_CLIENT_ID: 'client-id',
+  GOOGLE_CLIENT_SECRET: 'client-secret',
+  GOOGLE_REDIRECT_URI: 'http://localhost:3001/auth/google/callback',
   MAIL_FROM: 'MageGuildWars <no-reply@example.test>',
   SMTP_HOST: 'localhost',
   SMTP_PORT: '1025',
   WEB_URL: 'http://localhost:3000',
 };
+
+describe('getEnvFileName', () => {
+  it.each([
+    [undefined, '.env.development'],
+    ['development', '.env.development'],
+    ['production', '.env.production'],
+  ])('for NODE_ENV=%s returns %s', (nodeEnv, expected) => {
+    expect(getEnvFileName(nodeEnv)).toBe(expected);
+  });
+});
 
 describe('validateEnv', () => {
   it('applies defaults for optional variables', () => {
@@ -36,6 +49,7 @@ describe('validateEnv', () => {
 
   it.each([
     ['DATABASE_URL', 'mysql://localhost/db'],
+    ['GOOGLE_REDIRECT_URI', '/auth/google/callback'],
     ['NODE_ENV', 'staging'],
     ['WEB_URL', 'localhost:3000'],
     ['SMTP_USER', 'user-without-password'],
