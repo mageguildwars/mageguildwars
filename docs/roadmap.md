@@ -43,7 +43,7 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 
 ### C. Logowanie przez Google
 
-- [ ] Logowanie przez Google. Jest już: kolumny `google_id` i `auth_provider`
+- [x] [Logowanie przez Google](data-model/user.md#logowanie-przez-google)
 
 ## Faza 3: gildie i karta postaci
 
