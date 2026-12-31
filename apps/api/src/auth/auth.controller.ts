@@ -3,6 +3,8 @@ import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 
 import {
+  type ConfirmEmailChangeInput,
+  confirmEmailChangeSchema,
   type CurrentUser,
   type EmailRequestInput,
   emailRequestSchema,
@@ -18,6 +20,7 @@ import {
 
 import { EMAIL_LINK_LIMIT, SIGN_IN_LIMIT } from '../common/throttling';
 import { Public } from '../permissions/decorators';
+import { AccountService } from './account.service';
 import { AuthService } from './auth.service';
 import type { RequestWithAuth } from './request-auth';
 import { SessionsService } from './sessions.service';
@@ -26,6 +29,7 @@ import { SessionsService } from './sessions.service';
 @Controller('auth')
 export class AuthController {
   constructor(
+    private readonly account: AccountService,
     private readonly auth: AuthService,
     private readonly sessions: SessionsService,
   ) {}
@@ -54,6 +58,15 @@ export class AuthController {
   @Post('verify-email')
   async verifyEmail(@Body({ schema: verifyEmailSchema }) { token }: VerifyEmailInput) {
     await this.auth.verifyEmail(token);
+  }
+
+  /** Public, because the link may be opened on a device without a session */
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Post('confirm-email-change')
+  async confirmEmailChange(
+    @Body({ schema: confirmEmailChangeSchema }) { token }: ConfirmEmailChangeInput,
+  ) {
+    await this.account.confirmEmailChange(token);
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)

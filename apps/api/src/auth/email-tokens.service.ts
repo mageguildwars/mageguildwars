@@ -8,7 +8,7 @@ import { createToken, hashToken } from './token';
 
 const HOUR_MS = 60 * 60 * 1000;
 
-const TTL_MS = { reset_password: HOUR_MS, verify_email: 24 * HOUR_MS };
+const TTL_MS = { change_email: 24 * HOUR_MS, reset_password: HOUR_MS, verify_email: 24 * HOUR_MS };
 
 type TokenType = keyof typeof TTL_MS;
 
@@ -57,7 +57,19 @@ export class EmailTokensService {
     return row.userId;
   }
 
-  async deleteExpired() {
-    await this.db.delete(emailTokens).where(lte(emailTokens.expiresAt, new Date()));
+  async revoke(userId: string, type: TokenType, tx: DbExecutor) {
+    await tx
+      .delete(emailTokens)
+      .where(and(eq(emailTokens.userId, userId), eq(emailTokens.type, type)));
+  }
+
+  /** Returns the accounts whose e-mail change was not confirmed in time */
+  async deleteExpired(tx: DbExecutor): Promise<string[]> {
+    const rows = await tx
+      .delete(emailTokens)
+      .where(lte(emailTokens.expiresAt, new Date()))
+      .returning({ type: emailTokens.type, userId: emailTokens.userId });
+
+    return rows.filter(({ type }) => type === 'change_email').map(({ userId }) => userId);
   }
 }

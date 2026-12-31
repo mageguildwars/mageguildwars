@@ -43,6 +43,7 @@ export class CurrentUserService {
       email: user.email,
       id: user.id,
       login: user.login,
+      pendingEmail: user.pendingEmail,
       permissions: PERMISSION_KEYS.filter((key) => resolvePermission(subject, key)),
     };
   }
