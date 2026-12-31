@@ -40,7 +40,7 @@ Wartości, które sam wpisałeś w tej sesji, popraw od razu i uruchom kontrolę
 
 ## Zasady
 
-- Nie otwieraj plików `.env` ani `.env.local`.
+- Nie otwieraj plików `.env.development`, `.env.production` ani innych `.env*` poza `.env.example`.
 - Nie commituj, nie pushuj i nie zmieniaj historii — to robi użytkownik.
 - Nie dodawaj wyjątków do `.secretlintrc.json` ani `.secretlintignore` bez zgody użytkownika; pokaż znalezisko i uzasadnij, dlaczego to fałszywy alarm.
 - Sekret, który jest już w commicie wypchniętym na GitHuba, trzeba wymienić na nowy. Samo usunięcie z kodu nie wystarcza.
