@@ -47,12 +47,28 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 
 ## Faza 3: gildie i karta postaci
 
-- [ ] [Gildie](data-model/guild.md)
+### A. BBCode
+
+- [x] [BBCode](content-format.md): parser, walidacja, wycinanie ukrytej treści, wyświetlanie i edytor
+
+### B. Obrazki i gildie
+
 - [ ] [Obrazki](data-model/README.md#obrazki): link lub wgrany plik
-- [ ] [BBCode](content-format.md): parser, wyświetlanie, edytor
-- [ ] Pola [karty postaci](data-model/character.md) i ich edycja
-- [ ] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#cykl-życia-karty-postaci) karty. Jest już: kolumna `status`
-- [ ] [Część publiczna i prywatna](data-model/character.md#część-publiczna-i-prywatna) karty
+- [ ] [Gildie](data-model/guild.md): lista, strona i edycja
+- [ ] [Kto widzi ukrytą treść](content-format.md#ukryta-treść) i wybór gildii w `[gildia=…]`
+
+### C. Pola karty
+
+- [ ] Pola [karty postaci](data-model/character.md) i ich edycja, także avatar i sygnatura profili służbowych
+- [ ] Wybór postaci w `[dla=…]`
+
+### D. Zatwierdzanie
+
+- [ ] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#cykl-życia-karty-postaci) karty, bez [PD na start](data-model/pd.md#przyznawanie) (faza 5). Jest już: kolumna `status`
+- [ ] [Część publiczna](data-model/character.md#część-publiczna-i-prywatna) karty i członkowie na stronie gildii
+
+### E. Usuwanie postaci i tytuły
+
 - [ ] [Usuwanie postaci](data-model/character.md#usuwanie-postaci), także odbieranie profili służbowych. Jest już: kolumna `deleted_at` i zwalnianie imienia; zmiany aktywnej postaci po usunięciu jeszcze nie ma
 - [ ] [Tytuły](data-model/title.md)
 
@@ -70,7 +86,8 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 - [ ] [Wymagania](data-model/condition.md) i [bonusy](data-model/effect.md)
 - [ ] [Zgłaszanie i zatwierdzanie treści](data-model/README.md#zgłaszanie-i-zatwierdzanie-treści)
 - [ ] [Statystyki](data-model/stats.md)
-- [ ] [PD](data-model/pd.md): przyznawanie, zakupy, cofanie, historia
+- [ ] [PD](data-model/pd.md): przyznawanie, zakupy, cofanie, historia. Także PD na start: pole przy zatwierdzaniu karty i sposób przyznania ich postaciom zatwierdzonym wcześniej
+- [ ] [Część prywatna](data-model/character.md#część-publiczna-i-prywatna) karty
 
 ## Faza 6: świat
 
