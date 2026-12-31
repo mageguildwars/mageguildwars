@@ -25,7 +25,7 @@ Priorytet: prostota, czytelność, łatwość utrzymania. Nie over-engineeruj.
 
 **MageGuildWars** to CMS / silnik forum do gry **PBF (Play By Forum)** — tekstowej gry fabularnej osadzonej we własnej interpretacji uniwersum **Fairy Tail**: postacie, gildie, magia, zaklęcia, umiejętności, profesje i wydarzenia fabularne prowadzone przez Mistrzów Gry.
 
-**Status:** działają konta z ustawieniami, uprawnienia, zakładanie pierwszej postaci i moderacja kont (faza 1 oraz części A i B fazy 2). Kolejne fazy: [docs/roadmap.md](docs/roadmap.md). Szczegóły narzędzi i konwencji: [docs/architecture.md](docs/architecture.md).
+**Status:** działają konta z ustawieniami i logowaniem przez Google, uprawnienia, zakładanie pierwszej postaci i moderacja kont (fazy 1 i 2). Kolejne fazy: [docs/roadmap.md](docs/roadmap.md). Szczegóły narzędzi i konwencji: [docs/architecture.md](docs/architecture.md).
 
 **Repozytorium:** monorepo w organizacji GitHub `mageguildwars` (`github.com/mageguildwars/mageguildwars`).
 
@@ -189,7 +189,7 @@ Nowy ekran projektujemy w duchu makiet: zajrzyj do najbliższej z nich, ale zł�
 
 Szczegóły: [docs/architecture.md — Sekrety i środowiska](docs/architecture.md#sekrety-i-środowiska).
 
-- Sekrety lokalnie w `.env` / `.env.local` (w `.gitignore`) — nigdy ich nie commituj, nie wyświetlaj i nie kopiuj ich wartości do innych plików ani odpowiedzi; w repo jest tylko `.env.example` z kluczami
+- Sekrety lokalnie w `.env.development` / `.env.production` (w `.gitignore`) — nigdy ich nie commituj, nie wyświetlaj i nie kopiuj ich wartości do innych plików ani odpowiedzi; w repo jest tylko `.env.example` z kluczami
 - Pliki `.env*` muszą być wykluczone w `.dockerignore` — sekrety nie mogą trafić do obrazu ani być dostępne podczas budowania
 - **Nie wpisuj do repozytorium nazw narzędzi infrastruktury** (menedżer sekretów, platforma deploymentu, hosting, adresy serwerów) — repo jest publiczne. Te informacje są w pamięci asystenta, nie w plikach projektu
 - Nigdy nie umieszczaj sekretów w zmiennych `NEXT_PUBLIC_*` — trafiają do bundla przeglądarki

@@ -39,7 +39,7 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 - `login` ma od 3 do 30 znaków: litery, cyfry, kropka, podkreślenie i łącznik. Jest unikalny bez rozróżniania wielkości liter i nie zawiera `@`, więc nie da się go pomylić z adresem
 - `email` zapisujemy małymi literami
 - Zdjęcie bana czyści `banned_at`, `banned_by` i `ban_reason` — historii banów nie ma
-- Konto ma zawsze **jedną** metodę logowania. Logowanie przez Google na adres zajęty przez konto lokalne jest odrzucane z informacją, żeby zalogować się hasłem
+- Konto ma zawsze **jedną** metodę logowania. Szczegóły: [Logowanie przez Google](#logowanie-przez-google)
 
 ## Profil
 
@@ -71,9 +71,17 @@ Widać tam wszystkie nieusunięte postacie konta z ich stanem, także szkice, al
 - Linki z e-maili są jednorazowe. Potwierdzenie adresu, także nowego, jest ważne 24 godziny, reset hasła — 1 godzinę.
 - Konto lokalne, które nie potwierdzi adresu w ciągu 7 dni od rejestracji, jest usuwane trwale, a login i e-mail się zwalniają. Nie ma postaci ani postów, bo bez potwierdzenia nie da się zalogować.
 
+## Logowanie przez Google
+
+- Konto rozpoznajemy po `google_id`, nie po adresie, bo adres w Google może się zmienić.
+- Pierwsze logowanie zakłada konto. Przycisk na stronie logowania i rejestracji działa tak samo.
+- Konto powstaje tylko wtedy, gdy Google potwierdza adres.
+- Gdy adres ma już inne konto, także lokalne i niepotwierdzone, logowanie jest odrzucane z informacją, żeby zalogować się hasłem.
+- Przy każdym logowaniu zapisujemy bieżący adres z Google. Zostaje stary, gdy nowy ma już inne konto albo Google go nie potwierdza.
+
 ## Zmiana adresu e-mail
 
-Dotyczy tylko kont lokalnych. Adres konta Google pochodzi z Google i nikt go nie zmienia, także Administrator.
+Dotyczy tylko kont lokalnych. Adres konta Google [pochodzi z Google](#logowanie-przez-google) i nikt go u nas nie zmienia, także Administrator.
 
 Zmiana wymaga obecnego hasła: bez niego ktoś z dostępem do otwartej sesji mógłby podmienić adres, zresetować hasło i przejąć konto.
 

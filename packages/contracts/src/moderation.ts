@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { AuthProvider } from './auth.js';
 import { characterNameSchema, type CharacterSummary } from './character.js';
 import {
   type PermissionKey,
@@ -28,7 +29,7 @@ export type AccountSummary = {
 export type AccountList = { accounts: AccountSummary[]; total: number };
 
 export type AccountDetails = {
-  authProvider: 'google' | 'local';
+  authProvider: AuthProvider;
   ban: { bannedAt: string; reason: string } | null;
   characters: CharacterSummary[];
   createdAt: string;

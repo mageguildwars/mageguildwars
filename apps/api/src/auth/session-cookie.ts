@@ -1,10 +1,10 @@
 import type { CookieOptions } from 'express';
 
 // The __Host- prefix makes the browser enforce Secure, Path=/ and no Domain, so dev and prod subdomains cannot share it
-export const getSessionCookieName = (isProduction: boolean) =>
-  isProduction ? '__Host-mgw_session' : 'mgw_session';
+export const getCookieName = (name: 'mgw_google' | 'mgw_session', isProduction: boolean) =>
+  isProduction ? `__Host-${name}` : name;
 
-export const getSessionCookieOptions = (isProduction: boolean): CookieOptions => ({
+export const getCookieOptions = (isProduction: boolean): CookieOptions => ({
   httpOnly: true,
   path: '/',
   sameSite: 'lax',

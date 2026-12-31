@@ -1,23 +1,23 @@
 # Architektura
 
-> **Status:** faza 1 oraz części A i B fazy 2 z [planu prac](roadmap.md) — konta, uprawnienia, pierwsza postać, ustawienia własnego konta i moderacja kont. Zmiany decyzji dokumentujemy tutaj.
+> **Status:** fazy 1 i 2 z [planu prac](roadmap.md) — konta, logowanie przez Google, uprawnienia, pierwsza postać, ustawienia własnego konta i moderacja kont. Zmiany decyzji dokumentujemy tutaj.
 
 ## Stos technologiczny
 
-| Warstwa       | Technologia                           | Uwagi                                                                                                         |
-| ------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Język         | **TypeScript**                        | Cały stack — jeden język do utrzymania i testowania                                                           |
-| Frontend      | **Next.js** (React)                   | SSR/SSG (publiczne wątki forum indeksowane przez wyszukiwarki)                                                |
-| Stylowanie    | **Tailwind CSS**                      | Utility-first                                                                                                 |
-| Komponenty UI | **shadcn/ui** (Base UI)               | Komponenty kopiowane do repo — pełna kontrola nad wyglądem                                                    |
-| Dane (front)  | **TanStack Query**                    | Cache i pobieranie danych po stronie klienta, wyłącznie przez własne hooki (patrz [frontend.md](frontend.md)) |
-| Backend       | **NestJS**                            | Osobna aplikacja REST API, modularny monolit                                                                  |
-| ORM           | **Drizzle**                           | Schemat i migracje w TypeScript (`drizzle-kit`)                                                               |
-| Baza danych   | **PostgreSQL**                        | Relacyjna baza danych                                                                                         |
-| Repozytorium  | **pnpm workspaces + Turborepo**       | Monorepo w organizacji GitHub `mageguildwars`                                                                 |
-| Testy         | **Jest** + Testing Library            | Jedno narzędzie w całym monorepo (api, web, packages)                                                         |
-| Sekrety       | **Pliki `.env`** (poza repo)          | Lokalnie `.env` w `.gitignore`; na serwerze zmienne ustawiane w platformie deploymentu, tylko w runtime       |
-| Deploy        | **Docker** (Dockerfile per aplikacja) | Dev i prod twardo rozdzielone                                                                                 |
+| Warstwa       | Technologia                           | Uwagi                                                                                                               |
+| ------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Język         | **TypeScript**                        | Cały stack — jeden język do utrzymania i testowania                                                                 |
+| Frontend      | **Next.js** (React)                   | SSR/SSG (publiczne wątki forum indeksowane przez wyszukiwarki)                                                      |
+| Stylowanie    | **Tailwind CSS**                      | Utility-first                                                                                                       |
+| Komponenty UI | **shadcn/ui** (Base UI)               | Komponenty kopiowane do repo — pełna kontrola nad wyglądem                                                          |
+| Dane (front)  | **TanStack Query**                    | Cache i pobieranie danych po stronie klienta, wyłącznie przez własne hooki (patrz [frontend.md](frontend.md))       |
+| Backend       | **NestJS**                            | Osobna aplikacja REST API, modularny monolit                                                                        |
+| ORM           | **Drizzle**                           | Schemat i migracje w TypeScript (`drizzle-kit`)                                                                     |
+| Baza danych   | **PostgreSQL**                        | Relacyjna baza danych                                                                                               |
+| Repozytorium  | **pnpm workspaces + Turborepo**       | Monorepo w organizacji GitHub `mageguildwars`                                                                       |
+| Testy         | **Jest** + Testing Library            | Jedno narzędzie w całym monorepo (api, web, packages)                                                               |
+| Sekrety       | **Pliki env** (poza repo)             | Lokalnie `.env.development` w `.gitignore`; na serwerze zmienne ustawiane w platformie deploymentu, tylko w runtime |
+| Deploy        | **Docker** (Dockerfile per aplikacja) | Dev i prod twardo rozdzielone                                                                                       |
 
 ## Uzasadnienia decyzji
 
@@ -73,11 +73,27 @@ docs/           dokumentacja projektu
 
 ## Lokalna baza danych
 
-- `docker-compose.yml` w roocie: PostgreSQL 18 i Mailpit (porty tylko na `127.0.0.1`), dane z root `.env`. Mailpit przechwytuje wszystkie wysłane lokalnie e-maile: http://localhost:8025.
-- Podział plików env: root `.env` — docker-compose i `drizzle-kit` (`packages/db`); `apps/api/.env` — API. Oba mają `.env.example` z bezpiecznymi wartościami lokalnymi.
+- `docker-compose.yml` w roocie: PostgreSQL 18 i Mailpit (porty tylko na `127.0.0.1`), dane z root `.env.development`. Uruchamia je `pnpm services:up`, bo samo `docker compose` szuka tylko pliku `.env`. Mailpit przechwytuje wszystkie wysłane lokalnie e-maile: http://localhost:8025.
 - API: `ConfigModule` z walidacją `zod` (`apps/api/src/config/env.schema.ts`) — błędny lub brakujący env zatrzymuje start. Połączenie z bazą udostępnia globalny `DatabaseModule` pod tokenem `DRIZZLE`; pula `pg` jest zamykana przy `onApplicationShutdown`.
 - Operatory zapytań (`eq`, `and`, `sql`…) API importuje z `@mageguildwars/db`, nie z `drizzle-orm` — jedna instancja biblioteki dla schematu i zapytań.
 - Testy integracyjne używają osobnej bazy `mageguildwars_test` i same ją zakładają. Inny adres: `TEST_DATABASE_URL`; nazwa bazy musi kończyć się na `_test`, bo testy czyszczą tabele.
+
+## Pliki env
+
+Każde środowisko ma własny plik: `.env.development` i `.env.production`. Pliku `.env` nie używamy, bo z nazwy nie wynika, czego dotyczy.
+
+| Katalog    | Kto czyta                                      | Wzór                    |
+| ---------- | ---------------------------------------------- | ----------------------- |
+| root       | docker-compose i `drizzle-kit` (`packages/db`) | `.env.example`          |
+| `apps/api` | API i jego [komendy](#komendy-api)             | `apps/api/.env.example` |
+| `apps/web` | Next.js                                        | `apps/web/.env.example` |
+
+- Plik wybiera `NODE_ENV` procesu, domyślnie `development`. Dlatego nie wpisujemy `NODE_ENV` do pliku.
+- `next build` zawsze działa jako produkcja, więc `pnpm build` bierze adres API z `apps/web/.env.production`.
+- `db:migrate`, `db:seed` i `admin:create` działają na bazie deweloperskiej. Na innej tylko z jawnym `NODE_ENV=production`.
+- Zmienne ustawione w systemie mają pierwszeństwo przed plikiem. Na serwerze plik jest zbędny.
+- Testy integracyjne działają z `NODE_ENV=test` i nie czytają żadnego z tych plików.
+- `.env.local` nie używamy: Next.js czyta go w obu środowiskach i przesłania nim pozostałe.
 
 ## Komendy API
 
@@ -92,6 +108,11 @@ Wymagają zbudowanego API (`pnpm build`) i wykonanych migracji:
 - Sesja wygasa po 30 dniach bez aktywności; użycie przedłuża ją o kolejne 30 dni (zapis najwyżej raz na godzinę).
 - Ciasteczko jest `httpOnly`, `SameSite=Lax` i należy tylko do hosta API. W produkcji ma `Secure` i prefiks `__Host-`, więc subdomeny dev i prod go nie współdzielą.
 - **Hasła:** argon2id wbudowany w Node (od 24.7), parametry OWASP zapisane w skrócie, więc można je później podnieść.
+- **Google:** `GET /auth/google` przekierowuje do Google, a `GET /auth/google/callback` odbiera odpowiedź, zakłada zwykłą sesję i wraca na `/login`. Sprawdzeniem odpowiedzi zajmuje się `openid-client`; NextAuth odpadł, bo działa wewnątrz Next.js, a konta i sesje ma API.
+  - `state`, `nonce` i klucz PKCE czekają 10 minut w ciasteczku `httpOnly`, więc odpowiedź przyjmujemy tylko w przeglądarce, która zaczęła logowanie.
+  - Błąd wraca jako kod w `/login?error=…`; treść komunikatów jest w `contracts`, strona nie pokazuje tekstu z adresu.
+  - Konfigurację Google API pobiera przy pierwszym logowaniu, więc awaria Google nie blokuje startu.
+  - Wymagane zmienne: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` i `GOOGLE_REDIRECT_URI` (taki sam jak w ustawieniach klienta w Google).
 - **Endpointy są domyślnie zamknięte:** bez `@Public()` wymagają sesji, a `@RequirePermission('klucz')` dodatkowo uprawnienia. Dane konta z wynikiem [rozstrzygania](permissions/model.md#rozstrzyganie) zwraca `GET /auth/me` (dla gościa `user: null`).
 - **CSRF i CORS:** zapytania inne niż odczyt muszą mieć nagłówek `Origin` równy `WEB_URL`; ten sam adres jest jedynym dozwolonym w CORS (z `credentials`).
 - **Limity zapytań:** ogólny na IP, ostrzejsze dla logowania (IP oraz IP + login), wysyłki linków i zmian wymagających obecnego hasła. Liczniki są w pamięci procesu, co wystarcza dla jednej instancji API. Za reverse proxy trzeba ustawić `TRUST_PROXY_HOPS`, inaczej wszyscy klienci mają wspólny limit.
@@ -132,7 +153,7 @@ Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzy
 
 **Zasady sekretów:**
 
-- **Lokalnie:** sekrety w plikach `.env` / `.env.local`, które są w `.gitignore` i nigdy nie trafiają do repo.
+- **Lokalnie:** sekrety w [plikach env](#pliki-env), które są w `.gitignore` i nigdy nie trafiają do repo.
 - W repo jest tylko `.env.example` — lista kluczy bez wartości (lub z bezpiecznymi wartościami lokalnymi, np. dla Postgresa w Dockerze).
 - **Na serwerze:** zmienne ustawiane w platformie deploymentu, dostępne **tylko w runtime** — nigdy podczas budowania obrazu. Pliki `.env*` muszą być wykluczone w `.dockerignore`, żeby nie trafiły do obrazu — plik powstaje razem z pierwszym Dockerfile.
 - Osobne wartości dla dev i prod — żaden sekret nie jest współdzielony między środowiskami.

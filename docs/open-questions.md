@@ -52,7 +52,7 @@ W pierwszej wersji [ramki](content-format.md#ukryta-treść) są stałe. Późni
 
 ## Menedżer sekretów — odłożone
 
-Na start sekrety są w plikach `.env` (lokalnie) i zmiennych platformy deploymentu (serwer). Przejście na zewnętrzny menedżer sekretów z wstrzykiwaniem w runtime rozważone i odłożone (limity planów darmowych przy kilku projektach). Wrócić do tematu przed pierwszym wdrożeniem prod albo przy kolejnym projekcie.
+Na start sekrety są w [plikach env](architecture.md#pliki-env) (lokalnie) i zmiennych platformy deploymentu (serwer). Przejście na zewnętrzny menedżer sekretów z wstrzykiwaniem w runtime rozważone i odłożone (limity planów darmowych przy kilku projektach). Wrócić do tematu przed pierwszym wdrożeniem prod albo przy kolejnym projekcie.
 
 ## Sesja w Server Components
 

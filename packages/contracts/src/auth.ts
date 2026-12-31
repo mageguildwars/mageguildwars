@@ -107,8 +107,26 @@ export const confirmEmailChangeSchema = z.object({ token: tokenSchema });
 
 export type ConfirmEmailChangeInput = z.infer<typeof confirmEmailChangeSchema>;
 
+/** Passed as `?error=` to the sign-in page, because the browser comes back from Google with a redirect */
+export const GOOGLE_SIGN_IN_ERRORS = {
+  EMAIL_NOT_VERIFIED:
+    'Google nie potwierdza adresu tego konta. Potwierdź go w Google albo załóż konto z hasłem.',
+  EMAIL_TAKEN:
+    'Ten adres ma już inne konto. Jeśli jest Twoje, zaloguj się loginem lub e-mailem i hasłem.',
+  GOOGLE_SIGN_IN_FAILED: 'Nie udało się zalogować przez Google. Spróbuj ponownie.',
+};
+
+export type GoogleSignInErrorCode = keyof typeof GOOGLE_SIGN_IN_ERRORS;
+
+export const isGoogleSignInErrorCode = (value: unknown): value is GoogleSignInErrorCode =>
+  typeof value === 'string' && Object.hasOwn(GOOGLE_SIGN_IN_ERRORS, value);
+
+export type AuthProvider = 'google' | 'local';
+
 export type CurrentUser = {
   activeCharacter: CharacterSummary | null;
+  /** Google accounts have no login or password, and their address comes from Google */
+  authProvider: AuthProvider;
   /** Reason shown to a banned user; `null` for accounts in good standing */
   ban: { bannedAt: string; reason: string } | null;
   email: string | null;

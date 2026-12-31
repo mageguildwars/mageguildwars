@@ -6,7 +6,7 @@ import { and, type Database, eq, gt, lte, ne, sessions } from '@mageguildwars/db
 
 import type { Env } from '../config/env.schema';
 import { type DbExecutor, DRIZZLE } from '../database/database.module';
-import { getSessionCookieName, getSessionCookieOptions, readCookie } from './session-cookie';
+import { getCookieName, getCookieOptions, readCookie } from './session-cookie';
 import { createToken, hashToken } from './token';
 
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -70,8 +70,8 @@ export class SessionsService {
     }
 
     response.clearCookie(
-      getSessionCookieName(this.isProduction),
-      getSessionCookieOptions(this.isProduction),
+      getCookieName('mgw_session', this.isProduction),
+      getCookieOptions(this.isProduction),
     );
   }
 
@@ -97,12 +97,12 @@ export class SessionsService {
   }
 
   private readToken(request: Request) {
-    return readCookie(request.headers.cookie, getSessionCookieName(this.isProduction));
+    return readCookie(request.headers.cookie, getCookieName('mgw_session', this.isProduction));
   }
 
   private setCookie(response: Response, token: string) {
-    response.cookie(getSessionCookieName(this.isProduction), token, {
-      ...getSessionCookieOptions(this.isProduction),
+    response.cookie(getCookieName('mgw_session', this.isProduction), token, {
+      ...getCookieOptions(this.isProduction),
       maxAge: SESSION_TTL_MS,
     });
   }
