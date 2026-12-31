@@ -88,6 +88,7 @@ export class AuthService {
 
     await this.db.transaction(async (tx) => {
       const userId = await this.emailTokens.consume(token, 'reset_password', tx);
+      await this.emailTokens.revoke(userId, 'change_email', tx);
       await this.users.setPassword(userId, passwordHash, tx);
       await this.sessions.endAll(userId, tx);
     });

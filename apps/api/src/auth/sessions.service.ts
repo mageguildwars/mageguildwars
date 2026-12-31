@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 
-import { and, type Database, eq, gt, lte, sessions } from '@mageguildwars/db';
+import { and, type Database, eq, gt, lte, ne, sessions } from '@mageguildwars/db';
 
 import type { Env } from '../config/env.schema';
 import { type DbExecutor, DRIZZLE } from '../database/database.module';
@@ -77,6 +77,15 @@ export class SessionsService {
 
   async endAll(userId: string, tx: DbExecutor) {
     await tx.delete(sessions).where(eq(sessions.userId, userId));
+  }
+
+  /** Ends every session of the account except the one behind this request */
+  async endOthers(request: Request, userId: string, tx: DbExecutor) {
+    const currentHash = hashToken(this.readToken(request) ?? '');
+
+    await tx
+      .delete(sessions)
+      .where(and(eq(sessions.userId, userId), ne(sessions.tokenHash, currentHash)));
   }
 
   async deleteExpired() {

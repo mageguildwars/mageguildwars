@@ -4,6 +4,8 @@ import { CharactersModule } from '../characters/characters.module';
 import { MailModule } from '../mail/mail.module';
 import { PermissionsModule } from '../permissions/permissions.module';
 import { UsersModule } from '../users/users.module';
+import { AccountController } from './account.controller';
+import { AccountService } from './account.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { CleanupService } from './cleanup.service';
@@ -12,9 +14,16 @@ import { EmailTokensService } from './email-tokens.service';
 import { SessionsService } from './sessions.service';
 
 @Module({
-  controllers: [AuthController],
+  controllers: [AccountController, AuthController],
   exports: [CurrentUserService, SessionsService],
   imports: [CharactersModule, MailModule, PermissionsModule, UsersModule],
-  providers: [AuthService, CleanupService, CurrentUserService, EmailTokensService, SessionsService],
+  providers: [
+    AccountService,
+    AuthService,
+    CleanupService,
+    CurrentUserService,
+    EmailTokensService,
+    SessionsService,
+  ],
 })
 export class AuthModule {}

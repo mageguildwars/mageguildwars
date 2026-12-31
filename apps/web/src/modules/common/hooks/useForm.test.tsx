@@ -8,7 +8,7 @@ import { useForm } from './useForm';
 type HarnessProps = { onSubmit: (input: CreateCharacterInput) => Promise<unknown> };
 
 function Harness({ onSubmit }: HarnessProps) {
-  const { formError, getFieldProps, handleSubmit, isSubmitting } = useForm({
+  const { formError, getFieldProps, handleSubmit, isSubmitting, reset } = useForm({
     initialValues: { firstName: '' },
     onSubmit,
     schema: createCharacterSchema,
@@ -21,13 +21,16 @@ function Harness({ onSubmit }: HarnessProps) {
       <p data-testid="field-error">{error}</p>
       <p data-testid="form-error">{formError}</p>
       <button disabled={isSubmitting}>save</button>
+      <button onClick={reset} type="button">
+        reset
+      </button>
     </form>
   );
 }
 
 const submit = (firstName: string) => {
   fireEvent.change(screen.getByLabelText('name'), { target: { value: firstName } });
-  fireEvent.click(screen.getByRole('button'));
+  fireEvent.click(screen.getByRole('button', { name: 'save' }));
 };
 
 describe('useForm', () => {
@@ -78,6 +81,16 @@ describe('useForm', () => {
     await waitFor(() =>
       expect(screen.getByTestId('form-error')).toHaveTextContent('połączyć z serwerem'),
     );
-    expect(screen.getByRole('button')).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'save' })).toBeEnabled();
+  });
+
+  it('reset clears values and errors', async () => {
+    submit('N');
+    await waitFor(() => expect(screen.getByTestId('field-error')).not.toBeEmptyDOMElement());
+
+    fireEvent.click(screen.getByRole('button', { name: 'reset' }));
+
+    expect(screen.getByLabelText('name')).toHaveValue('');
+    expect(screen.getByTestId('field-error')).toBeEmptyDOMElement();
   });
 });

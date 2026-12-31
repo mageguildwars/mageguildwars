@@ -58,6 +58,12 @@ export class CharactersService {
     return rows.map((row) => toSummary(row, roleKeys.get(row.roleId)!));
   }
 
+  async listApproved(userId: string): Promise<CharacterSummary[]> {
+    const owned = await this.listOwned(userId);
+
+    return owned.filter(({ status }) => status === 'approved');
+  }
+
   /** Creates a player character; the first one becomes active right away */
   async createPlayer(userId: string, firstName: string): Promise<CharacterSummary> {
     const [roleId, user] = await Promise.all([

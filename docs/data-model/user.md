@@ -54,18 +54,24 @@ Profil cudzego konta otwiera każdy zalogowany, który ma postać (`profile.view
 - Link z e-maila otwiera stronę z przyciskiem „Potwierdź adres” — samo wejście go nie zużywa, bo linki otwierają też skanery poczty. Potwierdzenie nie loguje.
 - Hasło ma od 14 do 128 znaków, w tym małą i dużą literę, cyfrę i znak specjalny.
 - „Zapomniałem hasła” — samodzielny reset przez link z e-maila, tylko dla kont z potwierdzonym adresem.
-- Reset hasła kończy wszystkie [sesje](auth.md#session) konta, a zmiana hasła — wszystkie poza bieżącą.
+- Zmiana hasła wymaga podania obecnego. Zmiana loginu go nie wymaga.
+- Reset hasła kończy wszystkie [sesje](auth.md#session) konta, a zmiana hasła — wszystkie poza bieżącą. Oba anulują też niepotwierdzoną [zmianę adresu](#zmiana-adresu-e-mail), bo mógł ją zlecić ktoś, kto znał stare hasło.
 - Reset i ponowna wysyłka linku odpowiadają zawsze tak samo, żeby nie zdradzać, czy konto istnieje. Rejestracja mówi wprost, że login lub adres jest zajęty.
-- Linki z e-maili są jednorazowe. Potwierdzenie adresu jest ważne 24 godziny, reset hasła — 1 godzinę.
+- Linki z e-maili są jednorazowe. Potwierdzenie adresu, także nowego, jest ważne 24 godziny, reset hasła — 1 godzinę.
 - Konto lokalne, które nie potwierdzi adresu w ciągu 7 dni od rejestracji, jest usuwane trwale, a login i e-mail się zwalniają. Nie ma postaci ani postów, bo bez potwierdzenia nie da się zalogować.
 
 ## Zmiana adresu e-mail
 
 Dotyczy tylko kont lokalnych. Adres konta Google pochodzi z Google i nikt go nie zmienia, także Administrator.
 
-Nowy adres trafia do `pending_email`, a na niego idzie link potwierdzający. Do kliknięcia linku konto działa na starym adresie. Po potwierdzeniu nowy adres zastępuje stary, a na stary idzie informacja o zmianie.
+Zmiana wymaga obecnego hasła: bez niego ktoś z dostępem do otwartej sesji mógłby podmienić adres, zresetować hasło i przejąć konto.
 
-Nowy adres musi być wolny — nie może go mieć żadne konto w `email`.
+Nowy adres trafia do `pending_email`, a na niego idzie link potwierdzający. Do kliknięcia linku konto działa na starym adresie. Po potwierdzeniu nowy adres zastępuje stary, a na stary idzie informacja o zmianie, bez podawania nowego.
+
+- Nowy adres musi być wolny — nie może go mieć żadne konto w `email`. Sprawdzamy to przy zleceniu zmiany i jeszcze raz przy potwierdzeniu.
+- Potwierdzenie nie wymaga zalogowania, bo link można otworzyć na innym urządzeniu. Tak jak przy rejestracji, trzeba kliknąć przycisk na stronie.
+- Potwierdzenie unieważnia niewykorzystany link do resetu hasła, bo poszedł na stary adres.
+- Ponowne zlecenie zmiany wysyła nowy link i unieważnia poprzedni. Gdy link wygaśnie, `pending_email` jest czyszczony.
 
 ## Usuwanie konta
 

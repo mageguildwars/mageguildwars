@@ -1,3 +1,7 @@
+export { useChangeEmail } from './useChangeEmail';
+export { useChangeLogin } from './useChangeLogin';
+export { useChangePassword } from './useChangePassword';
+export { useConfirmEmailChange } from './useConfirmEmailChange';
 export { useForgotPassword } from './useForgotPassword';
 export { useRegister } from './useRegister';
 export { useResendVerification } from './useResendVerification';

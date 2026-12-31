@@ -52,8 +52,10 @@ export function AccountMenu({ characterSwitcher }: AccountMenuProps) {
       )}
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button className="h-10" variant="ghost" />}>
-          <span className="flex flex-col items-start leading-tight">
-            <span>{activeCharacter?.firstName ?? 'Twoje konto'}</span>
+          <span className="flex max-w-40 flex-col items-start leading-tight sm:max-w-64">
+            <span className="max-w-full truncate">
+              {activeCharacter?.firstName ?? 'Twoje konto'}
+            </span>
             <span className="font-mono text-[0.65rem] text-muted-foreground uppercase">
               {activeCharacter ? ROLE_NAMES[activeCharacter.role] : 'Bez postaci'}
             </span>
@@ -67,6 +69,7 @@ export function AccountMenu({ characterSwitcher }: AccountMenuProps) {
               <DropdownMenuSeparator />
             </>
           )}
+          <DropdownMenuItem render={<Link href="/account" />}>Ustawienia konta</DropdownMenuItem>
           <DropdownMenuItem disabled={signOut.isPending} onClick={() => signOut.mutate()}>
             Wyloguj
           </DropdownMenuItem>

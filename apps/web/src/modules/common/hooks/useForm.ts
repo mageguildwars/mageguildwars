@@ -41,6 +41,11 @@ export const useForm = <Values extends Record<string, string>, Data>({
     value: values[name] ?? '',
   });
 
+  const reset = () => {
+    setValues(initialValues);
+    showErrors({});
+  };
+
   const submit = async () => {
     const result = parseForm(schema, values);
 
@@ -66,5 +71,5 @@ export const useForm = <Values extends Record<string, string>, Data>({
     void submit();
   };
 
-  return { formError, getFieldProps, handleSubmit, isSubmitting };
+  return { formError, getFieldProps, handleSubmit, isSubmitting, reset };
 };

@@ -79,6 +79,33 @@ export const resetPasswordSchema = z.object({ password: passwordSchema, token: t
 
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
+const currentPasswordSchema = z
+  .string()
+  .min(1, 'Podaj obecne hasło.')
+  .max(PASSWORD_MAX_LENGTH, 'Hasło jest za długie.');
+
+export const changePasswordSchema = z.object({
+  currentPassword: currentPasswordSchema,
+  password: passwordSchema,
+});
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+export const changeLoginSchema = z.object({ login: loginSchema });
+
+export type ChangeLoginInput = z.infer<typeof changeLoginSchema>;
+
+export const changeEmailSchema = z.object({
+  currentPassword: currentPasswordSchema,
+  email: emailSchema,
+});
+
+export type ChangeEmailInput = z.infer<typeof changeEmailSchema>;
+
+export const confirmEmailChangeSchema = z.object({ token: tokenSchema });
+
+export type ConfirmEmailChangeInput = z.infer<typeof confirmEmailChangeSchema>;
+
 export type CurrentUser = {
   activeCharacter: CharacterSummary | null;
   /** Reason shown to a banned user; `null` for accounts in good standing */
@@ -86,5 +113,7 @@ export type CurrentUser = {
   email: string | null;
   id: string;
   login: string | null;
+  /** New address waiting for a click in the link sent to it */
+  pendingEmail: string | null;
   permissions: PermissionKey[];
 };

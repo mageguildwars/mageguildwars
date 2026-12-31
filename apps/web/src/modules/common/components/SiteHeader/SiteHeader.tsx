@@ -8,7 +8,7 @@ export function SiteHeader({ accountMenu }: SiteHeaderProps) {
   return (
     <header className="border-b">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <Logo />
+        <Logo isCompactOnPhone />
         {accountMenu}
       </div>
     </header>

@@ -6,7 +6,7 @@ type AuthShellProps = { children: ReactNode };
 
 export function AuthShell({ children }: AuthShellProps) {
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
+    <div className="grid min-h-svh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
       <aside className="relative flex flex-col justify-between gap-10 overflow-hidden border-b px-4 py-6 sm:px-10 lg:border-r lg:border-b-0 lg:py-10">
         <Logo />
         <div className="hidden lg:block">
