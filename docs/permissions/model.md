@@ -35,6 +35,8 @@ Każda postać ma dokładnie jedną [rolę](roles.md). Uprawnienia sprawdzamy dl
 
 Pojedyncze uprawnienie można odebrać całemu kontu przez `UserRestriction`, np. prawo do tworzenia wątków bez banowania. Blokada działa na wszystkie postacie konta. Uprawnień nie da się w ten sposób dodać — od tego są profile służbowe.
 
+Zablokować można tylko uprawnienia, które ma rola Gracz. Uprawnienia obsługi odbiera się zmianą roli profilu służbowego. Powód blokady jest wymagany, a właściciel widzi go w ustawieniach konta.
+
 ---
 
 ## Goście
@@ -69,7 +71,8 @@ Konto nie ma aktywnej postaci od rejestracji do założenia [pierwszej postaci](
 
 ## Ograniczenia poza macierzą
 
-- **Hierarchia kont:** Gracz < Mistrz Gry < Moderator < Administrator. O randze konta decyduje najwyższa rola wśród jego nieusuniętych postaci, nie tylko aktywnej; konto bez postaci liczy się jak Gracz. Moderator edytuje, banuje i blokuje tylko konta o randze niższej niż Moderator. Administratora hierarchia nie ogranicza.
+- **Hierarchia kont:** Gracz < Mistrz Gry < Moderator < Administrator. O randze konta decyduje najwyższa rola wśród jego nieusuniętych postaci, nie tylko aktywnej; konto bez postaci liczy się jak Gracz. Moderator edytuje, banuje i blokuje tylko konta o randze niższej niż Moderator. Administratora hierarchia nie ogranicza. Po stronie wykonującego liczy się rola aktywnej postaci.
+- **Własne konto:** nikt nie może sam siebie zbanować, zablokować ani usunąć, a login, adres i hasło zmienia w ustawieniach konta. Nie można też zmienić roli profilu, którego się właśnie używa. Dzięki temu zawsze zostaje co najmniej jeden Administrator.
 - Cudze profile służbowe edytuje tylko Administrator.
 - `character.edit.basic.own` działa tylko przed zatwierdzeniem karty (`draft`, `rejected`); po zatwierdzeniu dane podstawowe zmienia Moderator lub Administrator ([Edycja karty](../data-model/character.md#edycja-karty)).
 - Tylko Administrator może zatwierdzić kartę postaci z własnego konta, zatwierdzić [zgłoszoną przez nią treść](../data-model/README.md#zgłaszanie-i-zatwierdzanie-treści) i przyznać jej PD — Mistrz Gry i Moderator nie nagradzają sami siebie.
