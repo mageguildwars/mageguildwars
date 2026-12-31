@@ -42,6 +42,7 @@ export function AccountMenu({ characterSwitcher }: AccountMenuProps) {
   }
 
   const { activeCharacter } = user;
+  const canModerateAccounts = user.permissions.includes('profile.edit.basic.other');
 
   return (
     <div className="flex items-center gap-2">
@@ -68,6 +69,9 @@ export function AccountMenu({ characterSwitcher }: AccountMenuProps) {
               {characterSwitcher}
               <DropdownMenuSeparator />
             </>
+          )}
+          {canModerateAccounts && (
+            <DropdownMenuItem render={<Link href="/moderation/accounts" />}>Konta</DropdownMenuItem>
           )}
           <DropdownMenuItem render={<Link href="/account" />}>Ustawienia konta</DropdownMenuItem>
           <DropdownMenuItem disabled={signOut.isPending} onClick={() => signOut.mutate()}>

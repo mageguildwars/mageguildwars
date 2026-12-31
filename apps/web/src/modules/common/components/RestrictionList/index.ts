@@ -1,0 +1,1 @@
+export { RestrictionList } from './RestrictionList';

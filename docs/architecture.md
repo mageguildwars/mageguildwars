@@ -1,6 +1,6 @@
 # Architektura
 
-> **Status:** faza 1 i część A fazy 2 z [planu prac](roadmap.md) — konta, uprawnienia, pierwsza postać i ustawienia własnego konta. Zmiany decyzji dokumentujemy tutaj.
+> **Status:** faza 1 oraz części A i B fazy 2 z [planu prac](roadmap.md) — konta, uprawnienia, pierwsza postać, ustawienia własnego konta i moderacja kont. Zmiany decyzji dokumentujemy tutaj.
 
 ## Stos technologiczny
 
@@ -96,7 +96,7 @@ Wymagają zbudowanego API (`pnpm build`) i wykonanych migracji:
 - **CSRF i CORS:** zapytania inne niż odczyt muszą mieć nagłówek `Origin` równy `WEB_URL`; ten sam adres jest jedynym dozwolonym w CORS (z `credentials`).
 - **Limity zapytań:** ogólny na IP, ostrzejsze dla logowania (IP oraz IP + login), wysyłki linków i zmian wymagających obecnego hasła. Liczniki są w pamięci procesu, co wystarcza dla jednej instancji API. Za reverse proxy trzeba ustawić `TRUST_PROXY_HOPS`, inaczej wszyscy klienci mają wspólny limit.
 - **Błędy API** mają wspólny format `{ code, message, fields? }` (`ApiErrorBody` w `contracts`); `message` jest po polsku i nadaje się do pokazania.
-- API wysyła e-maile: potwierdzenie adresu, reset hasła, potwierdzenie nowego adresu i informacja o zmianie na stary ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
+- API wysyła e-maile: potwierdzenie adresu, reset hasła, potwierdzenie nowego adresu, informacja o zmianie na stary i nowy login ustawiony przez moderację ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
 - E-maile idą przez **SMTP**; serwer i dane logowania pochodzą z konfiguracji. Lokalnie przechwytuje je Mailpit, żeby nic nie wychodziło na zewnątrz. Wysyłka nie wstrzymuje odpowiedzi, bo jej czas zdradzałby, czy konto istnieje.
 - Niepotwierdzone konta usuwa zadanie cykliczne w API ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
 - Pierwszego Administratora zakłada [skrypt seed](permissions/roles.md#uwagi-do-ról).
@@ -112,7 +112,8 @@ Wymagają zbudowanego API (`pnpm build`) i wykonanych migracji:
 | Moduł           | Zakres                                                                                                                    |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `auth`          | Rejestracja, logowanie (login/email + hasło, Google OAuth), sesje, linki z e-maili                                        |
-| `users`         | Konto i profil, zmiana adresu, ban, usuwanie konta                                                                        |
+| `users`         | Dane kont, ban, anonimizacja                                                                                              |
+| `moderation`    | Zarządzanie cudzymi kontami i hierarchia kont; bez własnych tabel, korzysta z serwisów innych modułów                     |
 | `permissions`   | Role postaci, blokady kont, rozstrzyganie uprawnień                                                                       |
 | `characters`    | Karty postaci, cykl zatwierdzania, statystyki, posiadane rzeczy, tytuły, PD i ich historia                                |
 | `game-content`  | Magie, zaklęcia, umiejętności, przedmioty, profesje, style walki, zgłoszenia graczy, warunki (Condition), bonusy (Effect) |

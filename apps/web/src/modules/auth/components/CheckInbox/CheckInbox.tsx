@@ -1,11 +1,10 @@
 'use client';
 
 import { getErrorMessage } from 'common/api';
-import { Button } from 'common/components';
+import { Button, FormAlert } from 'common/components';
 
 import { useResendVerification } from '../../api';
 import { AuthHeading } from '../AuthHeading';
-import { FormAlert } from '../FormAlert';
 
 type CheckInboxProps = { email: string };
 

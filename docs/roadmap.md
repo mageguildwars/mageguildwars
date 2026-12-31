@@ -32,13 +32,14 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 
 ### B. Moderacja
 
-- [ ] [Hierarchia kont](permissions/model.md#ograniczenia-poza-macierzą) — potrzebna przed banami, blokadami i edycją cudzych kont
-- [ ] [Profil konta](data-model/user.md#profil). Jest już: lista zatwierdzonych postaci; brakuje loginu i adresu dla Moderatora i Administratora
-- [ ] Banowanie i zdejmowanie bana. Jest już: egzekwowanie bana i ekran z powodem
-- [ ] [Blokady konta](permissions/model.md#blokady-konta). Jest już: tabela i egzekwowanie
-- [ ] Zmiana cudzych danych podstawowych i reset cudzego hasła
-- [ ] [Usuwanie konta](data-model/user.md#usuwanie-konta) (anonimizacja)
-- [ ] Zakładanie [profili służbowych](data-model/character.md#profil-służbowy). Jest już: tylko pierwszy Administrator
+- [x] [Hierarchia kont](permissions/model.md#ograniczenia-poza-macierzą)
+- [x] [Lista kont](data-model/user.md#zarządzanie-cudzym-kontem) z wyszukiwaniem
+- [x] [Profil konta](data-model/user.md#profil) z loginem i adresem dla Moderatora i Administratora
+- [x] Banowanie i zdejmowanie bana
+- [x] [Blokady konta](permissions/model.md#blokady-konta)
+- [x] [Zmiana cudzego loginu i adresu, reset cudzego hasła](data-model/user.md#zarządzanie-cudzym-kontem)
+- [x] [Usuwanie konta](data-model/user.md#usuwanie-konta) (anonimizacja)
+- [x] Zakładanie [profili służbowych](data-model/character.md#profil-służbowy) i zmiana ich roli
 
 ### C. Logowanie przez Google
 
@@ -52,7 +53,7 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 - [ ] Pola [karty postaci](data-model/character.md) i ich edycja
 - [ ] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#cykl-życia-karty-postaci) karty. Jest już: kolumna `status`
 - [ ] [Część publiczna i prywatna](data-model/character.md#część-publiczna-i-prywatna) karty
-- [ ] [Usuwanie postaci](data-model/character.md#usuwanie-postaci). Jest już: kolumna `deleted_at` i zwalnianie imienia; zmiany aktywnej postaci po usunięciu jeszcze nie ma
+- [ ] [Usuwanie postaci](data-model/character.md#usuwanie-postaci), także odbieranie profili służbowych. Jest już: kolumna `deleted_at` i zwalnianie imienia; zmiany aktywnej postaci po usunięciu jeszcze nie ma
 - [ ] [Tytuły](data-model/title.md)
 
 ## Faza 4: forum

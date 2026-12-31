@@ -5,11 +5,10 @@ import { useEffect } from 'react';
 
 import { signInSchema } from '@mageguildwars/contracts';
 import { getApiErrorBody, useCurrentUser } from 'common/api';
-import { Button, TextField } from 'common/components';
+import { Button, FormAlert, TextField } from 'common/components';
 import { useForm } from 'common/hooks';
 
 import { useSignIn } from '../../api';
-import { FormAlert } from '../FormAlert';
 import { TextLink } from '../TextLink';
 
 export function SignInForm() {

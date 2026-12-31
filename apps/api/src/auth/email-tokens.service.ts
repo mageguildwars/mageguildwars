@@ -63,6 +63,10 @@ export class EmailTokensService {
       .where(and(eq(emailTokens.userId, userId), eq(emailTokens.type, type)));
   }
 
+  async revokeAll(userId: string, tx: DbExecutor) {
+    await tx.delete(emailTokens).where(eq(emailTokens.userId, userId));
+  }
+
   /** Returns the accounts whose e-mail change was not confirmed in time */
   async deleteExpired(tx: DbExecutor): Promise<string[]> {
     const rows = await tx

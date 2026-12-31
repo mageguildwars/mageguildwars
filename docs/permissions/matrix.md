@@ -11,7 +11,8 @@
 | Edycja danych podstawowych (własnych)                                  | `profile.edit.basic.own`             |  ✅   |     ✅     |    ✅     |      ✅       |
 | Edycja powiadomień (własnych)                                          | `profile.edit.notifications.own`     |  ✅   |     ✅     |    ✅     |      ✅       |
 | Zmiana hasła (własnego)                                                | `profile.password.change.own`        |  ✅   |     ✅     |    ✅     |      ✅       |
-| Edycja danych podstawowych (cudzych)                                   | `profile.edit.basic.other`           |  ❌   |     ❌     |    ✅     |      ✅       |
+| Zmiana loginu (cudzego)                                                | `profile.edit.basic.other`           |  ❌   |     ❌     |    ✅     |      ✅       |
+| Zmiana adresu e-mail (cudzego)                                         | `profile.edit.email.other`           |  ❌   |     ❌     |    ❌     |      ✅       |
 | Edycja powiadomień (cudzych)                                           | `profile.edit.notifications.other`   |  ❌   |     ❌     |    ❌     |      ✅       |
 | Reset hasła (cudzego)                                                  | `profile.password.reset.other`       |  ❌   |     ❌     |    ❌     |      ✅       |
 | **KONTA**                                                              |                                      |       |            |           |               |

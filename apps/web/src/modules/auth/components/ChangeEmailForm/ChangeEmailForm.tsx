@@ -1,11 +1,10 @@
 'use client';
 
 import { changeEmailSchema } from '@mageguildwars/contracts';
-import { Button, TextField } from 'common/components';
+import { Button, FormAlert, TextField } from 'common/components';
 import { useForm } from 'common/hooks';
 
 import { useChangeEmail } from '../../api';
-import { FormAlert } from '../FormAlert';
 
 type ChangeEmailFormProps = { pendingEmail: string | null };
 

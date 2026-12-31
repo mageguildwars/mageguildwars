@@ -3,13 +3,12 @@
 import { useState } from 'react';
 
 import { registerSchema } from '@mageguildwars/contracts';
-import { Button, TextField } from 'common/components';
+import { Button, FormAlert, TextField } from 'common/components';
 import { useForm } from 'common/hooks';
 
 import { useRegister } from '../../api';
 import { AuthHeading } from '../AuthHeading';
 import { CheckInbox } from '../CheckInbox';
-import { FormAlert } from '../FormAlert';
 import { NewPasswordField } from '../NewPasswordField';
 import { TextLink } from '../TextLink';
 

@@ -4,13 +4,12 @@ import Link from 'next/link';
 import { use } from 'react';
 
 import { getErrorMessage } from 'common/api';
-import { Button, buttonVariants } from 'common/components';
+import { Button, buttonVariants, FormAlert } from 'common/components';
 
 import { useResendVerification, useVerifyEmail } from '../../api';
 import type { LinkSearchParams } from '../../models';
 import { AuthHeading } from '../AuthHeading';
 import { EmailRequestForm } from '../EmailRequestForm';
-import { FormAlert } from '../FormAlert';
 
 type VerifyEmailProps = { searchParams: LinkSearchParams };
 

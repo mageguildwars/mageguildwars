@@ -191,7 +191,7 @@ export const useUpdateCharacter = (id: string) => {
 
 ### Formularze
 
-`useForm` z `common/hooks` łączy pola z tym samym schematem `zod` z `@mageguildwars/contracts`, którego używa API. Błędy walidacji i błędy z API trafiają pod pole, którego dotyczą, a pozostałe nad formularz. Pole tekstowe z etykietą i błędem: `TextField` z `common/components`.
+`useForm` z `common/hooks` łączy pola z tym samym schematem `zod` z `@mageguildwars/contracts`, którego używa API. Błędy walidacji i błędy z API trafiają pod pole, którego dotyczą, a pozostałe nad formularz. Pola z etykietą i błędem: `TextField`, `TextAreaField` i `SelectField` z `common/components`.
 
 ### Po stronie serwera (Server Components)
 

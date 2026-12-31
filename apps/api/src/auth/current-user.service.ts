@@ -31,7 +31,7 @@ export class CurrentUserService {
 
     const subject = {
       isBanned: user.bannedAt !== null,
-      restrictions,
+      restrictions: new Set(restrictions.map(({ permission }) => permission)),
       rolePermissions: active ? await this.permissions.getRolePermissions(active.roleId) : null,
     };
 
@@ -45,6 +45,7 @@ export class CurrentUserService {
       login: user.login,
       pendingEmail: user.pendingEmail,
       permissions: PERMISSION_KEYS.filter((key) => resolvePermission(subject, key)),
+      restrictions,
     };
   }
 }

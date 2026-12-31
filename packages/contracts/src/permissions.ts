@@ -2,6 +2,10 @@ export const ROLE_KEYS = ['player', 'game_master', 'moderator', 'admin'] as cons
 
 export type RoleKey = (typeof ROLE_KEYS)[number];
 
+export const STAFF_ROLE_KEYS = ['game_master', 'moderator', 'admin'] as const;
+
+export type StaffRoleKey = (typeof STAFF_ROLE_KEYS)[number];
+
 export const ROLE_NAMES: Record<RoleKey, string> = {
   admin: 'Administrator',
   game_master: 'Mistrz Gry',
@@ -12,7 +16,7 @@ export const ROLE_NAMES: Record<RoleKey, string> = {
 type PermissionDefinition = { description: string; roles: readonly RoleKey[] };
 
 const EVERYONE = ROLE_KEYS;
-const STAFF: readonly RoleKey[] = ['game_master', 'moderator', 'admin'];
+const STAFF: readonly RoleKey[] = STAFF_ROLE_KEYS;
 const MODERATORS: readonly RoleKey[] = ['moderator', 'admin'];
 const ADMIN_ONLY: readonly RoleKey[] = ['admin'];
 const PLAYER_ONLY: readonly RoleKey[] = ['player'];
@@ -29,9 +33,10 @@ export const PERMISSIONS = {
     roles: EVERYONE,
   },
   'profile.password.change.own': { description: 'Zmiana hasła (własnego)', roles: EVERYONE },
-  'profile.edit.basic.other': {
-    description: 'Edycja danych podstawowych (cudzych)',
-    roles: MODERATORS,
+  'profile.edit.basic.other': { description: 'Zmiana loginu (cudzego)', roles: MODERATORS },
+  'profile.edit.email.other': {
+    description: 'Zmiana adresu e-mail (cudzego)',
+    roles: ADMIN_ONLY,
   },
   'profile.edit.notifications.other': {
     description: 'Edycja powiadomień (cudzych)',
@@ -201,3 +206,35 @@ export const PERMISSIONS_WITHOUT_CHARACTER: readonly PermissionKey[] = [
   'profile.edit.notifications.own',
   'profile.password.change.own',
 ];
+
+/** Only what every player may do can be taken away from an account; staff rights go with the staff profile */
+export const RESTRICTABLE_PERMISSIONS: readonly PermissionKey[] = PERMISSION_KEYS.filter((key) =>
+  PERMISSIONS[key].roles.some((role) => role === 'player'),
+);
+
+type GroupOf<Key> = Key extends `${infer Group}.${string}` ? Group : never;
+
+const PERMISSION_GROUP_NAMES: Record<GroupOf<PermissionKey>, string> = {
+  category: 'Forum',
+  character: 'Karta postaci',
+  content: 'Treść',
+  creature: 'Bestiariusz',
+  game: 'Treści gry',
+  guild: 'Gildie',
+  location: 'Lokacje',
+  post: 'Posty',
+  profile: 'Profil',
+  quest: 'Misje i eventy',
+  section: 'Forum',
+  thread: 'Wątki',
+  title: 'Tytuły',
+  user: 'Konta',
+  world: 'Świat',
+};
+
+/** Some descriptions repeat between groups, so on its own a description may be ambiguous */
+export const getPermissionLabel = (key: PermissionKey): string => {
+  const group = key.split('.')[0] as GroupOf<PermissionKey>;
+
+  return `${PERMISSION_GROUP_NAMES[group]}: ${PERMISSIONS[key].description}`;
+};

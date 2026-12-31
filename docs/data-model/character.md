@@ -69,7 +69,8 @@ Ma od 2 do 40 znaków: litery, spacje, apostrofy i łączniki.
 Postać z rolą `game_master`, `moderator` lub `admin`:
 
 - ma tylko nazwę, avatar i sygnaturę — bez karty, statystyk, PD i zatwierdzania (od razu `approved`),
-- zakłada ją i nadaje jej rolę Administrator (`character.role.assign`),
+- zakłada ją i nadaje jej rolę Administrator (`character.role.assign`), na dowolnym koncie z potwierdzonym adresem, także własnym. Rolę można później zmienić na inną służbową, ale nie na Gracza,
+- staje się aktywną postacią tylko wtedy, gdy konto nie ma innej,
 - nie jest postacią gracza i nie bierze udziału w misjach. Mistrz Gry pisze nią posty prowadzącego, w których opisuje też **NPC** — osobnej encji NPC nie ma.
 
 ## Cykl życia karty postaci

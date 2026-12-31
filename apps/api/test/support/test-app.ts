@@ -44,7 +44,7 @@ export const createTestApp = async ({ withRequestLimits = false } = {}) => {
   const db = app.get<Database>(DRIZZLE);
   const server = app.getHttpServer();
 
-  const send = (method: 'post' | 'put', path: string, body: object = {}, cookie = '') =>
+  const send = (method: 'delete' | 'post' | 'put', path: string, body: object = {}, cookie = '') =>
     request(server)[method](path).set('Origin', WEB_ORIGIN).set('Cookie', cookie).send(body);
 
   const get = (path: string, cookie = '') => request(server).get(path).set('Cookie', cookie);
