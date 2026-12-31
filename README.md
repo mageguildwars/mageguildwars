@@ -38,6 +38,7 @@ Pierwszy Administrator: załóż konto w aplikacji, potwierdź adres i uruchom
 | `pnpm build`                                    | Build całego monorepo                        |
 | `pnpm lint` / `pnpm typecheck` / `pnpm test`    | ESLint, TypeScript, testy jednostkowe (Jest) |
 | `pnpm format` / `pnpm format:check`             | Prettier                                     |
+| `pnpm secrets:check`                            | Szukanie sekretów i adresów IP w repo        |
 | `pnpm db:generate` / `db:migrate` / `db:studio` | Migracje i podgląd bazy (drizzle-kit)        |
 | `pnpm db:seed`                                  | Zapis ról i macierzy uprawnień do bazy       |
 | `pnpm --filter @mageguildwars/api test:e2e`     | Testy integracyjne API (wymagają bazy)       |

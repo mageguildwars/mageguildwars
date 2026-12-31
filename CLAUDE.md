@@ -78,6 +78,8 @@ Przed rozpoczęciem każdego większego zadania:
 
 Dopiero po akceptacji zacznij pisać kod.
 
+Przy planowaniu fazy z [docs/roadmap.md](docs/roadmap.md) zapytaj też, kiedy ma się odbyć kontrola sekretów: **po każdej części** czy **po całej fazie**. Wybór zapisz w planie.
+
 ### Code review przed zgłoszeniem zadania
 
 Po zakończeniu implementacji:
@@ -85,7 +87,8 @@ Po zakończeniu implementacji:
 1. Przejrzyj własny kod pod kątem błędów logicznych, bezpieczeństwa i czytelności
 2. Sprawdź, czy nie ma zbędnych komentarzy, `console.log`ów, dead code
 3. Zweryfikuj typy TypeScript — zero `any` bez uzasadnienia
-4. Dopiero wtedy zgłoś zadanie jako ukończone
+4. W momencie zapisanym w planie (koniec części albo całej fazy) uruchom skill `secrets-check` — zawsze przed zgłoszeniem, że zmiany są gotowe do commita
+5. Dopiero wtedy zgłoś zadanie jako ukończone
 
 ### Testy
 

@@ -137,6 +137,7 @@ Zasada granic: moduł nie sięga bezpośrednio do tabel innego modułu — korzy
 - **Na serwerze:** zmienne ustawiane w platformie deploymentu, dostępne **tylko w runtime** — nigdy podczas budowania obrazu. Pliki `.env*` muszą być wykluczone w `.dockerignore`, żeby nie trafiły do obrazu — plik powstaje razem z pierwszym Dockerfile.
 - Osobne wartości dla dev i prod — żaden sekret nie jest współdzielony między środowiskami.
 - Te same **nazwy kluczy** we wszystkich środowiskach, różnią się tylko wartości. Format POSIX: `DATABASE_URL`, bez myślników.
+- **Kontrola przed commitem:** `pnpm secrets:check` (secretlint, reguły w `.secretlintrc.json`) szuka w repo kluczy, tokenów i adresów IP. Skill `secrets-check` dodaje do tego przegląd zmian i jest uruchamiany po części lub całej fazie, zależnie od wyboru w planie.
 - Przy wycieku sekretu: natychmiastowa rotacja (nowa wartość + restart), nie tylko usunięcie z miejsca wycieku.
 - **Sekrety tylko w `apps/api`.** Frontend nie potrzebuje sekretów; zmienne `NEXT_PUBLIC_*` trafiają do bundla przeglądarki i nigdy nie zawierają sekretów.
 - **Konfiguracja API:** jeden moduł konfiguracji NestJS z walidacją schematu przy starcie — brak lub błędna wartość zatrzymuje start aplikacji.
