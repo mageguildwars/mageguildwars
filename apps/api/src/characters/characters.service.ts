@@ -1,10 +1,16 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 
-import type { CharacterSummary, RoleKey } from '@mageguildwars/contracts';
-import { and, asc, characters, type Database, eq, isNull } from '@mageguildwars/db';
+import type {
+  CharacterSummary,
+  CreateStaffProfileInput,
+  RoleKey,
+  StaffRoleKey,
+} from '@mageguildwars/contracts';
+import { and, asc, characters, type Database, eq, ilike, inArray, isNull } from '@mageguildwars/db';
 
 import { ApiException } from '../common/api.exception';
 import { type DbExecutor, DRIZZLE } from '../database/database.module';
+import { toContainsPattern } from '../database/like-pattern';
 import { getUniqueViolation } from '../database/unique-violation';
 import { PermissionsService } from '../permissions/permissions.service';
 import { UsersService } from '../users/users.service';
@@ -22,6 +28,9 @@ const toSummary = (character: Character, role: RoleKey): CharacterSummary => ({
   role,
   status: character.status,
 });
+
+const createNotFoundError = () =>
+  new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Nie znaleziono tej postaci.');
 
 @Injectable()
 export class CharactersService {
@@ -46,16 +55,51 @@ export class CharactersService {
   }
 
   async listOwned(userId: string): Promise<CharacterSummary[]> {
+    return (await this.listByOwners([userId])).get(userId) ?? [];
+  }
+
+  /** Characters grouped by account; accounts without any are left out */
+  async listByOwners(userIds: string[]): Promise<Map<string, CharacterSummary[]>> {
     const [rows, roleKeys] = await Promise.all([
       this.db
         .select()
         .from(characters)
-        .where(and(eq(characters.userId, userId), isNull(characters.deletedAt)))
+        .where(and(inArray(characters.userId, userIds), isNull(characters.deletedAt)))
         .orderBy(asc(characters.createdAt)),
       this.permissions.getRoleKeysById(),
     ]);
 
-    return rows.map((row) => toSummary(row, roleKeys.get(row.roleId)!));
+    const byOwner = new Map<string, CharacterSummary[]>();
+
+    for (const row of rows) {
+      const owned = byOwner.get(row.userId) ?? [];
+      owned.push(toSummary(row, roleKeys.get(row.roleId)!));
+      byOwner.set(row.userId, owned);
+    }
+
+    return byOwner;
+  }
+
+  async findOwnerIdsByName(search: string): Promise<string[]> {
+    const rows = await this.db
+      .selectDistinct({ userId: characters.userId })
+      .from(characters)
+      .where(
+        and(ilike(characters.firstName, toContainsPattern(search)), isNull(characters.deletedAt)),
+      );
+
+    return rows.map(({ userId }) => userId);
+  }
+
+  async findOwnerIdsByRoles(roles: readonly RoleKey[]): Promise<string[]> {
+    const roleKeys = await this.permissions.getRoleKeysById();
+    const roleIds = [...roleKeys].filter(([, key]) => roles.includes(key)).map(([id]) => id);
+    const rows = await this.db
+      .selectDistinct({ userId: characters.userId })
+      .from(characters)
+      .where(and(inArray(characters.roleId, roleIds), isNull(characters.deletedAt)));
+
+    return rows.map(({ userId }) => userId);
   }
 
   async listApproved(userId: string): Promise<CharacterSummary[]> {
@@ -64,22 +108,27 @@ export class CharactersService {
     return owned.filter(({ status }) => status === 'approved');
   }
 
-  /** Creates a player character; the first one becomes active right away */
-  async createPlayer(userId: string, firstName: string): Promise<CharacterSummary> {
-    const [roleId, user] = await Promise.all([
+  createPlayer(userId: string, firstName: string) {
+    return this.create({ firstName, status: 'draft', userId }, 'player');
+  }
+
+  /** A staff profile has no card, so there is nothing to approve */
+  createStaff(userId: string, { firstName, role }: CreateStaffProfileInput) {
+    return this.create({ firstName, status: 'approved', userId }, role);
+  }
+
+  async changeStaffRole(userId: string, characterId: string, role: StaffRoleKey) {
+    const [character, playerRoleId, roleId] = await Promise.all([
+      this.findOwned(userId, characterId),
       this.permissions.getRoleId('player'),
-      this.users.findById(userId),
+      this.permissions.getRoleId(role),
     ]);
 
-    return this.db.transaction(async (tx) => {
-      const character = await this.insert({ firstName, roleId, userId }, tx);
+    if (!character || character.roleId === playerRoleId) {
+      throw createNotFoundError();
+    }
 
-      if (!user?.activeCharacterId) {
-        await this.users.setActiveCharacter(userId, character.id, tx);
-      }
-
-      return toSummary(character, 'player');
-    });
+    await this.db.update(characters).set({ roleId }).where(eq(characters.id, character.id));
   }
 
   /** Bootstraps the system: works only until the first Administrator exists */
@@ -106,10 +155,31 @@ export class CharactersService {
     const character = await this.findOwned(userId, characterId);
 
     if (!character) {
-      throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Nie znaleziono tej postaci.');
+      throw createNotFoundError();
     }
 
     await this.users.setActiveCharacter(userId, character.id);
+  }
+
+  /** The first character of an account becomes active right away */
+  private async create(
+    values: Omit<NewCharacter, 'roleId'>,
+    role: RoleKey,
+  ): Promise<CharacterSummary> {
+    const [roleId, user] = await Promise.all([
+      this.permissions.getRoleId(role),
+      this.users.findById(values.userId),
+    ]);
+
+    return this.db.transaction(async (tx) => {
+      const character = await this.insert({ ...values, roleId }, tx);
+
+      if (!user?.activeCharacterId) {
+        await this.users.setActiveCharacter(values.userId, character.id, tx);
+      }
+
+      return toSummary(character, role);
+    });
   }
 
   private async findOwned(userId: string, characterId: string): Promise<Character | undefined> {
