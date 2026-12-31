@@ -31,7 +31,7 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 **Uwagi:**
 
 - Konto nie ma roli — [role](../permissions/roles.md) należą do postaci
-- „Dane podstawowe” konta (`profile.edit.basic.*`) to `login` i `email`. Cudze zmienia Moderator lub Administrator, zgodnie z [hierarchią kont](../permissions/model.md#ograniczenia-poza-macierzą)
+- „Dane podstawowe” własnego konta (`profile.edit.basic.own`) to `login` i `email`. [Cudze](#zarządzanie-cudzym-kontem) mają osobne uprawnienia
 - Rejestracja, także przez Google, tworzy samo konto. [Pierwszą postać](character.md#pierwsza-postać) gracz zakłada po zalogowaniu
 - Na konto lokalne można logować się przez `login` lub `email`, na konto Google — tylko przez Google
 - Konta Google mają `password = null`, `login = null` i wypełniony `google_id`
@@ -46,6 +46,17 @@ Encja reprezentująca **konto systemowe** — służy wyłącznie do uwierzyteln
 Profil cudzego konta otwiera każdy zalogowany, który ma postać (`profile.view`). Widzi na nim listę zatwierdzonych, nieusuniętych postaci konta, także [profile służbowe](character.md#profil-służbowy). Postaci niezatwierdzonych lista nie pokazuje.
 
 `login` i `email` widzą tylko właściciel oraz Moderator i Administrator, zgodnie z [hierarchią kont](../permissions/model.md#ograniczenia-poza-macierzą). API nie wysyła ich nikomu innemu.
+
+## Zarządzanie cudzym kontem
+
+Moderator i Administrator mają listę kont z wyszukiwaniem po loginie, adresie i imieniu postaci. Działania są na profilu konta. Obowiązuje [hierarchia kont](../permissions/model.md#ograniczenia-poza-macierzą): kont, którymi Moderator nie może zarządzać, lista mu nie pokazuje, także w wynikach wyszukiwania.
+
+Widać tam wszystkie nieusunięte postacie konta z ich stanem, także szkice, ale nie ich karty.
+
+- **Login** (`profile.edit.basic.other`) zmienia się od razu, a właściciel dostaje e-mail z nowym loginem.
+- **Adres** (`profile.edit.email.other`) zmienia tylko Administrator, bo kto ustawi swój adres, może zresetować hasło i przejąć konto. Działa jak [własna zmiana](#zmiana-adresu-e-mail), tylko bez podawania hasła. Tak poprawia się też literówkę w adresie z rejestracji.
+- **Reset hasła** (`profile.password.reset.other`) wysyła zwykły link na adres konta. Administrator hasła nie poznaje ani nie ustawia.
+- Danych logowania kont Google nikt nie zmienia.
 
 ## Potwierdzenie adresu i hasło
 
@@ -66,7 +77,7 @@ Dotyczy tylko kont lokalnych. Adres konta Google pochodzi z Google i nikt go nie
 
 Zmiana wymaga obecnego hasła: bez niego ktoś z dostępem do otwartej sesji mógłby podmienić adres, zresetować hasło i przejąć konto.
 
-Nowy adres trafia do `pending_email`, a na niego idzie link potwierdzający. Do kliknięcia linku konto działa na starym adresie. Po potwierdzeniu nowy adres zastępuje stary, a na stary idzie informacja o zmianie, bez podawania nowego.
+Nowy adres trafia do `pending_email`, a na niego idzie link potwierdzający. Do kliknięcia linku konto działa na starym adresie. Po potwierdzeniu nowy adres zastępuje stary, a na stary idzie informacja o zmianie, bez podawania nowego. Na adres, który nigdy nie był potwierdzony, nic nie wysyłamy.
 
 - Nowy adres musi być wolny — nie może go mieć żadne konto w `email`. Sprawdzamy to przy zleceniu zmiany i jeszcze raz przy potwierdzeniu.
 - Potwierdzenie nie wymaga zalogowania, bo link można otworzyć na innym urządzeniu. Tak jak przy rejestracji, trzeba kliknąć przycisk na stronie.
@@ -75,6 +86,6 @@ Nowy adres trafia do `pending_email`, a na niego idzie link potwierdzający. Do 
 
 ## Usuwanie konta
 
-Użytkownik nie usuwa konta sam — robi to na jego prośbę Administrator (`user.delete`). Usunięcie to **anonimizacja**: `login`, `email`, `pending_email`, `password` i `google_id` są czyszczone, [sesje i niewykorzystane linki](auth.md) usuwane, a postacie i posty zostają.
+Użytkownik nie usuwa konta sam — robi to na jego prośbę Administrator (`user.delete`). Usunięcie to **anonimizacja**: `login`, `email`, `pending_email`, `password` i `google_id` są czyszczone, [sesje i niewykorzystane linki](auth.md) usuwane, a postacie i posty zostają. Imiona postaci pozostają zajęte, a login i adres się zwalniają. Tej operacji nie da się cofnąć.
 
 **Powiązane:** [Character](character.md) · [Sesje i linki](auth.md) · [Role / Permission / UserRestriction](permission.md) · [Role](../permissions/roles.md) · [Model uprawnień](../permissions/model.md)
