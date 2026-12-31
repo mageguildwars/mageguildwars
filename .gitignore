@@ -6,6 +6,9 @@ dist/
 .next/
 out/
 
+# Images uploaded to the local API
+/apps/api/uploads/
+
 # Environment files (only the examples are committed)
 .env*
 !.env.example
