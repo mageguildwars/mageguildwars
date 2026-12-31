@@ -17,8 +17,9 @@ export function AccountSettings({ characterList }: AccountSettingsProps) {
   const router = useRouter();
   const { data: user } = useCurrentUser();
 
+  const isLocal = user?.authProvider === 'local';
   const canEditBasics = user?.permissions.includes('profile.edit.basic.own');
-  const canChangePassword = user?.permissions.includes('profile.password.change.own');
+  const canChangePassword = isLocal && user.permissions.includes('profile.password.change.own');
   const canViewProfile = user?.permissions.includes('profile.view');
 
   useEffect(() => {
@@ -47,12 +48,20 @@ export function AccountSettings({ characterList }: AccountSettingsProps) {
           <RestrictionList restrictions={user.restrictions} />
         </PanelSection>
       )}
-      <PanelSection title="Login">
-        {canEditBasics ? <ChangeLoginForm login={user.login ?? ''} /> : <p>{user.login}</p>}
-      </PanelSection>
+      {isLocal && (
+        <PanelSection title="Login">
+          {canEditBasics ? <ChangeLoginForm login={user.login ?? ''} /> : <p>{user.login}</p>}
+        </PanelSection>
+      )}
       <PanelSection title="E-mail">
         <p className="break-all">{user.email}</p>
-        {canEditBasics && <ChangeEmailForm pendingEmail={user.pendingEmail} />}
+        {!isLocal && (
+          <p className="text-sm text-muted-foreground">
+            Logujesz się przez Google, więc konto nie ma loginu ani hasła, a e-mail jest taki jak w
+            Google.
+          </p>
+        )}
+        {isLocal && canEditBasics && <ChangeEmailForm pendingEmail={user.pendingEmail} />}
       </PanelSection>
       {canChangePassword && (
         <PanelSection title="Hasło">

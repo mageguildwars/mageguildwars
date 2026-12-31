@@ -9,6 +9,7 @@ import { useForm } from 'common/hooks';
 import { useRegister } from '../../api';
 import { AuthHeading } from '../AuthHeading';
 import { CheckInbox } from '../CheckInbox';
+import { GoogleSignIn } from '../GoogleSignIn';
 import { NewPasswordField } from '../NewPasswordField';
 import { TextLink } from '../TextLink';
 
@@ -31,6 +32,7 @@ export function RegisterForm() {
   return (
     <>
       <AuthHeading title="Załóż konto" />
+      <GoogleSignIn />
       <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
         {formError && <FormAlert>{formError}</FormAlert>}
         <TextField
