@@ -6,6 +6,7 @@ import type { Env } from '../config/env.schema';
 import {
   emailChangedMail,
   emailChangeMail,
+  loginChangedMail,
   passwordResetMail,
   verificationMail,
 } from './templates';
@@ -37,6 +38,10 @@ export class MailService {
 
   sendEmailChanged(to: string) {
     this.dispatch(to, emailChangedMail());
+  }
+
+  sendLoginChanged(to: string, login: string) {
+    this.dispatch(to, loginChangedMail(login));
   }
 
   private link(path: string, token: string) {

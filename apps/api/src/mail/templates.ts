@@ -47,3 +47,15 @@ export const emailChangedMail = () => ({
     'Jeśli to nie Ty zmieniasz adres, napisz do Administracji.',
   ].join('\n'),
 });
+
+export const loginChangedMail = (login: string) => ({
+  subject: 'Login Twojego konta w MageGuildWars został zmieniony',
+  text: [
+    'Cześć!',
+    '',
+    `Administracja zmieniła login Twojego konta. Od teraz logujesz się jako: ${login}`,
+    '',
+    'Hasło pozostaje bez zmian. Nadal możesz też logować się adresem e-mail.',
+    'Jeśli masz pytania, napisz do Administracji.',
+  ].join('\n'),
+});
