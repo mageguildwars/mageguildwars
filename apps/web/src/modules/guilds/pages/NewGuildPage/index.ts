@@ -1,0 +1,1 @@
+export { NewGuildPage } from './NewGuildPage';
