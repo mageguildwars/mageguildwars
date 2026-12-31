@@ -116,11 +116,11 @@ Status `pending` dotyczy tylko wejścia do gry — edycja zatwierdzonej karty go
 
 ## Usuwanie postaci
 
-Postać usuwa tylko Administrator (`character.delete`). Usunięcie jest miękkie — wypełnia `deleted_at`:
+Postać usuwa tylko Administrator (`character.delete`), ale nie tę, której właśnie [używa](../permissions/model.md#ograniczenia-poza-macierzą). Usunięcie jest miękkie — wypełnia `deleted_at`:
 
 - postać znika z list i wyszukiwarki, nie można jej wybrać jako aktywnej ani użyć do posta,
 - jej posty i wątki zostają; przy nich nazwa postaci ma dopisek „(Gracz)”, np. „Natsu (Gracz)”. Dopisek wynika z `deleted_at` przy wyświetlaniu — `first_name` w bazie się nie zmienia,
 - imię się zwalnia i może je przyjąć inna postać,
-- jeśli była aktywną postacią konta, konto przechodzi na inną swoją postać; gdy żadnej nie ma, `active_character_id` = `null` i interfejs prosi o utworzenie nowej ([co wolno takiemu kontu](../permissions/model.md#rozstrzyganie)).
+- jeśli była aktywną postacią konta, konto przechodzi na najstarszą ze swoich pozostałych; gdy żadnej nie ma, `active_character_id` = `null` i interfejs prosi o utworzenie nowej ([co wolno takiemu kontu](../permissions/model.md#rozstrzyganie)).
 
 **Powiązane:** [User](user.md) · [Guild](guild.md) · [Title](title.md) · [Statystyki](stats.md) · [PD](pd.md) · [Posiadane rzeczy](character-content.md) · [Macierz uprawnień](../permissions/matrix.md)

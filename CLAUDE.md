@@ -175,7 +175,7 @@ Nowy ekran projektujemy w duchu makiet: zajrzyj do najbliższej z nich, ale zł�
 ### UI
 
 - Nie implementuj własnych komponentów, gdy shadcn/ui ma gotowy odpowiednik — dodaj go przez CLI i rozbij według procedury z [docs/frontend.md](docs/frontend.md#komponenty-shadcnui)
-- Nie używaj inline styles (`style={{}}`) — wyłącznie klasy Tailwind
+- Nie używaj inline styles (`style={{}}`) — wyłącznie klasy Tailwind. Jedyny wyjątek to `HexColor` (kolor wybrany przez użytkownika); kolejnych nie dodawaj
 - Nie twórz oddzielnych plików CSS/SCSS — Tailwind + globalny plik CSS wystarczą
 
 ### Architektura

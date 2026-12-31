@@ -130,3 +130,12 @@
     @apply font-sans;
   }
 }
+
+/* Any color chosen by a user, moved to a lightness that is readable on the background of the theme */
+@utility hex-color {
+  --hex-readable: oklch(from var(--hex) min(l, 0.35 + 0.2 * l) c h);
+
+  @variant dark {
+    --hex-readable: oklch(from var(--hex) max(l, 0.6 + 0.2 * l) c h);
+  }
+}

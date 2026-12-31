@@ -7,5 +7,7 @@ export * from './Field';
 export * from './Input';
 export * from './Label';
 export * from './NativeSelect';
+export * from './Popover';
 export * from './Separator';
+export * from './Tabs';
 export * from './Textarea';

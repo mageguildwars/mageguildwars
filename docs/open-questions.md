@@ -28,10 +28,8 @@ Czy odrzucona postać może zgłosić się jeszcze raz. Klucz [QuestParticipant]
 
 [Opis projektu](overview.md) mówi o „kontynencie Fiore”, a [forum](data-model/forum.md) o „Królestwie Fiore”.
 
-## BBCode i wyszukiwarka: przy implementacji
+## Wyszukiwarka: przy implementacji
 
-- Parser [BBCode](content-format.md) własny czy z biblioteki.
-- Które kolory wchodzą do palety i jakie są stopnie rozmiaru (nowe tokeny w `globals.css`).
 - Jak wyszukiwać polskie słowa z odmianą w PostgreSQL.
 
 ## Przedmioty
