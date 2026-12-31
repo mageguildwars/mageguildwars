@@ -30,4 +30,5 @@ export const THROTTLER_OPTIONS: ThrottlerModuleOptions = {
 };
 
 export const SIGN_IN_LIMIT = { default: { limit: 50, ttl: 15 * MINUTE_MS } };
+export const CURRENT_PASSWORD_LIMIT = { default: { limit: 10, ttl: 15 * MINUTE_MS } };
 export const EMAIL_LINK_LIMIT = { default: { limit: 10, ttl: 15 * MINUTE_MS } };
