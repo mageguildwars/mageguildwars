@@ -11,10 +11,13 @@ import { AuthService } from './auth.service';
 import { CleanupService } from './cleanup.service';
 import { CurrentUserService } from './current-user.service';
 import { EmailTokensService } from './email-tokens.service';
+import { GoogleClient } from './google-client';
+import { GoogleController } from './google.controller';
+import { GoogleService } from './google.service';
 import { SessionsService } from './sessions.service';
 
 @Module({
-  controllers: [AccountController, AuthController],
+  controllers: [AccountController, AuthController, GoogleController],
   exports: [AccountService, CurrentUserService, EmailTokensService, SessionsService],
   imports: [CharactersModule, MailModule, PermissionsModule, UsersModule],
   providers: [
@@ -23,6 +26,8 @@ import { SessionsService } from './sessions.service';
     CleanupService,
     CurrentUserService,
     EmailTokensService,
+    GoogleClient,
+    GoogleService,
     SessionsService,
   ],
 })

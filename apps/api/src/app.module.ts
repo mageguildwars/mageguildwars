@@ -11,7 +11,7 @@ import { ApiExceptionFilter } from './common/api-exception.filter';
 import { OriginGuard } from './common/origin.guard';
 import { THROTTLER_OPTIONS } from './common/throttling';
 import { createValidationPipe } from './common/validation.pipe';
-import { validateEnv } from './config/env.schema';
+import { getEnvFileName, validateEnv } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
 import { ModerationModule } from './moderation/moderation.module';
@@ -22,7 +22,12 @@ import { UsersModule } from './users/users.module';
 @Module({
   controllers: [HealthController],
   imports: [
-    ConfigModule.forRoot({ cache: true, isGlobal: true, validate: validateEnv }),
+    ConfigModule.forRoot({
+      cache: true,
+      envFilePath: getEnvFileName(process.env.NODE_ENV),
+      isGlobal: true,
+      validate: validateEnv,
+    }),
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot(THROTTLER_OPTIONS),
     AuthModule,

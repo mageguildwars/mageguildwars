@@ -37,6 +37,7 @@ export class CurrentUserService {
 
     return {
       activeCharacter: active?.summary ?? null,
+      authProvider: user.authProvider,
       ban: user.bannedAt
         ? { bannedAt: user.bannedAt.toISOString(), reason: user.banReason ?? '' }
         : null,
