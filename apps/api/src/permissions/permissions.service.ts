@@ -2,12 +2,16 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import {
   PERMISSION_KEYS,
+  type PermissionKey,
   PERMISSIONS,
+  type Restriction,
   ROLE_KEYS,
   ROLE_NAMES,
   type RoleKey,
 } from '@mageguildwars/contracts';
 import {
+  and,
+  asc,
   type Database,
   eq,
   inArray,
@@ -52,14 +56,61 @@ export class PermissionsService {
     return new Set(rows.map((row) => row.key));
   }
 
-  async getRestrictions(userId: string): Promise<Set<string>> {
+  async getRestrictions(userId: string): Promise<Restriction[]> {
     const rows = await this.db
-      .select({ key: permissions.key })
+      .select({
+        createdAt: userRestrictions.createdAt,
+        key: permissions.key,
+        reason: userRestrictions.reason,
+      })
       .from(userRestrictions)
       .innerJoin(permissions, eq(permissions.id, userRestrictions.permissionId))
-      .where(eq(userRestrictions.userId, userId));
+      .where(eq(userRestrictions.userId, userId))
+      .orderBy(asc(userRestrictions.createdAt));
 
-    return new Set(rows.map((row) => row.key));
+    return rows.map(({ createdAt, key, reason }) => ({
+      createdAt: createdAt.toISOString(),
+      permission: key as PermissionKey,
+      reason,
+    }));
+  }
+
+  /** Which of these accounts have at least one restriction */
+  async findRestricted(userIds: string[]): Promise<Set<string>> {
+    const rows = await this.db
+      .selectDistinct({ userId: userRestrictions.userId })
+      .from(userRestrictions)
+      .where(inArray(userRestrictions.userId, userIds));
+
+    return new Set(rows.map((row) => row.userId));
+  }
+
+  /** Restricting the same permission again replaces the reason */
+  async restrict(
+    userId: string,
+    permission: PermissionKey,
+    { createdBy, reason }: { createdBy: string; reason: string },
+  ) {
+    const values = { createdAt: new Date(), createdBy, reason };
+
+    await this.db
+      .insert(userRestrictions)
+      .values({ ...values, permissionId: await this.getPermissionId(permission), userId })
+      .onConflictDoUpdate({
+        set: values,
+        target: [userRestrictions.userId, userRestrictions.permissionId],
+      });
+  }
+
+  async liftRestriction(userId: string, permission: PermissionKey) {
+    await this.db
+      .delete(userRestrictions)
+      .where(
+        and(
+          eq(userRestrictions.userId, userId),
+          eq(userRestrictions.permissionId, await this.getPermissionId(permission)),
+        ),
+      );
   }
 
   /** Makes the tables match the matrix from `@mageguildwars/contracts`; safe to run repeatedly */
@@ -96,5 +147,18 @@ export class PermissionsService {
           ),
         );
     });
+  }
+
+  private async getPermissionId(key: PermissionKey): Promise<string> {
+    const [permission] = await this.db
+      .select({ id: permissions.id })
+      .from(permissions)
+      .where(eq(permissions.key, key));
+
+    if (!permission) {
+      throw new Error(`Permission "${key}" does not exist: run the seed command`);
+    }
+
+    return permission.id;
   }
 }
