@@ -12,7 +12,9 @@ type FormOptions<Values, Data> = {
 export type FieldProps = {
   error: string | undefined;
   name: string;
-  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onChange: (
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => void;
   value: string;
 };
 
