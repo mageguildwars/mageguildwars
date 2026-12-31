@@ -62,6 +62,8 @@ Rejestracja tworzy samo [konto](user.md), bez postaci. Pierwszą postać gracz z
 
 `first_name` jest unikalne bez rozróżniania wielkości liter („Natsu” i „natsu” to to samo imię) wśród wszystkich postaci nieusuniętych, także profili służbowych. Imię [usuniętej postaci](#usuwanie-postaci) się zwalnia.
 
+Ma od 2 do 40 znaków: litery, spacje, apostrofy i łączniki.
+
 ## Profil służbowy
 
 Postać z rolą `game_master`, `moderator` lub `admin`:

@@ -1,6 +1,6 @@
 # Architektura
 
-> **Status:** szkielet monorepo gotowy (grudzień 2026) — aplikacje i pakiety wygenerowane, brak logiki domenowej i tabel. Zmiany decyzji dokumentujemy tutaj.
+> **Status:** faza 1 z [planu prac](roadmap.md) — konta, uprawnienia i pierwsza postać. Zmiany decyzji dokumentujemy tutaj.
 
 ## Stos technologiczny
 
@@ -73,16 +73,31 @@ docs/           dokumentacja projektu
 
 ## Lokalna baza danych
 
-- `docker-compose.yml` w roocie: PostgreSQL 18 (port tylko na `127.0.0.1`), dane z root `.env`.
+- `docker-compose.yml` w roocie: PostgreSQL 18 i Mailpit (porty tylko na `127.0.0.1`), dane z root `.env`. Mailpit przechwytuje wszystkie wysłane lokalnie e-maile: http://localhost:8025.
 - Podział plików env: root `.env` — docker-compose i `drizzle-kit` (`packages/db`); `apps/api/.env` — API. Oba mają `.env.example` z bezpiecznymi wartościami lokalnymi.
 - API: `ConfigModule` z walidacją `zod` (`apps/api/src/config/env.schema.ts`) — błędny lub brakujący env zatrzymuje start. Połączenie z bazą udostępnia globalny `DatabaseModule` pod tokenem `DRIZZLE`; pula `pg` jest zamykana przy `onApplicationShutdown`.
+- Operatory zapytań (`eq`, `and`, `sql`…) API importuje z `@mageguildwars/db`, nie z `drizzle-orm` — jedna instancja biblioteki dla schematu i zapytań.
+- Testy integracyjne używają osobnej bazy `mageguildwars_test` i same ją zakładają. Inny adres: `TEST_DATABASE_URL`; nazwa bazy musi kończyć się na `_test`, bo testy czyszczą tabele.
+
+## Komendy API
+
+Wymagają zbudowanego API (`pnpm build`) i wykonanych migracji:
+
+- `pnpm db:seed` — zapisuje role i [macierz uprawnień](permissions/matrix.md) z `@mageguildwars/contracts`. Można uruchamiać wielokrotnie; **trzeba po każdej zmianie macierzy**. Bez niej nie da się założyć postaci.
+- `pnpm admin:create --email <adres konta> --name <nazwa profilu>` — [pierwszy Administrator](permissions/roles.md#uwagi-do-ról). Odmawia, gdy jakiś już istnieje.
 
 ## Uwierzytelnianie
 
 - **Sesje w PostgreSQL**, identyfikator w ciasteczku `httpOnly` ([Session](data-model/auth.md#session)). Ban i wylogowanie działają od razu — dlatego sesje zamiast JWT.
-- Sesja wygasa po 30 dniach bez aktywności — każde zapytanie przedłuża ją o kolejne 30 dni.
-- API wysyła e-maile: potwierdzenie adresu, reset hasła i zmiana adresu ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
-- E-maile idą przez **SMTP**; serwer i dane logowania pochodzą z konfiguracji. Lokalnie ma je przechwytywać Mailpit, żeby nic nie wychodziło na zewnątrz — do dodania w `docker-compose.yml` razem z modułem `auth`.
+- Sesja wygasa po 30 dniach bez aktywności; użycie przedłuża ją o kolejne 30 dni (zapis najwyżej raz na godzinę).
+- Ciasteczko jest `httpOnly`, `SameSite=Lax` i należy tylko do hosta API. W produkcji ma `Secure` i prefiks `__Host-`, więc subdomeny dev i prod go nie współdzielą.
+- **Hasła:** argon2id wbudowany w Node (od 24.7), parametry OWASP zapisane w skrócie, więc można je później podnieść.
+- **Endpointy są domyślnie zamknięte:** bez `@Public()` wymagają sesji, a `@RequirePermission('klucz')` dodatkowo uprawnienia. Dane konta z wynikiem [rozstrzygania](permissions/model.md#rozstrzyganie) zwraca `GET /auth/me` (dla gościa `user: null`).
+- **CSRF i CORS:** zapytania inne niż odczyt muszą mieć nagłówek `Origin` równy `WEB_URL`; ten sam adres jest jedynym dozwolonym w CORS (z `credentials`).
+- **Limity zapytań:** ogólny na IP, ostrzejsze dla logowania (IP oraz IP + login) i wysyłki linków. Liczniki są w pamięci procesu, co wystarcza dla jednej instancji API. Za reverse proxy trzeba ustawić `TRUST_PROXY_HOPS`, inaczej wszyscy klienci mają wspólny limit.
+- **Błędy API** mają wspólny format `{ code, message, fields? }` (`ApiErrorBody` w `contracts`); `message` jest po polsku i nadaje się do pokazania.
+- API wysyła e-maile: potwierdzenie adresu, reset hasła i (od fazy 2) zmiana adresu ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
+- E-maile idą przez **SMTP**; serwer i dane logowania pochodzą z konfiguracji. Lokalnie przechwytuje je Mailpit, żeby nic nie wychodziło na zewnątrz. Wysyłka nie wstrzymuje odpowiedzi, bo jej czas zdradzałby, czy konto istnieje.
 - Niepotwierdzone konta usuwa zadanie cykliczne w API ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
 - Pierwszego Administratora zakłada [skrypt seed](permissions/roles.md#uwagi-do-ról).
 

@@ -30,6 +30,7 @@ describe('api client', () => {
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe(`${API_URL}/characters/1`);
     expect(init?.method).toBe('GET');
+    expect(init?.credentials).toBe('include');
     expect(init?.body).toBeUndefined();
     expect(new Headers(init?.headers).get('Accept')).toBe('application/json');
   });

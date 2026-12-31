@@ -1,29 +1,45 @@
 import { validateEnv } from './env.schema';
 
-const DATABASE_URL = 'postgres://user:password@localhost:5432/db';
+const REQUIRED = {
+  DATABASE_URL: 'postgres://user:password@localhost:5432/db',
+  MAIL_FROM: 'MageGuildWars <no-reply@example.test>',
+  SMTP_HOST: 'localhost',
+  SMTP_PORT: '1025',
+  WEB_URL: 'http://localhost:3000',
+};
 
 describe('validateEnv', () => {
   it('applies defaults for optional variables', () => {
-    expect(validateEnv({ DATABASE_URL })).toEqual({
-      DATABASE_URL,
+    expect(validateEnv(REQUIRED)).toEqual({
+      ...REQUIRED,
       NODE_ENV: 'development',
       PORT: 3001,
+      SMTP_PORT: 1025,
+      SMTP_SECURE: false,
+      TRUST_PROXY_HOPS: 0,
     });
   });
 
   it('coerces PORT from string', () => {
-    expect(validateEnv({ DATABASE_URL, PORT: '4000' }).PORT).toBe(4000);
+    expect(validateEnv({ ...REQUIRED, PORT: '4000' }).PORT).toBe(4000);
   });
 
-  it('rejects missing DATABASE_URL', () => {
-    expect(() => validateEnv({})).toThrow(/DATABASE_URL/);
+  it('reduces WEB_URL to its origin', () => {
+    expect(validateEnv({ ...REQUIRED, WEB_URL: 'https://example.test/' }).WEB_URL).toBe(
+      'https://example.test',
+    );
   });
 
-  it('rejects non-postgres DATABASE_URL', () => {
-    expect(() => validateEnv({ DATABASE_URL: 'mysql://localhost/db' })).toThrow(/DATABASE_URL/);
+  it.each(Object.keys(REQUIRED))('rejects missing %s', (key) => {
+    expect(() => validateEnv({ ...REQUIRED, [key]: undefined })).toThrow(key);
   });
 
-  it('rejects unknown NODE_ENV', () => {
-    expect(() => validateEnv({ DATABASE_URL, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
+  it.each([
+    ['DATABASE_URL', 'mysql://localhost/db'],
+    ['NODE_ENV', 'staging'],
+    ['WEB_URL', 'localhost:3000'],
+    ['SMTP_USER', 'user-without-password'],
+  ])('rejects invalid %s', (key, value) => {
+    expect(() => validateEnv({ ...REQUIRED, [key]: value })).toThrow(key);
   });
 });

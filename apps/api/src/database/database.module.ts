@@ -1,11 +1,14 @@
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { createDb, type DatabaseConnection } from '@mageguildwars/db';
+import { createDb, type Database, type DatabaseConnection } from '@mageguildwars/db';
 
 import type { Env } from '../config/env.schema';
 
 export const DRIZZLE = Symbol('DRIZZLE');
+
+/** The database or an open transaction, so that services of several modules can share one */
+export type DbExecutor = Database | Parameters<Parameters<Database['transaction']>[0]>[0];
 
 const DATABASE_CONNECTION = Symbol('DATABASE_CONNECTION');
 

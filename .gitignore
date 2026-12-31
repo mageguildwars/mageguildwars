@@ -6,14 +6,13 @@ dist/
 .next/
 out/
 
-# Environment files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-apps/api/.env
-apps/web/.env.local
+# Environment files (only the examples are committed)
+.env*
+!.env.example
+
+# Private keys
+*.pem
+*.key
 
 # IDE
 .idea/

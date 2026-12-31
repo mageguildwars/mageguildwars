@@ -3,9 +3,17 @@
   "compilerOptions": {
     "types": ["node", "jest"],
     "paths": {
+      "auth/api": ["./src/modules/auth/api"],
+      "auth/components": ["./src/modules/auth/components"],
+      "auth/models": ["./src/modules/auth/models"],
+      "auth/pages": ["./src/modules/auth/pages"],
+      "characters/api": ["./src/modules/characters/api"],
+      "characters/components": ["./src/modules/characters/components"],
+      "characters/pages": ["./src/modules/characters/pages"],
       "common/api": ["./src/modules/common/api"],
       "common/components": ["./src/modules/common/components"],
       "common/components/ui": ["./src/modules/common/components/ui"],
+      "common/hooks": ["./src/modules/common/hooks"],
       "common/utils": ["./src/modules/common/utils"],
       "home/pages": ["./src/modules/home/pages"]
     }

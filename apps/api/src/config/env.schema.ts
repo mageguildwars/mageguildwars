@@ -1,10 +1,24 @@
 import { z } from 'zod';
 
-export const envSchema = z.object({
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().positive().default(3001),
-});
+export const envSchema = z
+  .object({
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    MAIL_FROM: z.string().min(1),
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(3001),
+    SMTP_HOST: z.string().min(1),
+    SMTP_PASSWORD: z.string().min(1).optional(),
+    SMTP_PORT: z.coerce.number().int().positive(),
+    SMTP_SECURE: z.stringbool().default(false),
+    SMTP_USER: z.string().min(1).optional(),
+    TRUST_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
+    // Only the origin matters: it is compared with the Origin header and used as a base for e-mail links
+    WEB_URL: z.url({ protocol: /^https?$/ }).transform((value) => new URL(value).origin),
+  })
+  .refine((env) => (env.SMTP_USER === undefined) === (env.SMTP_PASSWORD === undefined), {
+    message: 'SMTP_USER and SMTP_PASSWORD must be set together',
+    path: ['SMTP_USER'],
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

@@ -54,9 +54,9 @@ W pierwszej wersji [ramki](content-format.md#ukryta-treść) są stałe. Późni
 
 Na start sekrety są w plikach `.env` (lokalnie) i zmiennych platformy deploymentu (serwer). Przejście na zewnętrzny menedżer sekretów z wstrzykiwaniem w runtime rozważone i odłożone (limity planów darmowych przy kilku projektach). Wrócić do tematu przed pierwszym wdrożeniem prod albo przy kolejnym projekcie.
 
-## CORS w API
+## Sesja w Server Components
 
-`apps/api` nie ma jeszcze włączonego CORS. Pierwsze zapytanie z przeglądarki (hooki TanStack Query w `apps/web`) wymaga `app.enableCors()` z listą dozwolonych originów z konfiguracji (zmienna w `env.schema.ts`, osobna wartość dev/prod). [Sesje w ciasteczku](architecture.md#uwierzytelnianie) wymagają też `credentials` po obu stronach, ochrony przed CSRF i przekazywania ciasteczka w zapytaniach z Server Components. Do zrobienia razem z modułem `auth`.
+Dane zależne od zalogowania pobiera na razie tylko przeglądarka. Ciasteczko sesji należy do hosta API, więc serwer `apps/web` na innej subdomenie go nie dostaje i nie może go przekazać dalej. Do rozstrzygnięcia, gdy strona renderowana na serwerze będzie zależeć od aktywnej postaci (najpóźniej [forum](data-model/forum.md)): wspólna domena ciasteczka albo API pod adresem aplikacji webowej (proxy).
 
 ## Adres API dla Server Components
 
