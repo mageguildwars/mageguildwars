@@ -1,0 +1,1 @@
+export { BbCodeColorPicker } from './BbCodeColorPicker';
