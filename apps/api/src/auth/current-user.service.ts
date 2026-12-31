@@ -42,6 +42,7 @@ export class CurrentUserService {
         ? { bannedAt: user.bannedAt.toISOString(), reason: user.banReason ?? '' }
         : null,
       email: user.email,
+      guildId: active?.guildId ?? null,
       id: user.id,
       login: user.login,
       pendingEmail: user.pendingEmail,
