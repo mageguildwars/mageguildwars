@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 
 import { defineConfig } from 'drizzle-kit';
 
-// drizzle-kit runs with the package directory as cwd; locally the URL comes from the root .env
-const ENV_FILE = '../../.env';
+// drizzle-kit runs with the package directory as cwd; NODE_ENV chooses the file, like in the API
+const ENV_FILE = `../../.env.${process.env.NODE_ENV ?? 'development'}`;
 
 if (existsSync(ENV_FILE)) {
   process.loadEnvFile(ENV_FILE);
