@@ -14,6 +14,7 @@ import { createValidationPipe } from './common/validation.pipe';
 import { validateEnv } from './config/env.schema';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health/health.controller';
+import { ModerationModule } from './moderation/moderation.module';
 import { PermissionGuard } from './permissions/permission.guard';
 import { PermissionsModule } from './permissions/permissions.module';
 import { UsersModule } from './users/users.module';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     CharactersModule,
     DatabaseModule,
+    ModerationModule,
     PermissionsModule,
     UsersModule,
   ],

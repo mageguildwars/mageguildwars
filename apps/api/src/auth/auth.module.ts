@@ -15,7 +15,7 @@ import { SessionsService } from './sessions.service';
 
 @Module({
   controllers: [AccountController, AuthController],
-  exports: [CurrentUserService, SessionsService],
+  exports: [AccountService, CurrentUserService, EmailTokensService, SessionsService],
   imports: [CharactersModule, MailModule, PermissionsModule, UsersModule],
   providers: [
     AccountService,

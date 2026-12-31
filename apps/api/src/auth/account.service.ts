@@ -12,7 +12,7 @@ import { EmailTokensService } from './email-tokens.service';
 import { hashPassword, verifyPassword } from './password';
 import { SessionsService } from './sessions.service';
 
-/** Sign-in details changed by the owner of the account */
+/** Sign-in details of an existing account, changed by its owner or by moderation */
 @Injectable()
 export class AccountService {
   constructor(
@@ -43,9 +43,14 @@ export class AccountService {
     await this.users.changeLogin(userId, login);
   }
 
-  /** The address changes only after a click in the link sent to the new one */
   async requestEmailChange(userId: string, { currentPassword, email }: ChangeEmailInput) {
-    const account = await this.checkPassword(userId, currentPassword);
+    await this.checkPassword(userId, currentPassword);
+    await this.startEmailChange(userId, email);
+  }
+
+  /** The address changes only after a click in the link sent to the new one */
+  async startEmailChange(userId: string, email: string) {
+    const account = await this.getLocalAccount(userId);
 
     if (email === account.email) {
       const message = 'To jest obecny adres konta.';
@@ -65,6 +70,20 @@ export class AccountService {
     });
 
     this.mail.sendEmailChange(email, token);
+  }
+
+  async sendPasswordReset(userId: string) {
+    const { email, emailVerifiedAt } = await this.getLocalAccount(userId);
+
+    if (!email || !emailVerifiedAt) {
+      throw new ApiException(
+        HttpStatus.CONFLICT,
+        'EMAIL_NOT_VERIFIED',
+        'Adres e-mail tego konta nie jest potwierdzony.',
+      );
+    }
+
+    this.mail.sendPasswordReset(email, await this.emailTokens.issue(userId, 'reset_password'));
   }
 
   async confirmEmailChange(token: string) {
@@ -90,8 +109,6 @@ export class AccountService {
         currentPassword: message,
       });
     }
-
-    return account;
   }
 
   private async getLocalAccount(userId: string) {
@@ -105,6 +122,6 @@ export class AccountService {
       );
     }
 
-    return { email: user.email, password: user.password };
+    return { ...user, password: user.password };
   }
 }
