@@ -1,6 +1,6 @@
 # Architektura
 
-> **Status:** faza 1 z [planu prac](roadmap.md) — konta, uprawnienia i pierwsza postać. Zmiany decyzji dokumentujemy tutaj.
+> **Status:** faza 1 i część A fazy 2 z [planu prac](roadmap.md) — konta, uprawnienia, pierwsza postać i ustawienia własnego konta. Zmiany decyzji dokumentujemy tutaj.
 
 ## Stos technologiczny
 
@@ -94,9 +94,9 @@ Wymagają zbudowanego API (`pnpm build`) i wykonanych migracji:
 - **Hasła:** argon2id wbudowany w Node (od 24.7), parametry OWASP zapisane w skrócie, więc można je później podnieść.
 - **Endpointy są domyślnie zamknięte:** bez `@Public()` wymagają sesji, a `@RequirePermission('klucz')` dodatkowo uprawnienia. Dane konta z wynikiem [rozstrzygania](permissions/model.md#rozstrzyganie) zwraca `GET /auth/me` (dla gościa `user: null`).
 - **CSRF i CORS:** zapytania inne niż odczyt muszą mieć nagłówek `Origin` równy `WEB_URL`; ten sam adres jest jedynym dozwolonym w CORS (z `credentials`).
-- **Limity zapytań:** ogólny na IP, ostrzejsze dla logowania (IP oraz IP + login) i wysyłki linków. Liczniki są w pamięci procesu, co wystarcza dla jednej instancji API. Za reverse proxy trzeba ustawić `TRUST_PROXY_HOPS`, inaczej wszyscy klienci mają wspólny limit.
+- **Limity zapytań:** ogólny na IP, ostrzejsze dla logowania (IP oraz IP + login), wysyłki linków i zmian wymagających obecnego hasła. Liczniki są w pamięci procesu, co wystarcza dla jednej instancji API. Za reverse proxy trzeba ustawić `TRUST_PROXY_HOPS`, inaczej wszyscy klienci mają wspólny limit.
 - **Błędy API** mają wspólny format `{ code, message, fields? }` (`ApiErrorBody` w `contracts`); `message` jest po polsku i nadaje się do pokazania.
-- API wysyła e-maile: potwierdzenie adresu, reset hasła i (od fazy 2) zmiana adresu ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
+- API wysyła e-maile: potwierdzenie adresu, reset hasła, potwierdzenie nowego adresu i informacja o zmianie na stary ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
 - E-maile idą przez **SMTP**; serwer i dane logowania pochodzą z konfiguracji. Lokalnie przechwytuje je Mailpit, żeby nic nie wychodziło na zewnątrz. Wysyłka nie wstrzymuje odpowiedzi, bo jej czas zdradzałby, czy konto istnieje.
 - Niepotwierdzone konta usuwa zadanie cykliczne w API ([User](data-model/user.md#potwierdzenie-adresu-i-hasło)).
 - Pierwszego Administratora zakłada [skrypt seed](permissions/roles.md#uwagi-do-ról).

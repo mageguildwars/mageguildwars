@@ -142,6 +142,7 @@ Pakiet `cn` jest oficjalnym pakietem shadcn (repo `shadcn-ui/cn`) — zostaje. W
 - **`queryFn` zawsze przekazuje `signal`** do klienta — TanStack przerywa wtedy zapytanie przy odmontowaniu komponentu, zmianie klucza i `cancelQueries`.
 - Klucze z **fabryki** w `<moduł>/api/keys.ts` — ta sama fabryka w hooku i w `invalidateQueries`. Wszystkie zmienne użyte w `queryFn` muszą być w kluczu (`@tanstack/query/exhaustive-deps`).
 - **Nie pobieramy danych w `useEffect`.** Jeśli coś wymaga ręcznego `AbortController` (np. zapytanie spoza API), robimy to w hooku w `api/`, a kontroler przerywamy w funkcji sprzątającej.
+- **Query wewnątrz `<Suspense>` na stronie z `params` / `searchParams`:** taka część hydratuje się później niż nagłówek, więc cache może już mieć dane, których serwer nie wyrenderował. Dopóki `useIsHydrated` z `common/hooks` zwraca `false`, komponent renderuje to samo co serwer (przykład: `AccountProfile`).
 - Zasób czytany przez więcej niż jeden moduł → hook i jego klucze w `common/api` (jeden wpis w cache zamiast dwóch).
 
 ```ts

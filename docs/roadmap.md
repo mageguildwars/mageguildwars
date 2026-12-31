@@ -20,19 +20,28 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 - [x] [Pierwsza postać](data-model/character.md#pierwsza-postać) (samo imię) i przełączanie aktywnej postaci
 - [x] Pierwszy Administrator (`admin:create`)
 - [x] Ekrany: logowanie, rejestracja, reset hasła, potwierdzenie adresu, pierwsza postać, ban, menu konta
-- [ ] Sprawdzenie ekranów na szerokości telefonu
+- [x] Sprawdzenie ekranów na szerokości telefonu
 
 ## Faza 2: ustawienia konta i moderacja
 
-- [ ] Zmiana hasła — kończy wszystkie sesje poza bieżącą
-- [ ] [Zmiana adresu e-mail](data-model/user.md#zmiana-adresu-e-mail). Jest już: kolumna `pending_email` i typ linku `change_email`
-- [ ] [Profil konta](data-model/user.md#profil) z listą postaci
+### A. Własne konto
+
+- [x] Zmiana hasła — kończy wszystkie sesje poza bieżącą
+- [x] Zmiana loginu
+- [x] [Zmiana adresu e-mail](data-model/user.md#zmiana-adresu-e-mail)
+
+### B. Moderacja
+
 - [ ] [Hierarchia kont](permissions/model.md#ograniczenia-poza-macierzą) — potrzebna przed banami, blokadami i edycją cudzych kont
+- [ ] [Profil konta](data-model/user.md#profil). Jest już: lista zatwierdzonych postaci; brakuje loginu i adresu dla Moderatora i Administratora
 - [ ] Banowanie i zdejmowanie bana. Jest już: egzekwowanie bana i ekran z powodem
 - [ ] [Blokady konta](permissions/model.md#blokady-konta). Jest już: tabela i egzekwowanie
 - [ ] Zmiana cudzych danych podstawowych i reset cudzego hasła
 - [ ] [Usuwanie konta](data-model/user.md#usuwanie-konta) (anonimizacja)
 - [ ] Zakładanie [profili służbowych](data-model/character.md#profil-służbowy). Jest już: tylko pierwszy Administrator
+
+### C. Logowanie przez Google
+
 - [ ] Logowanie przez Google. Jest już: kolumny `google_id` i `auth_provider`
 
 ## Faza 3: gildie i karta postaci
