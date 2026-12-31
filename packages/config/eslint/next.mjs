@@ -133,5 +133,10 @@ export const nextConfig = (tsconfigRootDir) => {
       files: [`${MODULES_DIR}/${COMMON_MODULE}/api/**`],
       rules: { 'no-restricted-globals': 'off' },
     },
+    {
+      // Passes colors picked by users to CSS, which no class prepared in advance can do
+      files: [`${MODULES_DIR}/${COMMON_MODULE}/components/HexColor/HexColor.tsx`],
+      rules: { 'react/forbid-dom-props': 'off' },
+    },
   );
 };
