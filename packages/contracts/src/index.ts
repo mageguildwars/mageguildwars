@@ -3,5 +3,7 @@ export * from './bbcode/index.js';
 export * from './character.js';
 export * from './errors.js';
 export * from './form.js';
+export * from './guild.js';
+export * from './image.js';
 export * from './moderation.js';
 export * from './permissions.js';

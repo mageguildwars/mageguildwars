@@ -1,3 +1,4 @@
+export * from './excerpt.js';
 export * from './nodes.js';
 export { BB_MAX_DEPTH, parseBbCode, type ParsedBbCode } from './parse.js';
 export * from './redact.js';
