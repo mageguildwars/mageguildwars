@@ -10,6 +10,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+import { guilds } from './guilds.js';
 import { roles } from './permissions.js';
 import { users } from './users.js';
 
@@ -26,6 +27,8 @@ export const characters = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
     firstName: text('first_name').notNull(),
+    /** In force only while the card is approved */
+    guildId: uuid('guild_id').references(() => guilds.id),
     id: uuid('id').primaryKey().defaultRandom(),
     roleId: uuid('role_id')
       .notNull()
@@ -44,6 +47,7 @@ export const characters = pgTable(
     uniqueIndex('characters_first_name_lower_unique')
       .on(sql`lower(${table.firstName})`)
       .where(sql`${table.deletedAt} is null`),
+    index('characters_guild_id_index').on(table.guildId),
     index('characters_user_id_index').on(table.userId),
   ],
 );
