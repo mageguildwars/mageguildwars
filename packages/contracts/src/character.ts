@@ -11,6 +11,9 @@ export type CharacterSummary = {
   status: CharacterStatus;
 };
 
+/** What other players see of an account: only its approved characters */
+export type AccountProfile = { characters: CharacterSummary[]; id: string };
+
 export const characterNameSchema = z
   .string()
   .transform((value) => value.normalize('NFC').trim().replace(/\s+/g, ' '))
