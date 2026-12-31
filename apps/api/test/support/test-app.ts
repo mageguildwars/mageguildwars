@@ -47,6 +47,23 @@ export const createTestApp = async ({ withRequestLimits = false } = {}) => {
   const send = (method: 'delete' | 'post' | 'put', path: string, body: object = {}, cookie = '') =>
     request(server)[method](path).set('Origin', WEB_ORIGIN).set('Cookie', cookie).send(body);
 
+  /** Sends a multipart form; `file` goes into the given field */
+  const sendForm = (
+    method: 'post' | 'put',
+    path: string,
+    fields: Record<string, string>,
+    { cookie = '', file }: { cookie?: string; file?: { content: Buffer; field: string } } = {},
+  ) => {
+    const form = request(server)
+      [method](path)
+      .set('Origin', WEB_ORIGIN)
+      .set('Cookie', cookie)
+      .field(fields);
+
+    // The name lies about the type on purpose: only the content counts
+    return file ? form.attach(file.field, file.content, 'crest.gif') : form;
+  };
+
   const get = (path: string, cookie = '') => request(server).get(path).set('Cookie', cookie);
 
   const getToken = (to: string) => {
@@ -82,11 +99,13 @@ export const createTestApp = async ({ withRequestLimits = false } = {}) => {
 
   const reset = async () => {
     outbox.length = 0;
-    await db.execute(sql`truncate table users, roles, permissions restart identity cascade`);
+    await db.execute(
+      sql`truncate table users, guilds, roles, permissions restart identity cascade`,
+    );
     await app.get(PermissionsService, { strict: false }).syncMatrix();
   };
 
-  return { app, createAccount, db, get, getToken, outbox, register, reset, send, signIn };
+  return { app, createAccount, db, get, getToken, outbox, register, reset, send, sendForm, signIn };
 };
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;
