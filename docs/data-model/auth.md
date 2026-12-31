@@ -14,7 +14,7 @@ Encje [uwierzytelniania](../architecture.md#uwierzytelnianie): sesje i jednorazo
 
 Sesję przedłużamy najwyżej raz na godzinę, żeby nie zapisywać do bazy przy każdym odczycie.
 
-Wylogowanie usuwa sesję, a [reset hasła](user.md#potwierdzenie-adresu-i-hasło) i usunięcie konta — wszystkie sesje konta.
+Wylogowanie usuwa sesję, a [reset hasła](user.md#potwierdzenie-adresu-i-hasło) i usunięcie konta — wszystkie sesje konta. Zmiana hasła usuwa wszystkie poza bieżącą.
 
 ## EmailToken
 
@@ -31,7 +31,12 @@ Link z e-maila: potwierdzenie adresu, zmiana adresu albo reset hasła.
 
 Link jest jednorazowy — użycie usuwa wiersz. Konto ma najwyżej jeden link danego typu: wysłanie nowego unieważnia poprzedni (unikalna para `user_id`, `type`).
 
-Wygasłe sesje i linki usuwa co godzinę zadanie w API.
+Niewykorzystany link unieważnia też:
+
+- `change_email` — zmiana i reset hasła,
+- `reset_password` — [potwierdzenie nowego adresu](user.md#zmiana-adresu-e-mail).
+
+Wygasłe sesje i linki usuwa co godzinę zadanie w API. Razem z linkiem `change_email` czyści `pending_email` konta.
 
 W obu tabelach zapisujemy tylko skrót: sam odczyt bazy nie pozwala przejąć sesji ani użyć linku.
 
