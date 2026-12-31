@@ -4,13 +4,12 @@ import Link from 'next/link';
 import { use } from 'react';
 
 import { resetPasswordSchema } from '@mageguildwars/contracts';
-import { Button, buttonVariants } from 'common/components';
+import { Button, buttonVariants, FormAlert } from 'common/components';
 import { useForm } from 'common/hooks';
 
 import { useResetPassword } from '../../api';
 import type { LinkSearchParams } from '../../models';
 import { AuthHeading } from '../AuthHeading';
-import { FormAlert } from '../FormAlert';
 import { NewPasswordField } from '../NewPasswordField';
 import { TextLink } from '../TextLink';
 

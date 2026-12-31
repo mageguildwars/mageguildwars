@@ -3,10 +3,8 @@
 import { useState } from 'react';
 
 import { type EmailRequestInput, emailRequestSchema } from '@mageguildwars/contracts';
-import { Button, TextField } from 'common/components';
+import { Button, FormAlert, TextField } from 'common/components';
 import { useForm } from 'common/hooks';
-
-import { FormAlert } from '../FormAlert';
 
 type EmailRequestFormProps = {
   onSubmit: (input: EmailRequestInput) => Promise<unknown>;

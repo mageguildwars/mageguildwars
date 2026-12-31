@@ -4,12 +4,11 @@ import Link from 'next/link';
 import { use } from 'react';
 
 import { getErrorMessage } from 'common/api';
-import { Button, buttonVariants } from 'common/components';
+import { Button, buttonVariants, FormAlert } from 'common/components';
 
 import { useConfirmEmailChange } from '../../api';
 import type { LinkSearchParams } from '../../models';
 import { AuthHeading } from '../AuthHeading';
-import { FormAlert } from '../FormAlert';
 
 type ConfirmEmailChangeProps = { searchParams: LinkSearchParams };
 

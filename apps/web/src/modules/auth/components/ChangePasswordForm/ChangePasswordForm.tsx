@@ -1,11 +1,10 @@
 'use client';
 
 import { changePasswordSchema } from '@mageguildwars/contracts';
-import { Button, TextField } from 'common/components';
+import { Button, FormAlert, TextField } from 'common/components';
 import { useForm } from 'common/hooks';
 
 import { useChangePassword } from '../../api';
-import { FormAlert } from '../FormAlert';
 import { NewPasswordField } from '../NewPasswordField';
 
 export function ChangePasswordForm() {

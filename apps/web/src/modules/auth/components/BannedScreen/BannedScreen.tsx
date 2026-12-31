@@ -2,13 +2,12 @@
 
 import type { CurrentUser } from '@mageguildwars/contracts';
 import { Button } from 'common/components';
+import { formatDate } from 'common/utils';
 
 import { useSignOut } from '../../api';
 import { AuthHeading } from '../AuthHeading';
 
 type BannedScreenProps = { ban: NonNullable<CurrentUser['ban']> };
-
-const dateFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long' });
 
 export function BannedScreen({ ban }: BannedScreenProps) {
   const signOut = useSignOut();
@@ -18,7 +17,7 @@ export function BannedScreen({ ban }: BannedScreenProps) {
       <AuthHeading title="Konto zablokowane" />
       <div className="flex flex-col gap-2 rounded-lg border bg-card p-4">
         <p className="font-mono text-xs text-muted-foreground">
-          POWÓD · {dateFormat.format(new Date(ban.bannedAt))}
+          POWÓD · {formatDate(ban.bannedAt)}
         </p>
         <p>{ban.reason}</p>
       </div>

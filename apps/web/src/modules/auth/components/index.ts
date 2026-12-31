@@ -1,5 +1,4 @@
 export * from './AccountMenu/';
-export * from './AccountSection/';
 export * from './AccountSettings/';
 export * from './AuthHeading/';
 export * from './AuthShell/';
@@ -12,7 +11,6 @@ export * from './CheckInbox/';
 export * from './ConfirmEmailChange/';
 export * from './EmailRequestForm/';
 export * from './ForgotPasswordForm/';
-export * from './FormAlert/';
 export * from './NewPasswordField/';
 export * from './RegisterForm/';
 export * from './ResetPasswordForm/';

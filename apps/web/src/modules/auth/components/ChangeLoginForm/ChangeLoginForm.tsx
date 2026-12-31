@@ -1,11 +1,10 @@
 'use client';
 
 import { changeLoginSchema } from '@mageguildwars/contracts';
-import { Button, TextField } from 'common/components';
+import { Button, FormAlert, TextField } from 'common/components';
 import { useForm } from 'common/hooks';
 
 import { useChangeLogin } from '../../api';
-import { FormAlert } from '../FormAlert';
 
 type ChangeLoginFormProps = { login: string };
 

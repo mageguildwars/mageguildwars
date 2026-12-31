@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
 
 import { useCurrentUser } from 'common/api';
+import { PanelSection, RestrictionList } from 'common/components';
 
-import { AccountSection } from '../AccountSection';
 import { ChangeEmailForm } from '../ChangeEmailForm';
 import { ChangeLoginForm } from '../ChangeLoginForm';
 import { ChangePasswordForm } from '../ChangePasswordForm';
@@ -33,30 +33,38 @@ export function AccountSettings({ characterList }: AccountSettingsProps) {
 
   return (
     <>
-      <AccountSection title="Postacie">
+      <PanelSection title="Postacie">
         {characterList}
         {canViewProfile && (
           <TextLink href={`/profiles/${user.id}`}>Zobacz profil, który widzą inni</TextLink>
         )}
-      </AccountSection>
-      <AccountSection title="Login">
+      </PanelSection>
+      {user.restrictions.length > 0 && (
+        <PanelSection title="Blokady">
+          <p className="text-sm text-muted-foreground">
+            Tych rzeczy nie możesz teraz robić żadną swoją postacią.
+          </p>
+          <RestrictionList restrictions={user.restrictions} />
+        </PanelSection>
+      )}
+      <PanelSection title="Login">
         {canEditBasics ? <ChangeLoginForm login={user.login ?? ''} /> : <p>{user.login}</p>}
-      </AccountSection>
-      <AccountSection title="E-mail">
+      </PanelSection>
+      <PanelSection title="E-mail">
         <p className="break-all">{user.email}</p>
         {canEditBasics && <ChangeEmailForm pendingEmail={user.pendingEmail} />}
-      </AccountSection>
+      </PanelSection>
       {canChangePassword && (
-        <AccountSection title="Hasło">
+        <PanelSection title="Hasło">
           <ChangePasswordForm />
-        </AccountSection>
+        </PanelSection>
       )}
-      <AccountSection title="Usunięcie konta">
+      <PanelSection title="Usunięcie konta">
         <p className="text-sm text-muted-foreground">
           Konto usuwa Administrator na Twoją prośbę. Napisz do Administracji z adresu przypisanego
           do konta.
         </p>
-      </AccountSection>
+      </PanelSection>
     </>
   );
 }
