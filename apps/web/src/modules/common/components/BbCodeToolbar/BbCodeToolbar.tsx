@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import type { RefObject } from 'react';
 
-import { useCurrentUser } from 'common/api';
+import { useCurrentUser, useGuilds } from 'common/api';
 
 import { BbCodeColorPicker } from '../BbCodeColorPicker';
 import { BbCodeToolbarButton } from '../BbCodeToolbarButton';
@@ -31,7 +31,9 @@ import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '../ui';
 import { link, list, rule, type Snippet, table, wrap } from './snippets';
@@ -82,6 +84,7 @@ const MISSION = { label: 'Informacje misji', note: 'Widzą Mistrzowie Gry' };
 
 export function BbCodeToolbar({ focusRef, hasAuthor, onInsert }: BbCodeToolbarProps) {
   const { data: user } = useCurrentUser();
+  const { data: guilds = [] } = useGuilds();
   const canUseMission = user?.permissions.includes('content.use.mission') ?? false;
   const hiddenTags = [
     ...(hasAuthor ? [{ ...HIDE, snippet: wrap('[hide]', '[/hide]') }] : []),
@@ -149,6 +152,19 @@ export function BbCodeToolbar({ focusRef, hasAuthor, onInsert }: BbCodeToolbarPr
               <span className="text-xs text-muted-foreground">{note}</span>
             </DropdownMenuItem>
           ))}
+          {guilds.length > 0 && (
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Dla członków gildii</DropdownMenuLabel>
+              {guilds.map(({ id, name }) => (
+                <DropdownMenuItem
+                  key={id}
+                  onClick={() => onInsert(wrap(`[gildia=${id}]`, '[/gildia]'))}
+                >
+                  {name}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

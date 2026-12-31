@@ -2,12 +2,14 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 
 import type { PermissionKey } from '@mageguildwars/contracts';
-import { useCurrentUser } from 'common/api';
+import { useCurrentUser, useGuilds } from 'common/api';
 
 import { BbCodeField } from './BbCodeField';
 
 // The alias is resolved by the compiler, which leaves this argument as it is
-jest.mock('../../api', () => ({ useCurrentUser: jest.fn() }));
+jest.mock('../../api', () => ({ useCurrentUser: jest.fn(), useGuilds: jest.fn() }));
+
+const GUILD_ID = '0b6f1c52-6a0e-4a53-9d0a-0d8f6c1f2a11';
 
 const mockPermissions = (permissions: PermissionKey[]) => {
   jest
@@ -48,6 +50,9 @@ const getSelected = () => {
 describe('BbCodeField', () => {
   beforeEach(() => {
     mockPermissions([]);
+    jest.mocked(useGuilds).mockReturnValue({
+      data: [{ crest: '', excerpt: '', headquarters: null, id: GUILD_ID, name: 'Fairy Tail' }],
+    } as unknown as ReturnType<typeof useGuilds>);
     // jsdom has no editing commands, so the fallback is tested here
     document.execCommand = () => false;
   });
@@ -120,6 +125,19 @@ describe('BbCodeField', () => {
 
     expect(screen.getByText('Informacje misji')).toBeInTheDocument();
     expect(screen.queryByText('Ukryta notatka')).toBeNull();
+  });
+
+  it('addresses a fragment to a chosen guild and names it in the preview', () => {
+    renderWithSelection('Zbiórka', 0, 7);
+    click('Ukryj');
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Fairy Tail' }));
+
+    expect(getTextarea()).toHaveValue(`[gildia=${GUILD_ID}]Zbiórka[/gildia]`);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Podgląd' }));
+    expect(screen.getByText(/Widzą/)).toHaveTextContent(
+      'Widzą: członkowie gildii Fairy Tail, autor, Mistrzowie Gry',
+    );
   });
 
   it('shows a preview together with the first mistake', () => {

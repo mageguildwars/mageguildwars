@@ -39,7 +39,10 @@ const request = async <T>(
   const requestHeaders = new Headers(headers);
   requestHeaders.set('Accept', 'application/json');
 
-  if (body !== undefined) {
+  const isForm = body instanceof FormData;
+
+  // For a form the browser sets the type itself, because only it knows the boundary between parts
+  if (body !== undefined && !isForm) {
     requestHeaders.set('Content-Type', 'application/json');
   }
 
@@ -49,7 +52,7 @@ const request = async <T>(
     ...init,
     // The session lives in a cookie of the API host, which is a different origin than the web app
     credentials: 'include',
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || isForm ? body : JSON.stringify(body),
     headers: requestHeaders,
     method,
     signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,

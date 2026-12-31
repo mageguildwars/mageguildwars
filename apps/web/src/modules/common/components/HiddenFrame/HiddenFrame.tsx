@@ -10,30 +10,34 @@ import type { ReactNode } from 'react';
 
 import type { HiddenTag } from '@mageguildwars/contracts';
 
+import { GuildName } from '../GuildName';
+
 type HiddenFrameProps = {
+  /** Ids of characters or of a guild; the API sends them only to those who see the fragment */
+  audience?: string[];
   /** Left out when the reader may not see the fragment */
   children?: ReactNode;
   tag: HiddenTag;
 };
 
-const FRAMES: Record<HiddenTag, { audience: string; Icon: LucideIcon; label: string }> = {
+const FRAMES: Record<HiddenTag, { Icon: LucideIcon; label: string; readers: string }> = {
   dla: {
-    audience: 'wybrane postacie, autor, Mistrzowie Gry',
+    readers: 'wybrane postacie, autor, Mistrzowie Gry',
     Icon: UsersIcon,
     label: 'Treść dla wybranych postaci',
   },
   gildia: {
-    audience: 'członkowie gildii, autor, Mistrzowie Gry',
+    readers: 'autor, Mistrzowie Gry',
     Icon: ShieldIcon,
     label: 'Treść dla członków gildii',
   },
-  hide: { audience: 'autor', Icon: EyeOffIcon, label: 'Ukryta notatka' },
-  mg: { audience: 'autor, Mistrzowie Gry', Icon: SparklesIcon, label: 'Treść dla Mistrzów Gry' },
-  misja: { audience: 'Mistrzowie Gry', Icon: MapIcon, label: 'Informacje misji' },
+  hide: { readers: 'autor', Icon: EyeOffIcon, label: 'Ukryta notatka' },
+  mg: { readers: 'autor, Mistrzowie Gry', Icon: SparklesIcon, label: 'Treść dla Mistrzów Gry' },
+  misja: { readers: 'Mistrzowie Gry', Icon: MapIcon, label: 'Informacje misji' },
 };
 
-export function HiddenFrame({ children, tag }: HiddenFrameProps) {
-  const { audience, Icon, label } = FRAMES[tag];
+export function HiddenFrame({ audience = [], children, tag }: HiddenFrameProps) {
+  const { Icon, label, readers } = FRAMES[tag];
 
   if (children === undefined) {
     return (
@@ -50,7 +54,16 @@ export function HiddenFrame({ children, tag }: HiddenFrameProps) {
         <Icon aria-hidden className="size-3.5 shrink-0" />
         {label}
       </p>
-      <p className="mb-1.5 text-xs text-muted-foreground">Widzą: {audience}</p>
+      <p className="mb-1.5 text-xs text-muted-foreground">
+        Widzą:{' '}
+        {tag === 'gildia' &&
+          audience.map((id) => (
+            <span key={id}>
+              członkowie gildii <GuildName id={id} />,{' '}
+            </span>
+          ))}
+        {readers}
+      </p>
       {children}
     </div>
   );
