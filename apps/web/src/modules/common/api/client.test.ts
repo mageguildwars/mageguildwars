@@ -45,6 +45,18 @@ describe('api client', () => {
     expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
   });
 
+  it('sends a form as it is, so that the browser sets its content type', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    const form = new FormData();
+    form.set('name', 'Fairy Tail');
+
+    await api.put('/guilds/1', { body: form });
+
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(init?.body).toBe(form);
+    expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
+  });
+
   it('returns undefined for an empty response', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 

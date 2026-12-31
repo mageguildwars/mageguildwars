@@ -24,3 +24,10 @@ export const SignedInUser = createParamDecorator((_data: unknown, context: Execu
 export const UserId = createParamDecorator(
   (_data: unknown, context: ExecutionContext) => getUser(context).id,
 );
+
+/** The signed-in account on a public endpoint; `null` for a guest and for a banned account, which sees as much */
+export const Reader = createParamDecorator((_data: unknown, context: ExecutionContext) => {
+  const user = context.switchToHttp().getRequest<RequestWithAuth>().auth?.user;
+
+  return user && !user.ban ? user : null;
+});

@@ -19,6 +19,8 @@ export const envSchema = z
     SMTP_SECURE: z.stringbool().default(false),
     SMTP_USER: z.string().min(1).optional(),
     TRUST_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
+    // No default: files saved inside the application image would vanish with the next deployment
+    UPLOADS_DIR: z.string().min(1),
     // Only the origin matters: it is compared with the Origin header and used as a base for e-mail links
     WEB_URL: z.url({ protocol: /^https?$/ }).transform((value) => new URL(value).origin),
   })

@@ -32,6 +32,8 @@ Pierwszy Administrator: załóż konto w aplikacji, potwierdź adres i uruchom
 
 ### Pliki env
 
+Wgrane obrazki trafiają do katalogu z `UPLOADS_DIR` (lokalnie `apps/api/uploads`, poza repozytorium).
+
 Każde środowisko ma własny plik obok `.env.example`: `.env.development` i `.env.production`. Domyślnie działa development; `pnpm build` strony i `start:prod` w API używają produkcyjnego. Więcej: [docs/architecture.md](docs/architecture.md#pliki-env).
 
 ### Logowanie przez Google

@@ -130,6 +130,8 @@ export type CurrentUser = {
   /** Reason shown to a banned user; `null` for accounts in good standing */
   ban: { bannedAt: string; reason: string } | null;
   email: string | null;
+  /** Guild that the active character is a member of, so `null` until its card is approved */
+  guildId: string | null;
   id: string;
   login: string | null;
   /** New address waiting for a click in the link sent to it */

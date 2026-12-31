@@ -8,6 +8,7 @@ const REQUIRED = {
   MAIL_FROM: 'MageGuildWars <no-reply@example.test>',
   SMTP_HOST: 'localhost',
   SMTP_PORT: '1025',
+  UPLOADS_DIR: 'uploads',
   WEB_URL: 'http://localhost:3000',
 };
 

@@ -1,3 +1,6 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 import { getTestDatabaseUrl } from './test-database';
 
 // Set before AppModule loads; NODE_ENV=test keeps apps/api/.env.development out of the tests
@@ -11,5 +14,6 @@ Object.assign(process.env, {
   SMTP_HOST: 'localhost',
   SMTP_PORT: '1',
   TRUST_PROXY_HOPS: '1',
+  UPLOADS_DIR: join(tmpdir(), 'mageguildwars-test-uploads'),
   WEB_URL: 'http://web.test',
 });

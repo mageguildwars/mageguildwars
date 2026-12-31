@@ -2,6 +2,7 @@ import type { BbAlignment, BbNode, BbSize } from '@mageguildwars/contracts';
 
 import { HexColor } from '../HexColor';
 import { HiddenFrame } from '../HiddenFrame';
+import { UserImage } from '../UserImage';
 
 type BbCodeNodeProps = { node: BbNode };
 
@@ -44,18 +45,13 @@ export function BbCodeNode({ node }: BbCodeNodeProps) {
         </HexColor>
       );
     case 'hidden':
-      return <HiddenFrame tag={node.tag}>{children}</HiddenFrame>;
-    case 'image':
       return (
-        // eslint-disable-next-line @next/next/no-img-element -- any host is allowed, so the optimizer cannot be used
-        <img
-          alt="Obrazek"
-          className="inline-block max-w-full"
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          src={node.url}
-        />
+        <HiddenFrame audience={node.audience} tag={node.tag}>
+          {children}
+        </HiddenFrame>
       );
+    case 'image':
+      return <UserImage address={node.url} alt="Obrazek" className="inline-block max-w-full" />;
     case 'italic':
       return <em>{children}</em>;
     case 'item':

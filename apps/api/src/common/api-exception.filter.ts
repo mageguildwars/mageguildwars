@@ -1,12 +1,16 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus, Logger } from '@nestjs/common';
 import type { Response } from 'express';
 
-import type { ApiErrorBody } from '@mageguildwars/contracts';
+import { type ApiErrorBody, IMAGE_TOO_LARGE_MESSAGE } from '@mageguildwars/contracts';
 
 import { ApiException } from './api.exception';
 
 const KNOWN_ERRORS: Partial<Record<number, ApiErrorBody>> = {
   [HttpStatus.NOT_FOUND]: { code: 'NOT_FOUND', message: 'Nie znaleziono.' },
+  [HttpStatus.PAYLOAD_TOO_LARGE]: {
+    code: 'REQUEST_FAILED',
+    message: `Przesłane dane są za duże. ${IMAGE_TOO_LARGE_MESSAGE}`,
+  },
   [HttpStatus.TOO_MANY_REQUESTS]: {
     code: 'TOO_MANY_REQUESTS',
     message: 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.',
