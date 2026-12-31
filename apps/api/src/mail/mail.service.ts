@@ -3,7 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import type { Transporter } from 'nodemailer';
 
 import type { Env } from '../config/env.schema';
-import { passwordResetMail, verificationMail } from './templates';
+import {
+  emailChangedMail,
+  emailChangeMail,
+  passwordResetMail,
+  verificationMail,
+} from './templates';
 
 export const MAIL_TRANSPORT = Symbol('MAIL_TRANSPORT');
 
@@ -24,6 +29,14 @@ export class MailService {
 
   sendPasswordReset(to: string, token: string) {
     this.dispatch(to, passwordResetMail(this.link('/reset-password', token)));
+  }
+
+  sendEmailChange(to: string, token: string) {
+    this.dispatch(to, emailChangeMail(this.link('/confirm-email-change', token)));
+  }
+
+  sendEmailChanged(to: string) {
+    this.dispatch(to, emailChangedMail());
   }
 
   private link(path: string, token: string) {

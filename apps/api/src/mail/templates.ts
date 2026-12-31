@@ -23,3 +23,27 @@ export const passwordResetMail = (link: string) => ({
     'Jeśli to nie Ty prosisz o zmianę, zignoruj tę wiadomość. Hasło pozostanie bez zmian.',
   ].join('\n'),
 });
+
+export const emailChangeMail = (link: string) => ({
+  subject: 'Potwierdź nowy adres e-mail w MageGuildWars',
+  text: [
+    'Cześć!',
+    '',
+    'Aby przypisać ten adres do swojego konta w MageGuildWars, potwierdź go tutaj:',
+    link,
+    '',
+    'Link jest ważny 24 godziny i działa tylko raz. Do tego czasu konto działa na starym adresie.',
+    'Jeśli to nie Ty zmieniasz adres, zignoruj tę wiadomość.',
+  ].join('\n'),
+});
+
+export const emailChangedMail = () => ({
+  subject: 'Adres e-mail Twojego konta w MageGuildWars został zmieniony',
+  text: [
+    'Cześć!',
+    '',
+    'Twoje konto w MageGuildWars ma od teraz inny adres e-mail. Na ten adres nie będziemy już pisać.',
+    '',
+    'Jeśli to nie Ty zmieniasz adres, napisz do Administracji.',
+  ].join('\n'),
+});
