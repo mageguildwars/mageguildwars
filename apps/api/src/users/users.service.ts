@@ -26,6 +26,8 @@ export type User = typeof users.$inferSelect;
 
 type LocalAccount = { email: string; login: string; passwordHash: string };
 
+type GoogleAccount = { email: string; googleId: string };
+
 type AccountFilter = {
   excludedIds: string[];
   /** Accounts matched by something this table does not hold, e.g. a character name */
@@ -34,13 +36,15 @@ type AccountFilter = {
   search: string;
 };
 
+const EMAIL_CONSTRAINT = 'users_email_unique';
+
 const createEmailTakenError = () => {
   const message = 'Ten adres e-mail jest już zajęty.';
   return new ApiException(HttpStatus.CONFLICT, 'EMAIL_TAKEN', message, { email: message });
 };
 
 const TAKEN_ERRORS: Record<string, () => ApiException> = {
-  users_email_unique: createEmailTakenError,
+  [EMAIL_CONSTRAINT]: createEmailTakenError,
   users_login_lower_unique: () => {
     const message = 'Ten login jest już zajęty.';
     return new ApiException(HttpStatus.CONFLICT, 'LOGIN_TAKEN', message, { login: message });
@@ -67,6 +71,15 @@ export class UsersService {
       .select()
       .from(users)
       .where(and(eq(users.email, email.toLowerCase()), isNull(users.deletedAt)));
+
+    return user;
+  }
+
+  async findByGoogleId(googleId: string): Promise<User | undefined> {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(and(eq(users.googleId, googleId), isNull(users.deletedAt)));
 
     return user;
   }
@@ -126,6 +139,34 @@ export class UsersService {
       return user!.id;
     } catch (error) {
       throw toTakenError(error);
+    }
+  }
+
+  /** Google has already confirmed the address, so the account is ready to use */
+  async createGoogle({ email, googleId }: GoogleAccount): Promise<string> {
+    try {
+      const [user] = await this.db
+        .insert(users)
+        .values({ authProvider: 'google', email, emailVerifiedAt: new Date(), googleId })
+        .returning({ id: users.id });
+
+      return user!.id;
+    } catch (error) {
+      throw toTakenError(error);
+    }
+  }
+
+  /** Keeps the old address when another account already has the new one */
+  async syncGoogleEmail(id: string, email: string) {
+    try {
+      await this.db
+        .update(users)
+        .set({ email, emailVerifiedAt: new Date() })
+        .where(eq(users.id, id));
+    } catch (error) {
+      if (getUniqueViolation(error) !== EMAIL_CONSTRAINT) {
+        throw error;
+      }
     }
   }
 
