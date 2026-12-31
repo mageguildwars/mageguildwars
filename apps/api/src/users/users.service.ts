@@ -1,14 +1,38 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 
-import { and, type Database, eq, inArray, isNull, lt, sql, users } from '@mageguildwars/db';
+import { ACCOUNTS_PAGE_SIZE } from '@mageguildwars/contracts';
+import {
+  and,
+  asc,
+  type Database,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  lt,
+  notInArray,
+  or,
+  sql,
+  users,
+} from '@mageguildwars/db';
 
 import { ApiException } from '../common/api.exception';
 import { type DbExecutor, DRIZZLE } from '../database/database.module';
+import { toContainsPattern } from '../database/like-pattern';
 import { getUniqueViolation } from '../database/unique-violation';
 
 export type User = typeof users.$inferSelect;
 
 type LocalAccount = { email: string; login: string; passwordHash: string };
+
+type AccountFilter = {
+  excludedIds: string[];
+  /** Accounts matched by something this table does not hold, e.g. a character name */
+  matchingIds: string[];
+  page: number;
+  search: string;
+};
 
 const createEmailTakenError = () => {
   const message = 'Ten adres e-mail jest już zajęty.';
@@ -63,6 +87,35 @@ export class UsersService {
     return user;
   }
 
+  /** One page of existing accounts, the newest first */
+  async list({ excludedIds, matchingIds, page, search }: AccountFilter) {
+    const pattern = toContainsPattern(search);
+    const filter = and(
+      isNull(users.deletedAt),
+      notInArray(users.id, excludedIds),
+      search
+        ? or(
+            ilike(users.login, pattern),
+            ilike(users.email, pattern),
+            inArray(users.id, matchingIds),
+          )
+        : undefined,
+    );
+
+    const [rows, total] = await Promise.all([
+      this.db
+        .select()
+        .from(users)
+        .where(filter)
+        .orderBy(desc(users.createdAt), asc(users.id))
+        .limit(ACCOUNTS_PAGE_SIZE)
+        .offset((page - 1) * ACCOUNTS_PAGE_SIZE),
+      this.db.$count(users, filter),
+    ]);
+
+    return { total, users: rows };
+  }
+
   async createLocal({ email, login, passwordHash }: LocalAccount, tx: DbExecutor): Promise<string> {
     try {
       const [user] = await tx
@@ -98,10 +151,14 @@ export class UsersService {
     await tx.update(users).set({ pendingEmail: null }).where(inArray(users.id, ids));
   }
 
-  /** Replaces the address with the pending one and returns the old one */
+  /** Replaces the address with the pending one and returns the old one if it was ever confirmed */
   async applyPendingEmail(id: string, tx: DbExecutor): Promise<string | null> {
     const [user] = await tx
-      .select({ email: users.email, pendingEmail: users.pendingEmail })
+      .select({
+        email: users.email,
+        emailVerifiedAt: users.emailVerifiedAt,
+        pendingEmail: users.pendingEmail,
+      })
       .from(users)
       .where(eq(users.id, id));
 
@@ -118,7 +175,7 @@ export class UsersService {
       throw toTakenError(error);
     }
 
-    return user.email;
+    return user.emailVerifiedAt && user.email;
   }
 
   async markEmailVerified(id: string, tx: DbExecutor) {
@@ -135,6 +192,36 @@ export class UsersService {
 
   async setActiveCharacter(id: string, characterId: string, tx: DbExecutor = this.db) {
     await tx.update(users).set({ activeCharacterId: characterId }).where(eq(users.id, id));
+  }
+
+  /** Banning again replaces the reason */
+  async ban(id: string, { bannedBy, reason }: { bannedBy: string; reason: string }) {
+    await this.db
+      .update(users)
+      .set({ bannedAt: new Date(), bannedBy, banReason: reason })
+      .where(eq(users.id, id));
+  }
+
+  async liftBan(id: string) {
+    await this.db
+      .update(users)
+      .set({ bannedAt: null, bannedBy: null, banReason: null })
+      .where(eq(users.id, id));
+  }
+
+  /** Characters and posts stay, so the row stays too, without anything that identifies the person */
+  async anonymize(id: string, tx: DbExecutor) {
+    await tx
+      .update(users)
+      .set({
+        deletedAt: new Date(),
+        email: null,
+        googleId: null,
+        login: null,
+        password: null,
+        pendingEmail: null,
+      })
+      .where(eq(users.id, id));
   }
 
   async deleteUnverifiedCreatedBefore(date: Date) {
