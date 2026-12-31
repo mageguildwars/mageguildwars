@@ -2,6 +2,9 @@ packages:
   - apps/*
   - packages/*
 
+# Lets scripts set variables (`NODE_ENV=production …`) on Windows too
+shellEmulator: true
+
 packageExtensions:
   # eslint-plugin-drizzle requires @typescript-eslint/utils at runtime but does not declare it
   eslint-plugin-drizzle:
