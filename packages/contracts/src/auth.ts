@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import type { CharacterSummary } from './character.js';
+import type { Restriction } from './moderation.js';
 import type { PermissionKey } from './permissions.js';
 
 export const PASSWORD_MIN_LENGTH = 14;
@@ -116,4 +117,6 @@ export type CurrentUser = {
   /** New address waiting for a click in the link sent to it */
   pendingEmail: string | null;
   permissions: PermissionKey[];
+  /** Permissions taken away from the whole account, with the reason for its owner */
+  restrictions: Restriction[];
 };
