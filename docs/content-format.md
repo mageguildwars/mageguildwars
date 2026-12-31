@@ -64,15 +64,17 @@ Znaczniki ukrywające fragment przed częścią czytających. Działają wszędz
 
 **Kto jest kim:**
 
+Czytelnikiem jest aktywna postać. Gość i konto zbanowane widzą to samo: żadnych ukrytych fragmentów.
+
 - **Autor** — aktywną postacią jest ta, która napisała post albo której to karta lub sygnatura; w treściach gry ta z `created_by`, a w [misji lub evencie](data-model/quest.md) prowadzący. Wpisy w [bestiariuszu](data-model/creature.md) i opisy [gildii](data-model/guild.md) nie mają autora. Treści systemowe (`created_by = null`) nie mają autora.
 - **Moderator i Administrator** — postać z `content.view.hidden`.
 - **Mistrzowie Gry** — postać z `content.view.gm`.
-- **Wskazane postacie** — aktywna postać jest na liście. Znacznik zapisuje identyfikatory (`[dla=id1,id2]`), wybierane z listy w edytorze.
+- **Wskazane postacie** — aktywna postać jest na liście. Znacznik zapisuje identyfikatory (`[dla=id1,id2]`), wybierane z listy w edytorze. Tak samo działa wybór gildii w `[gildia=id]`.
 - **Członkowie gildii** — aktywna postać jest `approved` i należy do gildii **w chwili czytania**, jak w [lokacjach „tylko dla członków”](permissions/model.md#lokacje-tylko-dla-członków). Nowy członek zobaczy też starsze fragmenty, były traci dostęp.
 
 Przy zagnieżdżeniu trzeba spełniać warunek każdego znacznika po drodze.
 
-**Ramki:** pozostali, także goście, widzą w miejscu fragmentu ramkę. Każdy znacznik ma własną, stałą ramkę, która nie zdradza adresatów — widzą ich tylko uprawnieni. Adresaci nie dostają osobnego powiadomienia.
+**Ramki:** pozostali, także goście, widzą w miejscu fragmentu ramkę. Każdy znacznik ma własną, stałą ramkę, która nie zdradza adresatów — widzą ich tylko uprawnieni (np. nazwę gildii). Adresaci nie dostają osobnego powiadomienia.
 
 **Zasady bezpieczeństwa** (dla wszystkich pięciu znaczników):
 

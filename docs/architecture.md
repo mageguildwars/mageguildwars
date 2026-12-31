@@ -1,6 +1,6 @@
 # Architektura
 
-> **Status:** fazy 1 i 2 z [planu prac](roadmap.md) — konta, logowanie przez Google, uprawnienia, pierwsza postać, ustawienia własnego konta i moderacja kont. Zmiany decyzji dokumentujemy tutaj.
+> **Status:** fazy 1 i 2 oraz część fazy 3 z [planu prac](roadmap.md) — konta, logowanie przez Google, uprawnienia, pierwsza postać, ustawienia własnego konta, moderacja kont, BBCode i gildie. Zmiany decyzji dokumentujemy tutaj.
 
 ## Stos technologiczny
 
@@ -25,6 +25,7 @@
 - **Drizzle zamiast Prismy** — schemat to zwykły TypeScript (typy można współdzielić), zapytania blisko SQL, wsparcie `check()` w definicji tabeli. Potrzebne m.in. dla reguły „dokładnie jedno pole `owner_*` wypełnione" w [Condition](data-model/condition.md) i [Effect](data-model/effect.md): `CHECK (num_nonnulls(owner_spell_id, ...) = 1)`.
 - **shadcn/ui zamiast Mantine** — lepszy wygląd kontrolek, kod komponentów w repo.
 - **[BBCode](content-format.md) z jednym, własnym parserem we współdzielonym pakiecie** (`contracts/src/bbcode`) — API wycina nim [ukrytą treść](content-format.md#ukryta-treść), web renderuje. Dwa różne parsery mogłyby inaczej odczytać ten sam tekst i ujawnić ukryty fragment. Z tego samego powodu API wysyła gotowe drzewo (`redactBbCode`), a nie tekst do ponownego odczytania. Biblioteka odpadła, bo reguły ukrywania i walidacji i tak trzeba by dopisać.
+- **Widoczność [ukrytej treści](content-format.md#ukryta-treść) w jednej funkcji** (`apps/api/src/common/hidden-content.ts`) — używa jej każdy moduł, który zwraca BBCode. Endpoint publiczny bierze czytelnika z dekoratora `@Reader()`, który dla gościa i konta zbanowanego daje `null`.
 - **Monorepo zamiast wielu repozytoriów** — wspólne typy (DTO, schematy walidacji, klucze uprawnień) bez publikowania pakietów; zmiana przekrojowa (baza + API + UI) w jednym PR; jeden pipeline CI.
 - **Dockerfile per aplikacja** — pełna kontrola nad obrazem w monorepo pnpm (kontekst budowania = root repo, lockfile w root); automatyczne buildery nie radzą sobie pewnie z tym układem.
 - **Modularny monolit zamiast mikroserwisów** — jedna baza i proste transakcje (np. zakup zaklęcia: sprawdzenie warunków + odjęcie PD + przypisanie w jednej transakcji), brak narzutu sieciowego i infrastruktury rozproszonej. Granice modułów pilnowane tak, by dało się je w przyszłości wydzielić.
@@ -126,8 +127,10 @@ Wymagają zbudowanego API (`pnpm build`) i wykonanych migracji:
 ## Pliki wgrywane przez użytkowników
 
 - Wgrane [obrazki](data-model/README.md#obrazki) leżą w katalogu na serwerze aplikacji i są obsługiwane przez API.
-- Katalog znajduje się na trwałym dysku poza obrazem aplikacji (inaczej pliki znikną przy wdrożeniu), a jego ścieżka pochodzi z konfiguracji.
+- Katalog znajduje się na trwałym dysku poza obrazem aplikacji (inaczej pliki znikną przy wdrożeniu), a jego ścieżkę podaje zmienna `UPLOADS_DIR`. Jest wymagana: domyślny katalog mógłby po cichu trafić do obrazu aplikacji.
 - Katalog nie trafia do repozytorium ani do obrazu.
+- Pliki wydaje `useStaticAssets` pod `/files/`, przed guardami: obrazek nie potrzebuje sesji, nie zużywa limitu zapytań i nie odsyła ciasteczka, więc można go trzymać w cache. Nazwa pliku nigdy nie wskazuje na inną treść.
+- Formularz z plikiem to `multipart/form-data`; endpoint oznacza się dekoratorem `@ImageUpload('pole')`. Zapis pliku i bazy: najpierw plik, potem transakcja, na końcu usunięcie poprzedniego pliku. Przerwanie w trakcie może zostawić nieużywany plik, ale nigdy adres bez pliku.
 
 ## Planowane moduły API
 

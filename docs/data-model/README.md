@@ -68,7 +68,7 @@ Dotyczy `Magic`, `Spell`, `Skill` i `Item`. Wspólne pola:
 
 ## Obrazki
 
-Dotyczy pól `images`, `image`, `avatar` i `crest`. Są dwie możliwości: podać **link** do obrazka z zewnątrz albo **wgrać plik** na serwer. W obu przypadkach w polu zapisujemy adres obrazka.
+Dotyczy pól `images`, `image`, `avatar` i `crest`. Są dwie możliwości: podać **link** do obrazka z zewnątrz albo **wgrać plik** na serwer. W obu przypadkach w polu zapisujemy adres obrazka: pełny adres linku albo ścieżkę wgranego pliku (`/files/<nazwa>`) bez domeny, więc zmiana adresu API nie psuje obrazków.
 
 Wymiary są dowolne; avatar wyświetlamy w ramce 200×300, przycinając nadmiar.
 
@@ -76,7 +76,8 @@ Zasady wgrywania (linków zewnętrznych nie dotyczą):
 
 - Formaty JPG, PNG i WebP, maksymalnie 200 KB. Typ sprawdzamy po zawartości pliku, nie po rozszerzeniu.
 - Wgrać plik może ten, kto może edytować dane pole.
-- Plik jest wysyłany razem z zapisem formularza i dostaje unikalną nazwę.
+- Plik jest wysyłany razem z zapisem formularza i dostaje unikalną nazwę. Gdy formularz zawiera i plik, i link, liczy się plik.
+- Przy edycji brak pliku i linku zostawia obecny obrazek.
 - Wgrany plik należy do jednego miejsca — pole na link nie przyjmuje adresów wgranych plików.
 - Przy podmianie albo usunięciu obrazka lub całej encji API usuwa wgrany plik. Linków zewnętrznych nie rusza.
 
