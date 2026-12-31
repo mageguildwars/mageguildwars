@@ -48,6 +48,7 @@ export class CharactersService {
 
     return (
       character && {
+        guildId: character.status === 'approved' ? character.guildId : null,
         roleId: character.roleId,
         summary: toSummary(character, roleKeys.get(character.roleId)!),
       }
