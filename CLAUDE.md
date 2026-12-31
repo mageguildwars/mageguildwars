@@ -25,7 +25,7 @@ Priorytet: prostota, czytelność, łatwość utrzymania. Nie over-engineeruj.
 
 **MageGuildWars** to CMS / silnik forum do gry **PBF (Play By Forum)** — tekstowej gry fabularnej osadzonej we własnej interpretacji uniwersum **Fairy Tail**: postacie, gildie, magia, zaklęcia, umiejętności, profesje i wydarzenia fabularne prowadzone przez Mistrzów Gry.
 
-**Status:** działają konta, uprawnienia i zakładanie pierwszej postaci (faza 1). Kolejne fazy: [docs/roadmap.md](docs/roadmap.md). Szczegóły narzędzi i konwencji: [docs/architecture.md](docs/architecture.md).
+**Status:** działają konta z ustawieniami, uprawnienia i zakładanie pierwszej postaci (faza 1 i część A fazy 2). Kolejne fazy: [docs/roadmap.md](docs/roadmap.md). Szczegóły narzędzi i konwencji: [docs/architecture.md](docs/architecture.md).
 
 **Repozytorium:** monorepo w organizacji GitHub `mageguildwars` (`github.com/mageguildwars/mageguildwars`).
 
