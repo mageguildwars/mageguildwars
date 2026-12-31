@@ -15,7 +15,10 @@
       "common/components/ui": ["./src/modules/common/components/ui"],
       "common/hooks": ["./src/modules/common/hooks"],
       "common/utils": ["./src/modules/common/utils"],
-      "home/pages": ["./src/modules/home/pages"]
+      "home/pages": ["./src/modules/home/pages"],
+      "moderation/api": ["./src/modules/moderation/api"],
+      "moderation/components": ["./src/modules/moderation/components"],
+      "moderation/pages": ["./src/modules/moderation/pages"]
     }
   },
   "include": [
