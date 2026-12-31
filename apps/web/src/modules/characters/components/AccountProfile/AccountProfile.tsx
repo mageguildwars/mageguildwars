@@ -4,11 +4,10 @@ import Link from 'next/link';
 import { use } from 'react';
 
 import { getErrorMessage, useCurrentUser } from 'common/api';
-import { buttonVariants } from 'common/components';
+import { buttonVariants, CharacterList } from 'common/components';
 import { useIsHydrated } from 'common/hooks';
 
 import { useAccountProfile } from '../../api';
-import { CharacterList } from '../CharacterList';
 
 type AccountProfileProps = { params: Promise<{ userId: string }> };
 

@@ -1,1 +1,0 @@
-export { CharacterStatusBadge } from './CharacterStatusBadge';

@@ -1,9 +1,9 @@
 'use client';
 
 import { getErrorMessage, useCurrentUser } from 'common/api';
+import { CharacterList } from 'common/components';
 
 import { useMyCharacters } from '../../api';
-import { CharacterList } from '../CharacterList';
 
 export function MyCharacterList() {
   const { data: user } = useCurrentUser();
