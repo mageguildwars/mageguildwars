@@ -24,6 +24,8 @@ describe('listEditableFields', () => {
     ['draft', ALL],
     ['rejected', ALL],
     ['pending', []],
+    ['story_approved', TEXTS],
+    ['final_pending', []],
     ['approved', TEXTS],
   ])('the own card of a player: %s', (status, expected) => {
     const card = { isOwn: true, role: 'player', status } as const;
@@ -37,6 +39,8 @@ describe('listEditableFields', () => {
     ['moderator', 'approved', ALL],
     ['moderator', 'pending', ALL],
     ['moderator', 'rejected', ALL],
+    ['moderator', 'story_approved', ALL],
+    ['moderator', 'final_pending', ALL],
     ['moderator', 'draft', []],
     ['admin', 'approved', ALL],
     ['admin', 'draft', []],
@@ -84,12 +88,16 @@ describe('canViewCard', () => {
     isOwn = false,
   ) => canViewCard({ isOwn, role: 'player', status }, reader);
 
-  it.each<CharacterStatus>(['approved', 'draft', 'pending', 'rejected'])(
-    'the owner sees the card: %s',
-    (status) => {
-      expect(canView(status, createReader('player'), true)).toBe(true);
-    },
-  );
+  it.each<CharacterStatus>([
+    'approved',
+    'draft',
+    'final_pending',
+    'pending',
+    'rejected',
+    'story_approved',
+  ])('the owner sees the card: %s', (status) => {
+    expect(canView(status, createReader('player'), true)).toBe(true);
+  });
 
   it('everybody sees an approved card, unless the account is restricted', () => {
     for (const role of ROLE_KEYS) {
@@ -105,6 +113,8 @@ describe('canViewCard', () => {
     ['draft', []],
     ['pending', ['moderator', 'admin']],
     ['rejected', ['moderator', 'admin']],
+    ['story_approved', ['moderator', 'admin']],
+    ['final_pending', ['moderator', 'admin']],
   ])('a card of somebody else: %s', (status, expected) => {
     expect(ROLE_KEYS.filter((role) => canView(status, createReader(role)))).toEqual(expected);
     expect(canView(status, null)).toBe(false);

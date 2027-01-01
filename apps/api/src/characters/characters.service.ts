@@ -178,6 +178,10 @@ export class CharactersService {
       .update(characters)
       .set({ status: 'draft' })
       .where(and(eq(characters.userId, userId), eq(characters.status, 'pending')));
+    await tx
+      .update(characters)
+      .set({ status: 'story_approved' })
+      .where(and(eq(characters.userId, userId), eq(characters.status, 'final_pending')));
   }
 
   createPlayer(userId: string, firstName: string) {

@@ -3,22 +3,25 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   type CardApprovalInput,
   type CardRejectionInput,
+  type CharacterStatus,
   type CurrentUser,
   type PendingCard,
   REQUIRED_CARD_FIELDS,
+  type StoryApprovalInput,
 } from '@mageguildwars/contracts';
-import { and, asc, characters, type Database, eq, isNull } from '@mageguildwars/db';
+import { and, asc, characters, type Database, eq, inArray, isNull } from '@mageguildwars/db';
 
 import { ApiException } from '../common/api.exception';
-import { DRIZZLE } from '../database/database.module';
+import { type DbExecutor, DRIZZLE } from '../database/database.module';
 import { PermissionsService } from '../permissions/permissions.service';
-import { canDecideOnCard } from './card-access';
+import { canDecideOnCard, getCardStage } from './card-access';
 import {
   createCardNotFoundError,
   createForbiddenError,
   createRequiredFieldsError,
 } from './card-errors';
 import { type Character, lockCard } from './find-card';
+import { PdService } from './pd.service';
 
 type CardState = Partial<
   Pick<
@@ -26,6 +29,16 @@ type CardState = Partial<
     'rejectionReason' | 'reviewedAt' | 'reviewedBy' | 'status' | 'submittedAt'
   >
 >;
+
+type StatusChange = Partial<Record<CharacterStatus, CharacterStatus>>;
+
+const SUBMITTED: StatusChange = {
+  draft: 'pending',
+  rejected: 'pending',
+  story_approved: 'final_pending',
+};
+
+const WITHDRAWN: StatusChange = { final_pending: 'story_approved', pending: 'draft' };
 
 const createChangedError = (message: string) =>
   new ApiException(HttpStatus.CONFLICT, 'CARD_CHANGED', message);
@@ -35,6 +48,7 @@ const createChangedError = (message: string) =>
 export class CardReviewsService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
+    private readonly pd: PdService,
     private readonly permissions: PermissionsService,
   ) {}
 
@@ -46,23 +60,29 @@ export class CardReviewsService {
         guildId: characters.guildId,
         id: characters.id,
         lastName: characters.lastName,
+        status: characters.status,
         submittedAt: characters.submittedAt,
         userId: characters.userId,
       })
       .from(characters)
-      .where(and(eq(characters.status, 'pending'), isNull(characters.deletedAt)))
+      .where(
+        and(inArray(characters.status, ['pending', 'final_pending']), isNull(characters.deletedAt)),
+      )
       .orderBy(asc(characters.submittedAt));
 
-    return rows.map(({ submittedAt, ...card }) => ({
+    return rows.map(({ status, submittedAt, ...card }) => ({
       ...card,
       canDecide: canDecideOnCard(card, actor),
+      stage: getCardStage(status)!,
       submittedAt: submittedAt!.toISOString(),
     }));
   }
 
   async submit(actor: CurrentUser, id: string) {
     await this.changeOwn(actor, id, (character) => {
-      if (character.status !== 'draft' && character.status !== 'rejected') {
+      const status = SUBMITTED[character.status];
+
+      if (!status) {
         throw createChangedError('Ta karta została już wysłana.');
       }
 
@@ -72,35 +92,62 @@ export class CardReviewsService {
         throw createRequiredFieldsError(missing);
       }
 
-      return { status: 'pending', submittedAt: new Date() };
+      return { status, submittedAt: new Date() };
     });
   }
 
   async withdraw(actor: CurrentUser, id: string) {
-    await this.changeOwn(actor, id, ({ status }) => {
-      if (status !== 'pending') {
+    await this.changeOwn(actor, id, (character) => {
+      const status = WITHDRAWN[character.status];
+
+      if (!status) {
         throw createChangedError('Ta karta nie czeka już na zatwierdzenie. Odśwież stronę.');
       }
 
-      return { status: 'draft' };
+      return { status };
     });
   }
 
+  async approveStory(
+    actor: CurrentUser,
+    id: string,
+    { startingPd, submittedAt }: StoryApprovalInput,
+  ) {
+    await this.decide(
+      actor,
+      id,
+      submittedAt,
+      { pending: { rejectionReason: null, status: 'story_approved' } },
+      (tx) => this.pd.grantStarting(tx, actor, { amount: startingPd, characterId: id }),
+    );
+  }
+
   async approve(actor: CurrentUser, id: string, { submittedAt }: CardApprovalInput) {
-    await this.decide(actor, id, submittedAt, { rejectionReason: null, status: 'approved' });
+    await this.decide(actor, id, submittedAt, {
+      final_pending: { rejectionReason: null, status: 'approved' },
+    });
   }
 
   async reject(actor: CurrentUser, id: string, { reason, submittedAt }: CardRejectionInput) {
-    await this.decide(actor, id, submittedAt, { rejectionReason: reason, status: 'rejected' });
+    await this.decide(actor, id, submittedAt, {
+      final_pending: { rejectionReason: reason, status: 'story_approved' },
+      pending: { rejectionReason: reason, status: 'rejected' },
+    });
   }
 
-  private async decide(actor: CurrentUser, id: string, submittedAt: string, decision: CardState) {
-    await this.change(id, (character) => {
+  /** `decisions` are keyed by the state they apply to, so that none reaches the other stage */
+  private async decide(
+    actor: CurrentUser,
+    id: string,
+    submittedAt: string,
+    decisions: Partial<Record<CharacterStatus, CardState>>,
+    onDecided?: (tx: DbExecutor) => Promise<void>,
+  ) {
+    const getChange = (character: Character) => {
+      const decision = decisions[character.status];
+
       // A withdrawn card may have been changed and sent again since the actor read it
-      if (
-        character.status !== 'pending' ||
-        character.submittedAt?.getTime() !== new Date(submittedAt).getTime()
-      ) {
+      if (!decision || character.submittedAt?.getTime() !== new Date(submittedAt).getTime()) {
         throw createChangedError(
           'Ta karta zmieniła się od czasu, gdy ją otwarto. Odśwież stronę i sprawdź ją jeszcze raz.',
         );
@@ -111,7 +158,9 @@ export class CardReviewsService {
       }
 
       return { ...decision, reviewedAt: new Date(), reviewedBy: actor.id };
-    });
+    };
+
+    await this.change(id, getChange, onDecided);
   }
 
   /** Only the active character is the own one */
@@ -127,7 +176,11 @@ export class CardReviewsService {
     await this.change(id, getChange);
   }
 
-  private async change(id: string, getChange: (character: Character) => CardState) {
+  private async change(
+    id: string,
+    getChange: (character: Character) => CardState,
+    onChanged?: (tx: DbExecutor) => Promise<void>,
+  ) {
     const playerRoleId = await this.permissions.getRoleId('player');
 
     await this.db.transaction(async (tx) => {
@@ -139,6 +192,7 @@ export class CardReviewsService {
       }
 
       await tx.update(characters).set(getChange(character)).where(eq(characters.id, id));
+      await onChanged?.(tx);
     });
   }
 }

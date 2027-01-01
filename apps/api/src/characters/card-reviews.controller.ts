@@ -6,6 +6,8 @@ import {
   type CardRejectionInput,
   cardRejectionSchema,
   type CurrentUser,
+  type StoryApprovalInput,
+  storyApprovalSchema,
 } from '@mageguildwars/contracts';
 
 import { SignedInUser } from '../auth/request-auth';
@@ -35,6 +37,17 @@ export class CardReviewsController {
   @RequirePermission('character.edit.basic.own')
   async withdraw(@SignedInUser() actor: CurrentUser, @UuidParam('id') id: string) {
     await this.reviews.withdraw(actor, id);
+  }
+
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Put(':id/story-approval')
+  @RequirePermission('character.approve')
+  async approveStory(
+    @SignedInUser() actor: CurrentUser,
+    @UuidParam('id') id: string,
+    @Body({ schema: storyApprovalSchema }) input: StoryApprovalInput,
+  ) {
+    await this.reviews.approveStory(actor, id, input);
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
