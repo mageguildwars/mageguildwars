@@ -3,7 +3,7 @@ import { type ReactNode, Suspense } from 'react';
 import { CharacterSheet } from '../../components';
 
 type CharacterPageProps = {
-  /** Decision about a waiting card, shown below it */
+  /** Staff tools, shown below the card */
   moderation: ReactNode;
   params: Promise<{ characterId: string }>;
 };
