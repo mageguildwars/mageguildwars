@@ -15,8 +15,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from 'common/components';
+import { getOwnCardPath } from 'common/utils';
 
 import { useSignOut } from '../../api';
+import { PendingCardsItem } from '../PendingCardsItem';
 
 type AccountMenuProps = { characterSwitcher: ReactNode };
 
@@ -71,10 +73,11 @@ export function AccountMenu({ characterSwitcher }: AccountMenuProps) {
             </>
           )}
           {activeCharacter && (
-            <DropdownMenuItem render={<Link href={`/characters/${activeCharacter.id}/edit`} />}>
+            <DropdownMenuItem render={<Link href={getOwnCardPath(activeCharacter)} />}>
               Karta postaci
             </DropdownMenuItem>
           )}
+          {user.permissions.includes('character.approve') && <PendingCardsItem />}
           {canModerateAccounts && (
             <DropdownMenuItem render={<Link href="/moderation/accounts" />}>Konta</DropdownMenuItem>
           )}
