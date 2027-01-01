@@ -1,19 +1,8 @@
 import { REQUIRED_CARD_FIELDS } from '@mageguildwars/contracts';
 
-type RequiredField = (typeof REQUIRED_CARD_FIELDS)[number];
+import { REQUIRED_FIELD_LABELS, type RequiredField } from './labels';
 
 type CardCompletenessProps = { missing: RequiredField[] };
-
-const LABELS: Record<RequiredField, string> = {
-  appearance: 'wygląd',
-  avatar: 'avatar',
-  backstory: 'historia',
-  birthDate: 'data urodzenia',
-  firstName: 'imię',
-  guildId: 'gildia',
-  origin: 'pochodzenie',
-  personality: 'charakter',
-};
 
 export function CardCompleteness({ missing }: CardCompletenessProps) {
   const total = REQUIRED_CARD_FIELDS.length;
@@ -26,7 +15,7 @@ export function CardCompleteness({ missing }: CardCompletenessProps) {
       </p>
       <p className="text-muted-foreground">
         {missing.length > 0
-          ? `Brakuje: ${missing.map((field) => LABELS[field]).join(', ')}.`
+          ? `Brakuje: ${missing.map((field) => REQUIRED_FIELD_LABELS[field]).join(', ')}.`
           : 'Wszystkie wymagane pola są wypełnione.'}
       </p>
     </aside>

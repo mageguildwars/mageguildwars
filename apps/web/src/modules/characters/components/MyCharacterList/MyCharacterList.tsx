@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { getErrorMessage, useCurrentUser } from 'common/api';
 import { buttonVariants, CharacterList } from 'common/components';
+import { cn } from 'common/utils';
 
 import { useMyCharacters } from '../../api';
 
@@ -27,13 +28,12 @@ export function MyCharacterList() {
         characters={characters}
         renderAction={({ id, status }) =>
           // Only the active character may be edited by its owner, and not while the card waits
-          id === activeId &&
-          status !== 'pending' && (
+          id === activeId && (
             <Link
-              href={`/characters/${id}/edit`}
-              className={buttonVariants({ variant: 'outline' })}
+              href={`/characters/${id}${status === 'pending' ? '' : '/edit'}`}
+              className={cn(buttonVariants({ variant: 'outline' }))}
             >
-              Edytuj
+              {status === 'pending' ? 'Zobacz' : 'Edytuj'}
             </Link>
           )
         }

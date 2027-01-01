@@ -6,20 +6,24 @@ import {
   type CharacterSource,
 } from '@mageguildwars/contracts';
 
-import { useSaveCharacter } from '../../api';
+import { useSaveCharacter, useSubmitCard } from '../../api';
 import { CardForm } from './CardForm';
 
-jest.mock('../../api', () => ({ useSaveCharacter: jest.fn() }));
+const push = jest.fn();
+
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+jest.mock('../../api', () => ({ useSaveCharacter: jest.fn(), useSubmitCard: jest.fn() }));
 // The aliases are resolved by the compiler, which leaves this argument as it is
 jest.mock('../../../common/api', () => ({
   ...jest.requireActual<object>('../../../common/api'),
   useCharacterNames: () => ({}),
   useCharacterSearch: () => ({}),
-  useCurrentUser: () => ({ data: null }),
+  useCurrentUser: () => ({ data: { activeCharacter: { id: 'natsu' }, permissions: [] } }),
   useGuilds: () => ({ data: [{ id: 'guild', name: 'Fairy Tail' }] }),
 }));
 
 const save = jest.fn<Promise<void>, [unknown]>();
+const submitCard = jest.fn<Promise<void>, []>();
 
 const DRAFT: CharacterSource = {
   appearance: null,
@@ -34,6 +38,7 @@ const DRAFT: CharacterSource = {
   lastName: null,
   origin: null,
   personality: null,
+  rejectionReason: null,
   role: 'player',
   signature: null,
   status: 'draft',
@@ -57,11 +62,21 @@ describe('CardForm', () => {
     jest
       .mocked(useSaveCharacter)
       .mockReturnValue({ mutateAsync: save } as unknown as ReturnType<typeof useSaveCharacter>);
+    push.mockReset();
+    submitCard.mockReset().mockResolvedValue();
+    jest
+      .mocked(useSubmitCard)
+      .mockReturnValue({ mutateAsync: submitCard } as unknown as ReturnType<typeof useSubmitCard>);
   });
 
   it('shows only the steps that can be changed', () => {
     const { unmount } = renderForm();
-    expect(listSteps()).toEqual(['Dane podstawowe', 'Avatar i sygnatura', 'Opisy']);
+    expect(listSteps()).toEqual([
+      'Dane podstawowe',
+      'Avatar i sygnatura',
+      'Opisy',
+      'Sprawdź i wyślij',
+    ]);
     expect(screen.getByText('1 / 8')).toBeInTheDocument();
     unmount();
 
@@ -116,5 +131,59 @@ describe('CardForm', () => {
     await waitFor(() => expect(screen.getByText(/Nie zapisano/)).toHaveTextContent('Opisy'));
     expect(screen.getByRole('button', { name: /Opisy/ })).toHaveTextContent('do poprawy');
     expect(save).not.toHaveBeenCalled();
+  });
+
+  describe('sending', () => {
+    const COMPLETE: Partial<CharacterSource> = {
+      appearance: 'Różowe włosy',
+      avatar: 'https://a.test/avatar.png',
+      backstory: 'Syn smoka',
+      birthDate: 'X767',
+      guildId: '00000000-0000-4000-8000-000000000000',
+      origin: 'Magnolia',
+      personality: 'Zapalczywy',
+    };
+
+    it('an incomplete card cannot be sent', () => {
+      renderForm({ ...COMPLETE, origin: null });
+      click(/Sprawdź i wyślij/);
+
+      expect(screen.getByRole('button', { name: 'Zapisz i wyślij' })).toBeDisabled();
+      expect(screen.getByText('(brak)').closest('li')).toHaveTextContent('pochodzenie');
+    });
+
+    it('saves the changes before the card is sent', async () => {
+      renderForm({ ...COMPLETE, rejectionReason: 'Za krótka', status: 'rejected' });
+      expect(screen.getByRole('alert')).toHaveTextContent('Za krótka');
+      type('Nazwisko', 'Dragneel');
+      click(/Sprawdź i wyślij/);
+      click('Zapisz i wyślij');
+
+      await waitFor(() => expect(push).toHaveBeenCalledWith('/characters/natsu'));
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(save.mock.invocationCallOrder[0]).toBeLessThan(
+        submitCard.mock.invocationCallOrder[0]!,
+      );
+    });
+
+    it('saving alone, or with a mistake, sends nothing', async () => {
+      renderForm(COMPLETE);
+      click(/Sprawdź i wyślij/);
+      click('Zapisz szkic');
+      expect(await screen.findByText('Zapisano.')).toBeInTheDocument();
+
+      type('Wygląd', '[b]Różowe włosy');
+      click('Zapisz i wyślij');
+      await waitFor(() => expect(screen.getByText(/Nie zapisano/)).toBeInTheDocument());
+
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(submitCard).not.toHaveBeenCalled();
+    });
+
+    it('a card of somebody else has no step for sending', () => {
+      renderForm({ ...COMPLETE, id: 'gray', status: 'rejected' });
+
+      expect(listSteps()).not.toContain('Sprawdź i wyślij');
+    });
   });
 });

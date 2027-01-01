@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { type SubmitEvent, useRef, useState } from 'react';
 
 import {
   type CharacterCardField,
@@ -10,18 +12,23 @@ import {
   REQUIRED_CARD_FIELDS,
 } from '@mageguildwars/contracts';
 import { useCurrentUser } from 'common/api';
-import { Button, CharacterStatusBadge, FormAlert } from 'common/components';
+import { Button, buttonVariants, CharacterStatusBadge, FormAlert } from 'common/components';
 import { useForm } from 'common/hooks';
+import { cn } from 'common/utils';
 
-import { useSaveCharacter } from '../../api';
+import { useSaveCharacter, useSubmitCard } from '../../api';
 import { CardBasics } from '../CardBasics';
+import { CardChecklist } from '../CardChecklist';
 import { CardCompleteness } from '../CardCompleteness';
 import { CardPortrait } from '../CardPortrait';
 import { CardStepList } from '../CardStepList';
 import { CardTexts } from '../CardTexts';
+import { RejectionNotice } from '../RejectionNotice';
 import { listSteps } from './steps';
 
 type CardFormProps = { character: CharacterSource };
+
+const SEND_ACTION = 'send';
 
 const getInitialValues = (character: CharacterSource): Record<string, string> => {
   const { avatar, editableFields } = character;
@@ -32,8 +39,11 @@ const getInitialValues = (character: CharacterSource): Record<string, string> =>
 };
 
 export function CardForm({ character }: CardFormProps) {
+  const router = useRouter();
   const { data: user } = useCurrentUser();
   const saveCharacter = useSaveCharacter(character.id);
+  const submitCard = useSubmitCard(character.id);
+  const isSending = useRef(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
@@ -49,14 +59,24 @@ export function CardForm({ character }: CardFormProps) {
       }
 
       setIsSaved(true);
+
+      if (isSending.current) {
+        await submitCard.mutateAsync();
+        router.push(`/characters/${character.id}`);
+      }
     },
     schema: characterCardSchema,
   });
 
-  const { avatar, editableFields, role, status } = character;
+  const { avatar, editableFields, rejectionReason, role, status } = character;
   const isPlayer = role === 'player';
   const isOwnText = user?.activeCharacter?.id === character.id;
-  const steps = listSteps(editableFields);
+  const canSend =
+    isPlayer &&
+    isOwnText &&
+    (status === 'draft' || status === 'rejected') &&
+    editableFields.includes('firstName');
+  const steps = listSteps(editableFields, { canSend });
   // The card may change its state in the meantime and lose some of the steps
   const currentIndex = Math.min(stepIndex, steps.length - 1);
   const wrongSteps = steps.filter(({ fields }) => fields.some((field) => fieldErrors[field]));
@@ -68,17 +88,34 @@ export function CardForm({ character }: CardFormProps) {
           editableFields.includes(field) ? getFieldProps(field).value.trim() : character[field],
         );
 
+  const handleFormSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+    const { submitter } = event.nativeEvent;
+    isSending.current = submitter instanceof HTMLButtonElement && submitter.value === SEND_ACTION;
+    handleSubmit(event);
+  };
+
+  const missing = REQUIRED_CARD_FIELDS.filter((field) => !isFilled(field));
+
   return (
     <form
       className="flex flex-col gap-6"
       noValidate
       onChange={() => setIsSaved(false)}
-      onSubmit={handleSubmit}
+      onSubmit={handleFormSubmit}
     >
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-4xl font-bold tracking-tighter wrap-anywhere">{character.firstName}</h1>
         {isPlayer && <CharacterStatusBadge status={status} />}
+        {isPlayer && status !== 'draft' && (
+          <Link
+            href={`/characters/${character.id}`}
+            className={cn(buttonVariants({ variant: 'outline' }), 'ml-auto')}
+          >
+            Zobacz kartę
+          </Link>
+        )}
       </header>
+      {rejectionReason && <RejectionNotice reason={rejectionReason} status={status} />}
       {steps.length > 1 && (
         <CardStepList
           currentIndex={currentIndex}
@@ -109,6 +146,7 @@ export function CardForm({ character }: CardFormProps) {
                 />
               )}
               {id === 'texts' && <CardTexts getFieldProps={getFieldProps} isOwnText={isOwnText} />}
+              {id === 'send' && <CardChecklist missing={missing} />}
             </div>
           ))}
           <div className="flex flex-wrap items-center gap-3 border-t pt-6">
@@ -134,17 +172,31 @@ export function CardForm({ character }: CardFormProps) {
                 </Button>
               </>
             )}
-            <Button className="h-10 sm:ml-auto" disabled={isSubmitting} type="submit">
+            <Button
+              className="h-10 sm:ml-auto"
+              disabled={isSubmitting}
+              type="submit"
+              variant={steps[currentIndex]?.id === 'send' ? 'outline' : 'default'}
+            >
               {status === 'draft' ? 'Zapisz szkic' : 'Zapisz zmiany'}
             </Button>
+            {/* After the other one, which Enter uses as the first in the form */}
+            {steps[currentIndex]?.id === 'send' && (
+              <Button
+                className="h-10"
+                disabled={isSubmitting || missing.length > 0}
+                type="submit"
+                value={SEND_ACTION}
+              >
+                Zapisz i wyślij
+              </Button>
+            )}
             <p className="w-full text-sm text-muted-foreground sm:text-right" role="status">
               {isSaved && 'Zapisano.'}
             </p>
           </div>
         </div>
-        {isPlayer && status !== 'approved' && (
-          <CardCompleteness missing={REQUIRED_CARD_FIELDS.filter((field) => !isFilled(field))} />
-        )}
+        {isPlayer && status !== 'approved' && <CardCompleteness missing={missing} />}
       </div>
     </form>
   );
