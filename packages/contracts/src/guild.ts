@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { BbNode } from './bbcode/index.js';
 import { createBbCodeSchema, DESCRIPTION_MAX_LENGTH } from './bbcode/index.js';
 import { imageLinkSchema } from './image.js';
+import { createOptionalLineSchema, lineSchema } from './line.js';
 
 export const GUILD_EXCERPT_LENGTH = 200;
 
@@ -25,10 +26,6 @@ export type GuildDetails = GuildBase & { description: BbNode[] };
 /** For the edit form: the description as it was written */
 export type GuildSource = GuildBase & { description: string };
 
-const lineSchema = z
-  .string()
-  .transform((value) => value.normalize('NFC').trim().replace(/\s+/g, ' '));
-
 export const guildSchema = z.object({
   /** Ignored when a file is sent with the form; empty keeps the current crest */
   crest: imageLinkSchema,
@@ -36,9 +33,7 @@ export const guildSchema = z.object({
     (value) => value !== '',
     'Podaj opis gildii.',
   ),
-  headquarters: lineSchema
-    .pipe(z.string().max(60, 'Siedziba może mieć najwyżej 60 znaków.'))
-    .transform((value) => value || null),
+  headquarters: createOptionalLineSchema(60, 'Siedziba'),
   name: lineSchema.pipe(
     z
       .string()
