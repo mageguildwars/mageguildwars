@@ -27,7 +27,7 @@ export class FilesService implements OnModuleInit {
   }
 
   /** Returns the address to store; `field` is the form field that shows the error */
-  async saveImage({ buffer }: UploadedImage, field: string): Promise<string> {
+  private async saveImage({ buffer }: UploadedImage, field: string): Promise<string> {
     const extension = detectImageType(buffer);
 
     if (!extension) {
@@ -40,6 +40,25 @@ export class FilesService implements OnModuleInit {
     await writeFile(join(this.directory, name), buffer, { flag: 'wx' });
 
     return `${FILES_PATH}${name}`;
+  }
+
+  /** Saves the file first and takes it back when `save`, which gets its address, fails */
+  async withSavedImage<T>(
+    file: undefined | UploadedImage,
+    field: string,
+    save: (uploaded: string | undefined) => Promise<T>,
+  ): Promise<T> {
+    const uploaded = file && (await this.saveImage(file, field));
+
+    try {
+      return await save(uploaded);
+    } catch (error) {
+      if (uploaded) {
+        await this.removeImage(uploaded);
+      }
+
+      throw error;
+    }
   }
 
   /** External links are left alone; a file that cannot be deleted must not undo a finished change */
