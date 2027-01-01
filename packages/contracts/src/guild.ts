@@ -22,7 +22,7 @@ export type GuildSummary = GuildBase & {
 };
 
 /** Only approved characters belong to a guild */
-export type GuildMember = Omit<CharacterName, 'role'> & {
+export type GuildMember = Omit<CharacterName, 'isDeleted' | 'role'> & {
   avatar: string | null;
   guildTitle: string | null;
 };

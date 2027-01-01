@@ -8,3 +8,4 @@ export * from './guild.js';
 export * from './image.js';
 export * from './moderation.js';
 export * from './permissions.js';
+export * from './title.js';
