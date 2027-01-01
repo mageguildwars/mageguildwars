@@ -118,6 +118,8 @@ export type CharacterSource = Record<Exclude<CharacterCardField, 'firstName'>, s
 export const CHARACTER_AVATAR_FILE_FIELD = 'avatarFile';
 
 export type CharacterName = Pick<CharacterSummary, 'firstName' | 'id' | 'role'> & {
+  /** The name may already belong to another character */
+  isDeleted: boolean;
   lastName: string | null;
 };
 

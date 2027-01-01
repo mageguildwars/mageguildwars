@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { BbNode } from './bbcode/index.js';
 import type { CharacterName, CharacterSource } from './character.js';
 import { moderationReasonSchema } from './moderation.js';
+import type { CharacterTitle } from './title.js';
 
 type CardText = 'appearance' | 'backstory' | 'personality' | 'signature' | 'trivia';
 
@@ -12,6 +13,8 @@ export type CharacterCard = Omit<CharacterSource, 'editableFields' | 'role' | Ca
     canEdit: boolean;
     /** Present only while the card waits and the reader has the right to approve cards */
     review: CardReview | null;
+    /** From the one given first */
+    titles: CharacterTitle[];
   };
 
 export type CardReview = {
@@ -22,7 +25,7 @@ export type CardReview = {
 
 /** A card that waits for a decision */
 export type PendingCard = CardReview &
-  Omit<CharacterName, 'role'> & {
+  Omit<CharacterName, 'isDeleted' | 'role'> & {
     guildId: string | null;
     /** Account of the character */
     userId: string;

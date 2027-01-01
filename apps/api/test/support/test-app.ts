@@ -100,7 +100,7 @@ export const createTestApp = async ({ withRequestLimits = false } = {}) => {
   const reset = async () => {
     outbox.length = 0;
     await db.execute(
-      sql`truncate table users, guilds, roles, permissions restart identity cascade`,
+      sql`truncate table users, guilds, titles, roles, permissions restart identity cascade`,
     );
     await app.get(PermissionsService, { strict: false }).syncMatrix();
   };

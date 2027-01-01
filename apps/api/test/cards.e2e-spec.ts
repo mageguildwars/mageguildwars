@@ -533,7 +533,9 @@ describe('character cards (e2e)', () => {
 
       const names = await t.get(`/characters/names?ids=${id},${draft.id}`, cookie).expect(200);
 
-      expect(names.body).toEqual([{ firstName: 'Natsu', id, lastName: null, role: 'player' }]);
+      expect(names.body).toEqual([
+        { firstName: 'Natsu', id, isDeleted: false, lastName: null, role: 'player' },
+      ]);
       await t.get('/characters/names?ids=natsu', cookie).expect(400);
     });
   });

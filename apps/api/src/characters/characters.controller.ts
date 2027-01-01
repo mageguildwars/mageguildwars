@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
 
 import {
   type CharacterNamesQuery,
@@ -7,9 +7,11 @@ import {
   characterSearchSchema,
   type CreateCharacterInput,
   createCharacterSchema,
+  type CurrentUser,
 } from '@mageguildwars/contracts';
 
-import { UserId } from '../auth/request-auth';
+import { SignedInUser, UserId } from '../auth/request-auth';
+import { UuidParam } from '../common/uuid-param';
 import { RequirePermission } from '../permissions/decorators';
 import { CharactersService } from './characters.service';
 
@@ -41,5 +43,13 @@ export class CharactersController {
     @Body({ schema: createCharacterSchema }) { firstName }: CreateCharacterInput,
   ) {
     return this.characters.createPlayer(userId, firstName);
+  }
+
+  /** Also takes staff profiles away */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermission('character.delete')
+  async remove(@SignedInUser() actor: CurrentUser, @UuidParam('id') id: string) {
+    await this.characters.remove(actor, id);
   }
 }

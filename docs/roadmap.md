@@ -65,16 +65,16 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 ### D. Zatwierdzanie
 
 - [x] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#decyzja) karty, bez [PD na start](data-model/pd.md#przyznawanie) (faza 5)
-- [x] [Część publiczna](data-model/character.md#część-publiczna-i-prywatna) karty (tytuły w części E) i członkowie na stronie gildii
+- [x] [Część publiczna](data-model/character.md#część-publiczna-i-prywatna) karty i członkowie na stronie gildii
 
 ### E. Usuwanie postaci i tytuły
 
-- [ ] [Usuwanie postaci](data-model/character.md#usuwanie-postaci), także odbieranie profili służbowych. Jest już: kolumna `deleted_at` i zwalnianie imienia; zmiany aktywnej postaci po usunięciu jeszcze nie ma
-- [ ] [Tytuły](data-model/title.md)
+- [x] [Usuwanie postaci](data-model/character.md#usuwanie-postaci), także odbieranie profili służbowych, bez dopisku „(Gracz)” przy postach (faza 4)
+- [x] [Tytuły](data-model/title.md)
 
 ## Faza 4: forum
 
-- [ ] [Kategorie, działy, wątki i posty](data-model/forum.md)
+- [ ] [Kategorie, działy, wątki i posty](data-model/forum.md), także dopisek „(Gracz)” przy [usuniętych postaciach](data-model/character.md#usuwanie-postaci)
 - [ ] [Dostęp do działów](permissions/model.md#dostęp-do-działów) i [lokacje „tylko dla członków”](permissions/model.md#lokacje-tylko-dla-członków)
 - [ ] Moderacja wątków i postów
 - [ ] Nieprzeczytane, szkice i wyszukiwarka

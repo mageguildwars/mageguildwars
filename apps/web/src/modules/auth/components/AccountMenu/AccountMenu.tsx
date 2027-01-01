@@ -81,6 +81,9 @@ export function AccountMenu({ characterSwitcher }: AccountMenuProps) {
           {canModerateAccounts && (
             <DropdownMenuItem render={<Link href="/moderation/accounts" />}>Konta</DropdownMenuItem>
           )}
+          {user.permissions.includes('title.manage') && (
+            <DropdownMenuItem render={<Link href="/moderation/titles" />}>Tytuły</DropdownMenuItem>
+          )}
           <DropdownMenuItem render={<Link href="/account" />}>Ustawienia konta</DropdownMenuItem>
           <DropdownMenuItem disabled={signOut.isPending} onClick={() => signOut.mutate()}>
             Wyloguj

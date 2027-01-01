@@ -15,6 +15,7 @@ import { useIsHydrated } from 'common/hooks';
 import { cn, getFullName } from 'common/utils';
 
 import { CardSection } from '../CardSection';
+import { CardTitles } from '../CardTitles';
 import { RejectionNotice } from '../RejectionNotice';
 import { WithdrawCardButton } from '../WithdrawCardButton';
 
@@ -75,6 +76,7 @@ export function CharacterSheet({ params }: CharacterSheetProps) {
               {guildTitle && ` · ${guildTitle}`}
             </p>
           )}
+          {card.titles.length > 0 && <CardTitles titles={card.titles} />}
           {details.length > 0 && (
             <dl className="flex flex-wrap gap-x-8 gap-y-3">
               {details.map(({ label, value }) => (
