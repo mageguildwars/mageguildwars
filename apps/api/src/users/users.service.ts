@@ -231,7 +231,19 @@ export class UsersService {
       .where(eq(users.id, id));
   }
 
-  async setActiveCharacter(id: string, characterId: string, tx: DbExecutor = this.db) {
+  /** Makes changes of one account's characters wait for each other; use only inside a transaction */
+  async lockActiveCharacterId(id: string, tx: DbExecutor): Promise<null | string> {
+    const [user] = await tx
+      .select({ activeCharacterId: users.activeCharacterId })
+      .from(users)
+      .where(eq(users.id, id))
+      // `update` would also hold back every row that points at the account
+      .for('no key update');
+
+    return user?.activeCharacterId ?? null;
+  }
+
+  async setActiveCharacter(id: string, characterId: null | string, tx: DbExecutor) {
     await tx.update(users).set({ activeCharacterId: characterId }).where(eq(users.id, id));
   }
 
