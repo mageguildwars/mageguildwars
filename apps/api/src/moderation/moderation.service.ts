@@ -147,6 +147,7 @@ export class ModerationService {
     await this.db.transaction(async (tx) => {
       await this.emailTokens.revokeAll(userId, tx);
       await this.sessions.endAll(userId, tx);
+      await this.characters.withdrawPending(userId, tx);
       await this.users.anonymize(userId, tx);
     });
   }

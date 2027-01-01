@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
+  check,
   index,
   pgEnum,
   pgTable,
@@ -39,11 +40,16 @@ export const characters = pgTable(
     lastName: text('last_name'),
     origin: text('origin'),
     personality: text('personality'),
+    /** Stays until the card is approved */
+    rejectionReason: text('rejection_reason'),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    reviewedBy: uuid('reviewed_by').references((): AnyPgColumn => users.id),
     roleId: uuid('role_id')
       .notNull()
       .references(() => roles.id),
     signature: text('signature'),
     status: characterStatus('status').notNull().default('draft'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
     trivia: text('trivia'),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
@@ -60,5 +66,13 @@ export const characters = pgTable(
       .where(sql`${table.deletedAt} is null`),
     index('characters_guild_id_index').on(table.guildId),
     index('characters_user_id_index').on(table.userId),
+    check(
+      'characters_rejection_reason_required',
+      sql`${table.status} <> 'rejected' or ${table.rejectionReason} is not null`,
+    ),
+    check(
+      'characters_submitted_at_required',
+      sql`${table.status} <> 'pending' or ${table.submittedAt} is not null`,
+    ),
   ],
 );

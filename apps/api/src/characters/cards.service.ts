@@ -1,41 +1,37 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
 import {
+  type CharacterCard,
   type CharacterCardField,
   type CharacterCardInput,
   type CharacterSource,
   type CurrentUser,
   listHiddenFragments,
   parseBbCode,
+  redactBbCode,
   REQUIRED_CARD_FIELDS,
   type RoleKey,
 } from '@mageguildwars/contracts';
-import { and, characters, type Database, eq, isNull } from '@mageguildwars/db';
+import { characters, type Database, eq } from '@mageguildwars/db';
 
-import { ApiException } from '../common/api.exception';
-import { type DbExecutor, DRIZZLE } from '../database/database.module';
+import { canSeeFragment } from '../common/hidden-content';
+import { DRIZZLE } from '../database/database.module';
 import { FilesService } from '../files/files.service';
 import type { UploadedImage } from '../files/image-upload';
 import { GuildsService } from '../guilds/guilds.service';
 import { MentionsService } from '../guilds/mentions.service';
 import { PermissionsService } from '../permissions/permissions.service';
-import { listEditableFields } from './card-access';
+import { canDecideOnCard, canViewCard, listEditableFields } from './card-access';
+import {
+  createCardNotFoundError,
+  createFieldsError,
+  createForbiddenError,
+  createRequiredFieldsError,
+} from './card-errors';
+import { type Character, findCard, lockCard } from './find-card';
 import { withNameConflict } from './name-conflict';
 
-type Character = typeof characters.$inferSelect;
-
 const TEXT_FIELDS = ['appearance', 'backstory', 'personality', 'signature', 'trivia'] as const;
-
-const createFieldsError = (fields: Record<string, string>) =>
-  new ApiException(
-    HttpStatus.BAD_REQUEST,
-    'VALIDATION_FAILED',
-    Object.values(fields)[0] ?? '',
-    fields,
-  );
-
-const createForbiddenError = (message = 'Nie masz do tego uprawnień.') =>
-  new ApiException(HttpStatus.FORBIDDEN, 'FORBIDDEN', message);
 
 const countMissionNotes = (text: null | string) =>
   listHiddenFragments(parseBbCode(text ?? '').nodes).filter(({ tag }) => tag === 'misja').length;
@@ -47,9 +43,7 @@ const assertStaysComplete = (input: CharacterCardInput, current: Character) => {
   );
 
   if (emptied.length > 0) {
-    throw createFieldsError(
-      Object.fromEntries(emptied.map((field) => [field, 'To pole jest wymagane.'])),
-    );
+    throw createRequiredFieldsError(emptied);
   }
 };
 
@@ -81,8 +75,60 @@ export class CardsService {
     private readonly permissions: PermissionsService,
   ) {}
 
+  async getCard(reader: CurrentUser | null, id: string): Promise<CharacterCard> {
+    const [character, roleKeys] = await Promise.all([
+      findCard(this.db, id),
+      this.permissions.getRoleKeysById(),
+    ]);
+    const isOwn = reader?.activeCharacter?.id === id;
+    const role = character && roleKeys.get(character.roleId)!;
+
+    if (!character || !role || !canViewCard({ isOwn, role, status: character.status }, reader)) {
+      throw createCardNotFoundError();
+    }
+
+    const { status, submittedAt } = character;
+    const permissions = reader?.permissions ?? [];
+    const canReadReason = isOwn || permissions.includes('character.view.other.draft');
+    const toNodes = (text: null | string) =>
+      text === null
+        ? null
+        : redactBbCode(parseBbCode(text).nodes, (fragment) =>
+            canSeeFragment(fragment, reader, { isAuthor: isOwn }),
+          );
+
+    return {
+      appearance: toNodes(character.appearance),
+      avatar: character.avatar,
+      backstory: toNodes(character.backstory),
+      birthDate: character.birthDate,
+      canEdit: listEditableFields({ isOwn, role, status }, permissions).length > 0,
+      firstName: character.firstName,
+      guildId: character.guildId,
+      guildTitle: character.guildTitle,
+      id: character.id,
+      lastName: character.lastName,
+      origin: character.origin,
+      personality: toNodes(character.personality),
+      rejectionReason: canReadReason ? character.rejectionReason : null,
+      review:
+        reader && submittedAt && status === 'pending' && permissions.includes('character.approve')
+          ? {
+              canDecide: canDecideOnCard(character, reader),
+              submittedAt: submittedAt.toISOString(),
+            }
+          : null,
+      signature: toNodes(character.signature),
+      status,
+      trivia: toNodes(character.trivia),
+    };
+  }
+
   async getSource(actor: CurrentUser, id: string): Promise<CharacterSource> {
-    const [card, roleKeys] = await Promise.all([this.find(id), this.permissions.getRoleKeysById()]);
+    const [card, roleKeys] = await Promise.all([
+      findCard(this.db, id),
+      this.permissions.getRoleKeysById(),
+    ]);
     const { character, editableFields, role } = this.getEditable(actor, id, card, roleKeys);
 
     return {
@@ -98,6 +144,7 @@ export class CardsService {
       lastName: character.lastName,
       origin: character.origin,
       personality: character.personality,
+      rejectionReason: character.rejectionReason,
       role,
       signature: character.signature,
       status: character.status,
@@ -112,7 +159,10 @@ export class CardsService {
     avatarFile?: UploadedImage,
   ) {
     // Before anything else, so that a stranger learns nothing and leaves no file behind
-    const [card, roleKeys] = await Promise.all([this.find(id), this.permissions.getRoleKeysById()]);
+    const [card, roleKeys] = await Promise.all([
+      findCard(this.db, id),
+      this.permissions.getRoleKeysById(),
+    ]);
     this.getEditable(actor, id, card, roleKeys);
     await this.assertReferencesExist(fields);
 
@@ -123,7 +173,7 @@ export class CardsService {
           const { character, editableFields, isOwn, role } = this.getEditable(
             actor,
             id,
-            await this.find(id, tx),
+            await lockCard(tx, id),
             roleKeys,
           );
           const avatar = uploaded ?? (avatarLink || character.avatar);
@@ -170,17 +220,6 @@ export class CardsService {
     );
   }
 
-  /** Inside a transaction the row gets locked */
-  private async find(id: string, tx?: DbExecutor): Promise<Character | undefined> {
-    const query = (tx ?? this.db)
-      .select()
-      .from(characters)
-      .where(and(eq(characters.id, id), isNull(characters.deletedAt)));
-    const [character] = await (tx ? query.for('update') : query);
-
-    return character;
-  }
-
   /** The card with what the actor may change on it, if there is anything */
   private getEditable(
     { activeCharacter, permissions }: CurrentUser,
@@ -210,7 +249,6 @@ export class CardsService {
       );
     }
 
-    // The same answer for a missing card and a hidden one, so that drafts stay unknown to others
-    throw new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Nie znaleziono tej karty.');
+    throw createCardNotFoundError();
   }
 }

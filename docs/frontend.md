@@ -136,6 +136,7 @@ Pakiet `cn` jest oficjalnym pakietem shadcn (repo `shadcn-ui/cn`) — zostaje. W
 - Zalogowane konto, aktywną postać i jej uprawnienia czyta każdy moduł przez `useCurrentUser` z `common/api`.
 - Listę gildii czyta każdy moduł przez `useGuilds` z `common/api` (klucze: `guildKeys`).
 - Postacie wyszukuje `useCharacterSearch`, a imiona po identyfikatorach podaje `useCharacterNames`, oba z `common/api` (klucze: `characterNameKeys`).
+- Kartę do czytania podaje `useCharacterCard`, a karty czekające na zatwierdzenie `usePendingCards`, oba z `common/api` (klucze: `characterCardKeys`).
 - Adres API: `NEXT_PUBLIC_API_URL` (`apps/web/.env.example`), czytany tylko w `common/api/config.ts`.
 
 ### Po stronie klienta: TanStack Query przez własne hooki

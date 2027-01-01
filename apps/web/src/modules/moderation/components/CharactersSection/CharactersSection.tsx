@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { AccountDetails, CharacterSummary } from '@mageguildwars/contracts';
 import { useCurrentUser } from 'common/api';
 import { buttonVariants, CharacterList, PanelSection } from 'common/components';
+import { cn } from 'common/utils';
 
 import { StaffProfileForm } from '../StaffProfileForm';
 import { StaffRoleForm } from '../StaffRoleForm';
@@ -27,12 +28,23 @@ export function CharactersSection({ account }: CharactersSectionProps) {
     const isPlayer = character.role === 'player';
     const canEdit = canEditCards && (isPlayer ? character.status !== 'draft' : canAssignRoles);
 
+    const isReviewable =
+      isPlayer && (character.status === 'pending' || character.status === 'rejected');
+
     return (
       <>
+        {isReviewable && user?.permissions.includes('character.view.other.draft') && (
+          <Link
+            href={`/characters/${character.id}`}
+            className={cn(buttonVariants({ variant: 'outline' }))}
+          >
+            Zobacz
+          </Link>
+        )}
         {canEdit && (
           <Link
             href={`/characters/${character.id}/edit`}
-            className={buttonVariants({ variant: 'outline' })}
+            className={cn(buttonVariants({ variant: 'outline' }))}
           >
             Edytuj
           </Link>

@@ -64,8 +64,8 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 
 ### D. Zatwierdzanie
 
-- [ ] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#cykl-życia-karty-postaci) karty, bez [PD na start](data-model/pd.md#przyznawanie) (faza 5). Jest już: kolumna `status`, lista wymaganych pól i licznik brakujących w edytorze; krok „Sprawdź i wyślij” jeszcze nie istnieje
-- [ ] [Część publiczna](data-model/character.md#część-publiczna-i-prywatna) karty i członkowie na stronie gildii
+- [x] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#decyzja) karty, bez [PD na start](data-model/pd.md#przyznawanie) (faza 5)
+- [x] [Część publiczna](data-model/character.md#część-publiczna-i-prywatna) karty (tytuły w części E) i członkowie na stronie gildii
 
 ### E. Usuwanie postaci i tytuły
 

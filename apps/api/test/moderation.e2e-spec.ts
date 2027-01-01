@@ -381,6 +381,22 @@ describe('moderation (e2e)', () => {
     expect(taken.body).toMatchObject({ code: 'NAME_TAKEN' });
   });
 
+  it('cards of a deleted account no longer wait for a decision', async () => {
+    const admin = await createStaff('admin');
+    const natsu = await createPlayer('natsu');
+    await t.db
+      .update(characters)
+      .set({ status: 'pending', submittedAt: new Date() })
+      .where(eq(characters.id, natsu.characterId));
+    const getQueue = async () =>
+      (await t.get('/characters/pending', admin.cookie).expect(200)).body as object[];
+    expect(await getQueue()).toHaveLength(1);
+
+    await actOn(admin, natsu.id, ['delete']);
+
+    expect(await getQueue()).toEqual([]);
+  });
+
   describe('staff profiles', () => {
     const assign = (actor: Account, id: string, role: string, firstName = 'MG Selene') =>
       t.send('post', path(id, '/staff-profiles'), { firstName, role }, actor.cookie);

@@ -10,6 +10,7 @@ import { cn } from 'common/utils';
 
 import { useGuild } from '../../api';
 import { GuildCrest } from '../GuildCrest';
+import { GuildMembers } from '../GuildMembers';
 
 type GuildProfileProps = { params: Promise<{ guildId: string }> };
 
@@ -29,7 +30,7 @@ export function GuildProfile({ params }: GuildProfileProps) {
     return error && <p className="text-muted-foreground">{getErrorMessage(error)}</p>;
   }
 
-  const { crest, description, headquarters, name } = guild;
+  const { crest, description, headquarters, members, name } = guild;
 
   return (
     <>
@@ -51,6 +52,7 @@ export function GuildProfile({ params }: GuildProfileProps) {
         )}
       </header>
       <BbCode nodes={description} />
+      <GuildMembers members={members} />
     </>
   );
 }

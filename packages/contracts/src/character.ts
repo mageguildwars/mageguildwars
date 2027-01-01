@@ -108,6 +108,8 @@ export type CharacterSource = Record<Exclude<CharacterCardField, 'firstName'>, s
   editableFields: CharacterCardField[];
   firstName: string;
   id: string;
+  /** Why the card was last rejected; stays until it is approved */
+  rejectionReason: string | null;
   role: RoleKey;
   status: CharacterStatus;
 };

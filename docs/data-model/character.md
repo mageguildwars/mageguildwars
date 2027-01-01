@@ -10,7 +10,8 @@ Encja reprezentująca **postać** przypisaną do konta użytkownika — grywaln�
 | `guild_id`         | `FK → Guild \| null`                             | Gildia postaci. Przynależność czysto fabularna; `null` tylko w `draft` i w profilu służbowym |
 | `guild_title`      | `string \| null`                                 | Ranga postaci w gildii (np. "Zastępca Mistrza"). Dokładnie jedna na postać. Wyłącznie napis  |
 | `status`           | `enum: draft \| pending \| approved \| rejected` | Stan karty postaci w procesie zatwierdzania                                                  |
-| `rejection_reason` | `string \| null`                                 | Powód odrzucenia KP przez Moderatora/Admina                                                  |
+| `submitted_at`     | `timestamp \| null`                              | Kiedy ostatnio złożono kartę; wymagane w `pending`                                           |
+| `rejection_reason` | `string \| null`                                 | Powód ostatniego odrzucenia, 1–500 znaków. Zostaje do [zatwierdzenia](#decyzja)              |
 | `reviewed_by`      | `FK → User \| null`                              | Kto ostatnio zatwierdził lub odrzucił kartę                                                  |
 | `reviewed_at`      | `timestamp \| null`                              | Kiedy                                                                                        |
 | `first_name`       | `string`                                         | Imię postaci, [unikalne](#imię-postaci)                                                      |
@@ -47,10 +48,10 @@ Pola karty mogą być `null`, bo w `draft` wystarczy imię, a profil służbowy 
 
 Zatwierdzona karta ma dwie części:
 
-| Część         | Zawartość                                                                                                              | Kto widzi                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| **Publiczna** | Imię i nazwisko, gildia i ranga, tytuły, avatar, data urodzenia, pochodzenie, wygląd, charakter, historia, ciekawostki | Wszyscy, także goście                                                              |
-| **Prywatna**  | [Statystyki i energia](stats.md), [PD z historią](pd.md), [posiadane rzeczy](character-content.md) z bonusami          | Właściciel (gdy ta postać jest aktywna) i obsługa z `character.view.private.other` |
+| Część         | Zawartość                                                                                                                         | Kto widzi                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Publiczna** | Imię i nazwisko, gildia i ranga, tytuły, avatar, sygnatura, data urodzenia, pochodzenie, wygląd, charakter, historia, ciekawostki | Wszyscy, także goście                                                              |
+| **Prywatna**  | [Statystyki i energia](stats.md), [PD z historią](pd.md), [posiadane rzeczy](character-content.md) z bonusami                     | Właściciel (gdy ta postać jest aktywna) i obsługa z `character.view.private.other` |
 
 API nie wysyła części prywatnej nikomu innemu — samo schowanie jej w interfejsie nie wystarcza.
 
@@ -88,6 +89,17 @@ draft → pending → approved
 
 Przy postach niezatwierdzonej postaci widać jej nazwę, avatar i sygnaturę; sama karta pozostaje ukryta.
 
+### Kto widzi kartę
+
+| Karta                        | Kto widzi                                                                |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| Własna (aktywnej postaci)    | Właściciel, w każdym stanie                                              |
+| Cudza `draft`                | Nikt                                                                     |
+| Cudza `pending` i `rejected` | `character.view.other.draft`                                             |
+| `approved`                   | Wszyscy, także goście, z wyjątkiem kont z blokadą `character.view.other` |
+
+Kto nie widzi karty, dostaje tę samą odpowiedź co przy karcie nieistniejącej. Profil służbowy i usunięta postać nie mają karty.
+
 Gracz sam wybiera gildię i pozostałe elementy karty, ale **obowiązują one dopiero po zatwierdzeniu** przez Moderatora lub Administratora. Przykład: gildia wpisana w niezatwierdzonej karcie nie daje dostępu do jej ukrytych lokacji.
 
 ## Składanie karty
@@ -101,7 +113,18 @@ Poza `draft` pól wymaganych nie można już wyczyścić, także po zatwierdzeni
 
 `birth_date`, `origin` i `guild_title` mają do 60 znaków, a pola w BBCode — [wspólne limity](../content-format.md).
 
+Kartę składa i wycofuje jej postać (`character.edit.basic.own`).
+
 Mechaniki karta nie wymaga: do zatwierdzenia postać ma wszystkie statystyki na E, żadnych zdolności i żadnych PD. Kupować może dopiero po zatwierdzeniu.
+
+## Decyzja
+
+Karty oczekujące są na jednej liście, od najdłużej czekającej. Ich liczbę pokazuje menu konta. Lista nie podaje loginów, bo Moderator nie może poznać loginu konta, którym [nie zarządza](../permissions/model.md#ograniczenia-poza-macierzą).
+
+- Zatwierdza i odrzuca postać z `character.approve`. Przy odrzuceniu powód jest wymagany; widzi go właściciel oraz Moderator i Administrator.
+- Powód zostaje po ponownym złożeniu karty, żeby sprawdzający wiedział, co było do poprawy. Znika po zatwierdzeniu.
+- Kartą z własnego konta zajmuje się ktoś inny z obsługi, chyba że decyduje Administrator. Dotyczy to zatwierdzenia i odrzucenia.
+- Decyzja dotyczy tego złożenia, które sprawdzający przeczytał (`submitted_at`). Jeśli gracz w tym czasie wycofał kartę i złożył ją ponownie, API odrzuca decyzję (`CARD_CHANGED`).
 
 ## Edycja karty
 

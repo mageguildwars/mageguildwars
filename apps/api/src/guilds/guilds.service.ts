@@ -12,6 +12,7 @@ import {
 } from '@mageguildwars/contracts';
 import { type Database, eq, guilds } from '@mageguildwars/db';
 
+import { CharactersService } from '../characters/characters.service';
 import { ApiException } from '../common/api.exception';
 import { canSeeFragment, type ContentReader } from '../common/hidden-content';
 import { DRIZZLE } from '../database/database.module';
@@ -47,6 +48,7 @@ const withNameConflict = async <T>(save: () => Promise<T>): Promise<T> => {
 export class GuildsService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
+    private readonly characters: CharactersService,
     private readonly files: FilesService,
     private readonly mentions: MentionsService,
   ) {}
@@ -67,12 +69,16 @@ export class GuildsService {
   }
 
   async getDetails(id: string, reader: ContentReader): Promise<GuildDetails> {
-    const guild = await this.find(id);
+    const [guild, members] = await Promise.all([
+      this.find(id),
+      this.characters.listGuildMembers(id),
+    ]);
     const { nodes } = parseBbCode(guild.description);
 
     return {
       ...toBase(guild),
       description: redactBbCode(nodes, (fragment) => canSeeFragment(fragment, reader)),
+      members,
     };
   }
 

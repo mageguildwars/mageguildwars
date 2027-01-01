@@ -2,7 +2,7 @@ import { CHARACTER_BASIC_FIELDS, type CharacterCardField } from '@mageguildwars/
 
 export type CardStep = {
   fields: readonly CharacterCardField[];
-  id: 'basics' | 'portrait' | 'texts';
+  id: 'basics' | 'portrait' | 'send' | 'texts';
   label: string;
 };
 
@@ -16,6 +16,13 @@ const STEPS: CardStep[] = [
   },
 ];
 
-/** Leaves out the steps with nothing to change */
-export const listSteps = (editableFields: CharacterCardField[]): CardStep[] =>
-  STEPS.filter(({ fields }) => fields.some((field) => editableFields.includes(field)));
+const SEND_STEP: CardStep = { fields: [], id: 'send', label: 'Sprawdź i wyślij' };
+
+/** Leaves out the steps with nothing to do */
+export const listSteps = (
+  editableFields: CharacterCardField[],
+  { canSend }: { canSend: boolean },
+): CardStep[] => [
+  ...STEPS.filter(({ fields }) => fields.some((field) => editableFields.includes(field))),
+  ...(canSend ? [SEND_STEP] : []),
+];

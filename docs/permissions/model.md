@@ -75,7 +75,7 @@ Konto nie ma aktywnej postaci od rejestracji do założenia [pierwszej postaci](
 - **Własne konto:** nikt nie może sam siebie zbanować, zablokować ani usunąć, a login, adres i hasło zmienia w ustawieniach konta. Nie można też zmienić roli profilu ani usunąć postaci, której się właśnie używa. Dzięki temu zawsze zostaje co najmniej jeden Administrator.
 - Cudze profile służbowe edytuje tylko Administrator (`character.role.assign`).
 - `character.edit.basic.own` działa tylko przed zatwierdzeniem karty (`draft`, `rejected`); po zatwierdzeniu dane podstawowe zmienia Moderator lub Administrator ([Edycja karty](../data-model/character.md#edycja-karty)).
-- Tylko Administrator może zatwierdzić kartę postaci z własnego konta, zatwierdzić [zgłoszoną przez nią treść](../data-model/README.md#zgłaszanie-i-zatwierdzanie-treści) i przyznać jej PD — Mistrz Gry i Moderator nie nagradzają sami siebie.
+- Tylko Administrator może [zatwierdzić lub odrzucić](../data-model/character.md#decyzja) kartę postaci z własnego konta, zatwierdzić [zgłoszoną przez nią treść](../data-model/README.md#zgłaszanie-i-zatwierdzanie-treści) i przyznać jej PD — Mistrz Gry i Moderator nie nagradzają sami siebie.
 - Postać z konta prowadzącego nie może brać udziału w jego [misji lub evencie](../data-model/quest.md#kto-co-może), chyba że prowadzi Administrator. Tak samo tylko Administrator może przejąć lub zakończyć misję, w której uczestniczy postać z jego konta.
 - Zakupy za PD (`character.edit.*.own` dla statystyk i posiadanych rzeczy) działają dopiero po zatwierdzeniu karty ([PD](../data-model/pd.md#zakup)).
 - Karty w stanie `draft` nie edytuje nikt poza jej postacią.
