@@ -30,6 +30,7 @@ import {
 } from './card-errors';
 import { type Character, findCard, lockCard } from './find-card';
 import { withNameConflict } from './name-conflict';
+import { TitlesService } from './titles.service';
 
 const TEXT_FIELDS = ['appearance', 'backstory', 'personality', 'signature', 'trivia'] as const;
 
@@ -73,6 +74,7 @@ export class CardsService {
     private readonly guilds: GuildsService,
     private readonly mentions: MentionsService,
     private readonly permissions: PermissionsService,
+    private readonly titles: TitlesService,
   ) {}
 
   async getCard(reader: CurrentUser | null, id: string): Promise<CharacterCard> {
@@ -120,6 +122,7 @@ export class CardsService {
           : null,
       signature: toNodes(character.signature),
       status,
+      titles: await this.titles.listOfCharacter(id),
       trivia: toNodes(character.trivia),
     };
   }

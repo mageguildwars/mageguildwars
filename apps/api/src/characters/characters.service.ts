@@ -4,6 +4,7 @@ import type {
   CharacterName,
   CharacterSummary,
   CreateStaffProfileInput,
+  CurrentUser,
   GuildMember,
   RoleKey,
   StaffRoleKey,
@@ -28,9 +29,9 @@ import { toContainsPattern } from '../database/like-pattern';
 import { stripAccents } from '../database/strip-accents';
 import { PermissionsService } from '../permissions/permissions.service';
 import { UsersService } from '../users/users.service';
+import { createForbiddenError } from './card-errors';
+import { type Character, findCard, lockCard } from './find-card';
 import { withNameConflict } from './name-conflict';
-
-type Character = typeof characters.$inferSelect;
 
 type NewCharacter = Pick<
   typeof characters.$inferInsert,
@@ -223,13 +224,50 @@ export class CharactersService {
   }
 
   async setActive(userId: string, characterId: string) {
-    const character = await this.findOwned(userId, characterId);
+    await this.db.transaction(async (tx) => {
+      await this.users.lockActiveCharacterId(userId, tx);
 
-    if (!character) {
+      if (!(await this.findOwned(userId, characterId, tx))) {
+        throw createNotFoundError();
+      }
+
+      await this.users.setActiveCharacter(userId, characterId, tx);
+    });
+  }
+
+  /** The row stays for the sake of old posts; an account left without its active character gets the oldest one */
+  async remove(actor: CurrentUser, id: string) {
+    const userId = (await findCard(this.db, id))?.userId;
+
+    if (!userId) {
       throw createNotFoundError();
     }
 
-    await this.users.setActiveCharacter(userId, character.id);
+    await this.db.transaction(async (tx) => {
+      const activeId = await this.users.lockActiveCharacterId(userId, tx);
+
+      if (!(await lockCard(tx, id))) {
+        throw createNotFoundError();
+      }
+
+      // Also keeps at least one Administrator
+      if (userId === actor.id && activeId === id) {
+        throw createForbiddenError('Nie możesz usunąć postaci, której teraz używasz.');
+      }
+
+      await tx.update(characters).set({ deletedAt: new Date() }).where(eq(characters.id, id));
+
+      if (activeId === id) {
+        const [oldest] = await tx
+          .select({ id: characters.id })
+          .from(characters)
+          .where(and(eq(characters.userId, userId), isNull(characters.deletedAt)))
+          .orderBy(asc(characters.createdAt))
+          .limit(1);
+
+        await this.users.setActiveCharacter(userId, oldest?.id ?? null, tx);
+      }
+    });
   }
 
   /** The first character of an account becomes active right away */
@@ -237,15 +275,13 @@ export class CharactersService {
     values: Omit<NewCharacter, 'roleId'>,
     role: RoleKey,
   ): Promise<CharacterSummary> {
-    const [roleId, user] = await Promise.all([
-      this.permissions.getRoleId(role),
-      this.users.findById(values.userId),
-    ]);
+    const roleId = await this.permissions.getRoleId(role);
 
     return this.db.transaction(async (tx) => {
+      const activeId = await this.users.lockActiveCharacterId(values.userId, tx);
       const character = await this.insert({ ...values, roleId }, tx);
 
-      if (!user?.activeCharacterId) {
+      if (!activeId) {
         await this.users.setActiveCharacter(values.userId, character.id, tx);
       }
 
@@ -260,6 +296,7 @@ export class CharactersService {
   ): Promise<CharacterName[]> {
     const query = this.db
       .select({
+        deletedAt: characters.deletedAt,
         firstName: characters.firstName,
         id: characters.id,
         lastName: characters.lastName,
@@ -273,11 +310,19 @@ export class CharactersService {
       this.permissions.getRoleKeysById(),
     ]);
 
-    return rows.map(({ roleId, ...name }) => ({ ...name, role: roleKeys.get(roleId)! }));
+    return rows.map(({ deletedAt, roleId, ...name }) => ({
+      ...name,
+      isDeleted: deletedAt !== null,
+      role: roleKeys.get(roleId)!,
+    }));
   }
 
-  private async findOwned(userId: string, characterId: string): Promise<Character | undefined> {
-    const [character] = await this.db
+  private async findOwned(
+    userId: string,
+    characterId: string,
+    tx: DbExecutor = this.db,
+  ): Promise<Character | undefined> {
+    const [character] = await tx
       .select()
       .from(characters)
       .where(
