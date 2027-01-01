@@ -9,6 +9,7 @@ import {
   IMAGE_TYPES,
   parseHttpUrl,
 } from '@mageguildwars/contracts';
+import { cn } from 'common/utils';
 
 import { FormField, type FormFieldProps } from '../FormField';
 import { Input, Tabs, TabsContent, TabsList, TabsTrigger } from '../ui';
@@ -23,6 +24,8 @@ type ImageFieldProps = Omit<FormFieldProps, 'hint'> & {
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   /** `null` when the link should be used instead */
   onFileChange: (file: File | null) => void;
+  /** Shape of the preview, when the image is going to be cropped */
+  previewClassName?: string;
   value: string;
 };
 
@@ -44,6 +47,7 @@ export function ImageField({
   name,
   onChange,
   onFileChange,
+  previewClassName,
   value,
 }: ImageFieldProps) {
   const [mode, setMode] = useState<'file' | 'link'>('link');
@@ -94,7 +98,10 @@ export function ImageField({
             <UserImage
               address={preview}
               alt="Podgląd obrazka"
-              className="size-24 shrink-0 rounded-lg border bg-muted object-contain"
+              className={cn(
+                'size-24 shrink-0 rounded-lg border bg-muted object-contain',
+                previewClassName,
+              )}
             />
           )}
           <Tabs

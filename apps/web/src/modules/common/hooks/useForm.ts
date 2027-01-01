@@ -36,10 +36,13 @@ export const useForm = <Values extends Record<string, string>, Data>({
     setFormError(hasVisibleField ? undefined : message);
   };
 
+  const setValue = (name: keyof Values & string, value: string) =>
+    setValues((current) => ({ ...current, [name]: value }));
+
   const getFieldProps = (name: keyof Values & string): FieldProps => ({
     error: fieldErrors[name],
     name,
-    onChange: ({ target }) => setValues((current) => ({ ...current, [name]: target.value })),
+    onChange: ({ target }) => setValue(name, target.value),
     value: values[name] ?? '',
   });
 
@@ -73,5 +76,5 @@ export const useForm = <Values extends Record<string, string>, Data>({
     void submit();
   };
 
-  return { formError, getFieldProps, handleSubmit, isSubmitting, reset };
+  return { fieldErrors, formError, getFieldProps, handleSubmit, isSubmitting, reset, setValue };
 };

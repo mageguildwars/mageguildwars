@@ -29,6 +29,9 @@ export const link: Snippet = (selected) =>
     ? wrap(`[url=${selected}]`, '[/url]')(selected)
     : insertBefore('[url=https://', `]${selected}[/url]`);
 
+/** The cursor waits after "@" for a name of the first character */
+export const audience: Snippet = (selected) => insertBefore('[dla=@', `]${selected}[/dla]`);
+
 export const table: Snippet = (selected) =>
   insertBefore(
     `[table]\n[tr][th]${selected}`,

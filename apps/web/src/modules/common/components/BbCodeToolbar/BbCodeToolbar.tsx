@@ -36,12 +36,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '../ui';
-import { link, list, rule, type Snippet, table, wrap } from './snippets';
+import { audience, link, list, rule, type Snippet, table, wrap } from './snippets';
 
 type BbCodeToolbarProps = {
   /** The edited field; gets the focus back after a menu closes */
   focusRef: RefObject<HTMLTextAreaElement | null>;
   hasAuthor: boolean;
+  isOwnText: boolean;
   onInsert: (snippet: Snippet) => void;
 };
 
@@ -80,15 +81,20 @@ const BLOCKS = [
 
 const HIDE = { label: 'Ukryta notatka', note: 'Widzi tylko autor' };
 const MG = { label: 'Dla Mistrzów Gry', note: 'Widzą autor i Mistrzowie Gry' };
+const CHARACTERS = {
+  label: 'Dla wybranych postaci',
+  note: 'Widzą wskazane postacie, autor i Mistrzowie Gry',
+};
 const MISSION = { label: 'Informacje misji', note: 'Widzą Mistrzowie Gry' };
 
-export function BbCodeToolbar({ focusRef, hasAuthor, onInsert }: BbCodeToolbarProps) {
+export function BbCodeToolbar({ focusRef, hasAuthor, isOwnText, onInsert }: BbCodeToolbarProps) {
   const { data: user } = useCurrentUser();
   const { data: guilds = [] } = useGuilds();
-  const canUseMission = user?.permissions.includes('content.use.mission') ?? false;
+  const canUseMission = isOwnText && (user?.permissions.includes('content.use.mission') ?? false);
   const hiddenTags = [
     ...(hasAuthor ? [{ ...HIDE, snippet: wrap('[hide]', '[/hide]') }] : []),
     { ...MG, snippet: wrap('[mg]', '[/mg]') },
+    { ...CHARACTERS, snippet: audience },
     ...(canUseMission ? [{ ...MISSION, snippet: wrap('[misja]', '[/misja]') }] : []),
   ];
 
