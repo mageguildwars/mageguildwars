@@ -1,13 +1,16 @@
 'use client';
 
+import Link from 'next/link';
+
 import { getErrorMessage, useCurrentUser } from 'common/api';
-import { CharacterList } from 'common/components';
+import { buttonVariants, CharacterList } from 'common/components';
 
 import { useMyCharacters } from '../../api';
 
 export function MyCharacterList() {
   const { data: user } = useCurrentUser();
   const { data: characters, error } = useMyCharacters();
+  const activeId = user?.activeCharacter?.id;
 
   if (error) {
     return <p className="text-sm text-destructive">{getErrorMessage(error)}</p>;
@@ -18,6 +21,23 @@ export function MyCharacterList() {
   }
 
   return (
-    characters && <CharacterList activeId={user?.activeCharacter?.id} characters={characters} />
+    characters && (
+      <CharacterList
+        activeId={activeId}
+        characters={characters}
+        renderAction={({ id, status }) =>
+          // Only the active character may be edited by its owner, and not while the card waits
+          id === activeId &&
+          status !== 'pending' && (
+            <Link
+              href={`/characters/${id}/edit`}
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              Edytuj
+            </Link>
+          )
+        }
+      />
+    )
   );
 }

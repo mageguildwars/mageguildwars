@@ -5,6 +5,8 @@ import { listHiddenFragments } from './redact.js';
 
 export const DESCRIPTION_MAX_LENGTH = 50_000;
 export const SIGNATURE_MAX_LENGTH = 1_000;
+/** How many characters one `[dla=…]` may name */
+export const AUDIENCE_MAX_SIZE = 20;
 
 type BbCodeSchemaOptions = {
   /** Without an author nobody could read `[hide]`, not even the person writing it */
@@ -23,9 +25,13 @@ export const getBbCodeError = (text: string, { hasAuthor = true } = {}): string 
     return `Wiersz ${line}: ${problem.message}.`;
   }
 
-  const hasPrivateNote = listHiddenFragments(nodes).some(({ tag }) => tag === 'hide');
+  const fragments = listHiddenFragments(nodes);
 
-  return !hasAuthor && hasPrivateNote
+  if (fragments.some(({ audience }) => audience.length > AUDIENCE_MAX_SIZE)) {
+    return `Jeden znacznik [dla] może wskazywać najwyżej ${AUDIENCE_MAX_SIZE} postaci.`;
+  }
+
+  return !hasAuthor && fragments.some(({ tag }) => tag === 'hide')
     ? 'Ten tekst nie ma autora, więc nikt nie zobaczyłby treści [hide].'
     : null;
 };

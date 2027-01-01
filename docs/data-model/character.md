@@ -62,7 +62,7 @@ Rejestracja tworzy samo [konto](user.md), bez postaci. Pierwszą postać gracz z
 
 `first_name` jest unikalne bez rozróżniania wielkości liter („Natsu” i „natsu” to to samo imię) wśród wszystkich postaci nieusuniętych, także profili służbowych. Imię [usuniętej postaci](#usuwanie-postaci) się zwalnia.
 
-Ma od 2 do 40 znaków: litery, spacje, apostrofy i łączniki.
+Ma od 2 do 40 znaków: litery, spacje, apostrofy i łączniki. Nazwisko (`last_name`) ma do 40 takich samych znaków i nie musi być unikalne.
 
 ## Profil służbowy
 
@@ -97,6 +97,10 @@ W `draft` wymagane jest tylko `first_name` — pozostałe pola karty mogą być 
 - **wymagane:** `first_name`, `avatar`, `birth_date`, `origin`, `appearance`, `personality`, `backstory`, `guild_id`,
 - **opcjonalne:** `last_name`, `trivia`, `signature`, `guild_title`.
 
+Poza `draft` pól wymaganych nie można już wyczyścić, także po zatwierdzeniu. Gracz widzi w edytorze, czego jeszcze brakuje.
+
+`birth_date`, `origin` i `guild_title` mają do 60 znaków, a pola w BBCode — [wspólne limity](../content-format.md).
+
 Mechaniki karta nie wymaga: do zatwierdzenia postać ma wszystkie statystyki na E, żadnych zdolności i żadnych PD. Kupować może dopiero po zatwierdzeniu.
 
 ## Edycja karty
@@ -112,7 +116,9 @@ Status `pending` dotyczy tylko wejścia do gry — edycja zatwierdzonej karty go
 
 - **Gracz sam zmienia** opis zawsze poza `pending`, a dane podstawowe tylko przed zatwierdzeniem karty (w `draft` i `rejected`). Po zatwierdzeniu sam rozwija postać, [wydając PD](pd.md#zakup).
 - **Po zatwierdzeniu dane podstawowe zmienia tylko Moderator lub Administrator.**
-- Moderator może edytować w cudzej karcie dane podstawowe (w tym gildię) i opis, Administrator — wszystko, także statystyki i posiadane rzeczy ([korekty](pd.md#cofanie-i-korekty)). Dotyczy to także postaci z własnego konta.
+- Moderator może edytować w cudzej karcie dane podstawowe (w tym gildię) i opis, Administrator — wszystko, także statystyki i posiadane rzeczy ([korekty](pd.md#cofanie-i-korekty)). Dotyczy to także postaci z własnego konta i z kont innych Moderatorów i Administratorów, bo [hierarchia](../permissions/model.md#ograniczenia-poza-macierzą) obejmuje konta, nie karty.
+- „Własna” jest tylko karta aktywnej postaci. Cudzego szkicu nie otworzy nikt, nawet Administrator.
+- Avatar i sygnaturę [profilu służbowego](#profil-służbowy) zmienia ten, kto go używa, oraz Administrator. Nazwę zmienia tylko Administrator, także własną.
 
 ## Usuwanie postaci
 

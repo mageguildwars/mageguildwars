@@ -24,16 +24,27 @@ export const characterStatus = pgEnum('character_status', [
 export const characters = pgTable(
   'characters',
   {
+    appearance: text('appearance'),
+    /** Address of a link or a path of an uploaded file */
+    avatar: text('avatar'),
+    backstory: text('backstory'),
+    birthDate: text('birth_date'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
     firstName: text('first_name').notNull(),
     /** In force only while the card is approved */
     guildId: uuid('guild_id').references(() => guilds.id),
+    guildTitle: text('guild_title'),
     id: uuid('id').primaryKey().defaultRandom(),
+    lastName: text('last_name'),
+    origin: text('origin'),
+    personality: text('personality'),
     roleId: uuid('role_id')
       .notNull()
       .references(() => roles.id),
+    signature: text('signature'),
     status: characterStatus('status').notNull().default('draft'),
+    trivia: text('trivia'),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow()

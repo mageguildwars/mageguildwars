@@ -135,6 +135,7 @@ Pakiet `cn` jest oficjalnym pakietem shadcn (repo `shadcn-ui/cn`) — zostaje. W
   - przy błędzie HTTP rzuca `ApiError` (`status`, `body`); tekst dla użytkownika daje `getErrorMessage(error)`.
 - Zalogowane konto, aktywną postać i jej uprawnienia czyta każdy moduł przez `useCurrentUser` z `common/api`.
 - Listę gildii czyta każdy moduł przez `useGuilds` z `common/api` (klucze: `guildKeys`).
+- Postacie wyszukuje `useCharacterSearch`, a imiona po identyfikatorach podaje `useCharacterNames`, oba z `common/api` (klucze: `characterNameKeys`).
 - Adres API: `NEXT_PUBLIC_API_URL` (`apps/web/.env.example`), czytany tylko w `common/api/config.ts`.
 
 ### Po stronie klienta: TanStack Query przez własne hooki
@@ -192,7 +193,7 @@ export const useUpdateCharacter = (id: string) => {
 
 ### Formularze
 
-`useForm` z `common/hooks` łączy pola z tym samym schematem `zod` z `@mageguildwars/contracts`, którego używa API. Błędy walidacji i błędy z API trafiają pod pole, którego dotyczą, a pozostałe nad formularz. Pola z etykietą i błędem: `TextField`, `TextAreaField`, `SelectField` i `BbCodeField` (edytor [BBCode](content-format.md)) z `common/components`.
+`useForm` z `common/hooks` łączy pola z tym samym schematem `zod` z `@mageguildwars/contracts`, którego używa API. Błędy walidacji i błędy z API trafiają pod pole, którego dotyczą, a pozostałe nad formularz. Pola z etykietą i błędem: `TextField`, `TextAreaField`, `SelectField` i `BbCodeField` (edytor [BBCode](content-format.md)) z `common/components`. Przy edycji cudzego tekstu edytor dostaje `isOwnText={false}`, a dla tekstu bez autora `hasAuthor={false}`.
 
 Pole na [obrazek](data-model/README.md#obrazki) to `ImageField` (link albo plik; wybrany plik trzyma formularz, poza `useForm`), a zapisany obrazek wyświetla `UserImage`, który sam składa adres wgranego pliku.
 

@@ -1,8 +1,10 @@
 'use client';
 
+import Link from 'next/link';
+
 import type { AccountDetails, CharacterSummary } from '@mageguildwars/contracts';
 import { useCurrentUser } from 'common/api';
-import { CharacterList, PanelSection } from 'common/components';
+import { buttonVariants, CharacterList, PanelSection } from 'common/components';
 
 import { StaffProfileForm } from '../StaffProfileForm';
 import { StaffRoleForm } from '../StaffRoleForm';
@@ -14,13 +16,34 @@ export function CharactersSection({ account }: CharactersSectionProps) {
 
   const canAssignRoles = user?.permissions.includes('character.role.assign');
 
-  const renderAction = (character: CharacterSummary) =>
-    canAssignRoles &&
-    character.role !== 'player' &&
-    character.id !== user?.activeCharacter?.id && (
-      // The key brings the select back to the saved role once it changes
-      <StaffRoleForm key={character.role} accountId={account.id} character={character} />
+  const canEditCards = user?.permissions.includes('character.edit.history.other');
+
+  // The API decides on its own; this only hides links that lead nowhere
+  const renderAction = (character: CharacterSummary) => {
+    if (character.id === user?.activeCharacter?.id) {
+      return null;
+    }
+
+    const isPlayer = character.role === 'player';
+    const canEdit = canEditCards && (isPlayer ? character.status !== 'draft' : canAssignRoles);
+
+    return (
+      <>
+        {canEdit && (
+          <Link
+            href={`/characters/${character.id}/edit`}
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            Edytuj
+          </Link>
+        )}
+        {!isPlayer && canAssignRoles && (
+          // The key brings the select back to the saved role once it changes
+          <StaffRoleForm key={character.role} accountId={account.id} character={character} />
+        )}
+      </>
     );
+  };
 
   return (
     <PanelSection title="Wszystkie postacie">

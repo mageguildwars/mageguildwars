@@ -15,6 +15,13 @@
       "when": 1798742313216,
       "tag": "0001_guilds",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798815748022,
+      "tag": "0002_character_cards",
+      "breakpoints": true
     }
   ]
 }

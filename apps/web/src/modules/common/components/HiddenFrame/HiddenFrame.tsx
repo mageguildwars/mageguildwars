@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 
 import type { HiddenTag } from '@mageguildwars/contracts';
 
+import { CharacterNames } from '../CharacterNames';
 import { GuildName } from '../GuildName';
 
 type HiddenFrameProps = {
@@ -22,7 +23,7 @@ type HiddenFrameProps = {
 
 const FRAMES: Record<HiddenTag, { Icon: LucideIcon; label: string; readers: string }> = {
   dla: {
-    readers: 'wybrane postacie, autor, Mistrzowie Gry',
+    readers: 'autor, Mistrzowie Gry',
     Icon: UsersIcon,
     label: 'Treść dla wybranych postaci',
   },
@@ -56,6 +57,11 @@ export function HiddenFrame({ audience = [], children, tag }: HiddenFrameProps) 
       </p>
       <p className="mb-1.5 text-xs text-muted-foreground">
         Widzą:{' '}
+        {tag === 'dla' && (
+          <>
+            <CharacterNames ids={audience} />,{' '}
+          </>
+        )}
         {tag === 'gildia' &&
           audience.map((id) => (
             <span key={id}>

@@ -70,6 +70,11 @@ export function AccountMenu({ characterSwitcher }: AccountMenuProps) {
               <DropdownMenuSeparator />
             </>
           )}
+          {activeCharacter && (
+            <DropdownMenuItem render={<Link href={`/characters/${activeCharacter.id}/edit`} />}>
+              Karta postaci
+            </DropdownMenuItem>
+          )}
           {canModerateAccounts && (
             <DropdownMenuItem render={<Link href="/moderation/accounts" />}>Konta</DropdownMenuItem>
           )}
