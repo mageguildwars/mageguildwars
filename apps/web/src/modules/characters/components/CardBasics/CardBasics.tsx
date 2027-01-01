@@ -22,7 +22,7 @@ export function CardBasics({ getFieldProps, isPlayer }: CardBasicsProps) {
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        Po zatwierdzeniu karty te dane zmienia tylko Moderator lub Administrator.
+        Po zatwierdzeniu historii te dane zmienia tylko Moderator lub Administrator.
       </p>
       <div className="grid gap-6 sm:grid-cols-2">
         <TextField {...getFieldProps('firstName')} autoComplete="off" label="Imię" />

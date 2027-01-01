@@ -11,13 +11,14 @@ export function CardChecklist({ missing }: CardChecklistProps) {
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        Kartę sprawdza Moderator lub Administrator. Do czasu decyzji nie można jej zmieniać, ale
-        możesz ją wycofać.
+        Najpierw Moderator lub Administrator zatwierdza historię i przyznaje PD na start. Potem
+        wysyłasz kartę jeszcze raz, do końcowego zatwierdzenia. Do czasu decyzji nie można jej
+        zmieniać, ale możesz ją wycofać.
       </p>
       <p className="text-sm text-muted-foreground">
-        Gdy karta zostanie zatwierdzona, imię, nazwisko, datę urodzenia, pochodzenie, gildię i rangę
-        zmieni już tylko Moderator lub Administrator. Avatar, sygnaturę i opisy możesz zmieniać
-        dalej.
+        Gdy historia zostanie zatwierdzona, imię, nazwisko, datę urodzenia, pochodzenie, gildię i
+        rangę zmieni już tylko Moderator lub Administrator. Avatar, sygnaturę i opisy możesz
+        zmieniać dalej.
       </p>
       <ul aria-label="Wymagane pola" className="grid gap-2 text-sm sm:grid-cols-2">
         {REQUIRED_CARD_FIELDS.map((field) => {

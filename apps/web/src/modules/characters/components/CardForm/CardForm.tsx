@@ -9,6 +9,7 @@ import {
   characterCardSchema,
   type CharacterSource,
   getUploadedFileName,
+  isStoryOpen,
   REQUIRED_CARD_FIELDS,
 } from '@mageguildwars/contracts';
 import { useCurrentUser } from 'common/api';
@@ -196,7 +197,7 @@ export function CardForm({ character }: CardFormProps) {
             </p>
           </div>
         </div>
-        {isPlayer && status !== 'approved' && <CardCompleteness missing={missing} />}
+        {isPlayer && isStoryOpen(status) && <CardCompleteness missing={missing} />}
       </div>
     </form>
   );
