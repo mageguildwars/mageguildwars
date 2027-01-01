@@ -144,6 +144,7 @@ describe('guilds (e2e)', () => {
     ['description', { description: '[b]Fiore' }],
     ['description', { description: '[hide]Notatka[/hide]' }],
     ['description', { description: `[gildia=${UNKNOWN_ID}]Sekret[/gildia]` }],
+    ['description', { description: `[dla=${UNKNOWN_ID}]Sekret[/dla]` }],
     ['crest', { crest: '' }],
     ['crest', { crest: 'javascript:alert(1)' }],
   ])('rejects a wrong %s', async (field, fields) => {
