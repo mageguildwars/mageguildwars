@@ -20,6 +20,8 @@ Do uzupełnienia w [zasadach cofania](data-model/pd.md#cofanie-i-korekty):
 - czy można cofnąć poziom profesji, gdy postać ma umiejętności, które on odblokował (magii z kupionymi zaklęciami cofnąć nie można),
 - czy ta blokada działa też przy ręcznym odebraniu (`character.edit.*.other`).
 
+Te same pytania dotyczą gracza, który cofa zakupy przed zatwierdzeniem całej karty.
+
 ## Misje: ponowne zgłoszenie
 
 Czy odrzucona postać może zgłosić się jeszcze raz. Klucz [QuestParticipant](data-model/quest.md#questparticipant) dopuszcza jeden wiersz na postać. Propozycja: nie może, ale prowadzący może zmienić decyzję do startu.

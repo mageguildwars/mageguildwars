@@ -30,7 +30,7 @@ export function CharactersSection({ account }: CharactersSectionProps) {
     const canEdit = canEditCards && (isPlayer ? character.status !== 'draft' : canAssignRoles);
 
     const isReviewable =
-      isPlayer && (character.status === 'pending' || character.status === 'rejected');
+      isPlayer && character.status !== 'draft' && character.status !== 'approved';
 
     return (
       <>

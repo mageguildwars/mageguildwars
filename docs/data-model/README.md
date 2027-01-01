@@ -57,8 +57,8 @@ Dotyczy `Magic`, `Spell`, `Skill` i `Item`. Wspólne pola:
 | `reviewed_by`      | `FK → User \| null`                              | Kto ostatnio zatwierdził lub odrzucił                                          |
 | `reviewed_at`      | `timestamp \| null`                              | Kiedy                                                                          |
 
-- Stany działają jak w [karcie postaci](character.md#cykl-życia-karty-postaci): autor edytuje w `draft` i `rejected`, a `pending` może wycofać.
-- Zgłasza zatwierdzona postać gracza (`game.propose`). Zatwierdza Moderator lub Administrator (`game.review`): może poprawić treść, ustala `pd_cost` magii i przedmiotu oraz może zmienić koszt energii zaklęcia.
+- Zatwierdzenie jest jedno: `draft` → `pending` → `approved` albo `rejected`. Autor edytuje w `draft` i `rejected`, a `pending` może wycofać.
+- Zgłasza postać gracza (`game.propose`) z [zatwierdzoną historią](character.md#cykl-życia-karty-postaci) (`story_approved`, `approved`), żeby mogła kupić własną magię jeszcze przed wejściem do gry. Zatwierdza Moderator lub Administrator (`game.review`): może poprawić treść, ustala `pd_cost` magii i przedmiotu oraz może zmienić koszt energii zaklęcia.
 - Treść zgłoszoną przez postać z własnego konta zatwierdza tylko Administrator ([ograniczenia](../permissions/model.md#ograniczenia-poza-macierzą)).
 - Zaklęcie lub umiejętność z wysoką rangą startową powinny mieć [wymagania](condition.md), np. sumę energii albo rangę statystyki. Sama cena ich nie ogranicza: zaklęcie startujące od S kosztuje 30 PD, czyli mniej, niż nowa postać może dostać na start.
 - Katalog zatwierdzonych treści publicznych, także profesji i stylów walki, widzą zalogowani (`game.view`). Goście go nie widzą.

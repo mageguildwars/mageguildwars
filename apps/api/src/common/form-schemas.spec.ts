@@ -5,6 +5,7 @@ import {
   emailSchema,
   loginSchema,
   passwordSchema,
+  startingPdSchema,
 } from '@mageguildwars/contracts';
 
 const messageOf = (value: string) => passwordSchema.safeParse(value).error?.issues[0]?.message;
@@ -59,6 +60,23 @@ describe('form schemas', () => {
   ])('rejects a wrong %s on a card', (field, value) => {
     expect(characterCardSchema.safeParse({ [field]: value }).success).toBe(false);
   });
+
+  it.each([
+    ['0', 0],
+    [' 60 ', 60],
+    [25, 25],
+  ])('accepts %j as starting PD', (startingPd, expected) => {
+    expect(startingPdSchema.parse({ startingPd })).toEqual({ startingPd: expected });
+  });
+
+  it.each(['', ' ', '-1', '61', '1.5', 'dużo', null, undefined])(
+    'rejects %j as starting PD',
+    (startingPd) => {
+      expect(startingPdSchema.safeParse({ startingPd }).error?.issues[0]?.message).toBe(
+        'Podaj liczbę całkowitą od 0 do 60.',
+      );
+    },
+  );
 
   it('limits the number of characters in one [dla]', () => {
     const accepts = (count: number) => {

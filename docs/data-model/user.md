@@ -94,6 +94,6 @@ Nowy adres trafia do `pending_email`, a na niego idzie link potwierdzający. Do 
 
 ## Usuwanie konta
 
-Użytkownik nie usuwa konta sam — robi to na jego prośbę Administrator (`user.delete`). Usunięcie to **anonimizacja**: `login`, `email`, `pending_email`, `password` i `google_id` są czyszczone, [sesje i niewykorzystane linki](auth.md) usuwane, a postacie i posty zostają. Karty czekające na zatwierdzenie wracają do szkicu. Imiona postaci pozostają zajęte, a login i adres się zwalniają. Tej operacji nie da się cofnąć.
+Użytkownik nie usuwa konta sam — robi to na jego prośbę Administrator (`user.delete`). Usunięcie to **anonimizacja**: `login`, `email`, `pending_email`, `password` i `google_id` są czyszczone, [sesje i niewykorzystane linki](auth.md) usuwane, a postacie i posty zostają. Karty czekające na zatwierdzenie wracają do stanu sprzed złożenia. Imiona postaci pozostają zajęte, a login i adres się zwalniają. Tej operacji nie da się cofnąć.
 
 **Powiązane:** [Character](character.md) · [Sesje i linki](auth.md) · [Role / Permission / UserRestriction](permission.md) · [Role](../permissions/roles.md) · [Model uprawnień](../permissions/model.md)

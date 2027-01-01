@@ -1,10 +1,10 @@
-import type { CharacterStatus } from '@mageguildwars/contracts';
+import { type CharacterStatus, isCardWaiting } from '@mageguildwars/contracts';
 import { FormAlert } from 'common/components';
 
 type RejectionNoticeProps = { reason: string; status: CharacterStatus };
 
 export function RejectionNotice({ reason, status }: RejectionNoticeProps) {
-  const isRejected = status === 'rejected';
+  const isRejected = !isCardWaiting(status) && status !== 'draft';
 
   return (
     <FormAlert variant={isRejected ? 'destructive' : 'default'}>

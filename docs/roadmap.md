@@ -64,13 +64,18 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 
 ### D. Zatwierdzanie
 
-- [x] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#decyzja) karty, bez [PD na start](data-model/pd.md#przyznawanie) (faza 5)
+- [x] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#decyzja) karty, bez [PD na start](data-model/pd.md#przyznawanie)
 - [x] [Część publiczna](data-model/character.md#część-publiczna-i-prywatna) karty i członkowie na stronie gildii
 
 ### E. Usuwanie postaci i tytuły
 
 - [x] [Usuwanie postaci](data-model/character.md#usuwanie-postaci), także odbieranie profili służbowych, bez dopisku „(Gracz)” przy postach (faza 4)
 - [x] [Tytuły](data-model/title.md)
+
+### F. Dwa etapy zatwierdzania
+
+- [x] [Osobne zatwierdzenie historii i całej karty](data-model/character.md#cykl-życia-karty-postaci)
+- [x] [PD na start](data-model/pd.md#przyznawanie) przy zatwierdzaniu historii, saldo na karcie
 
 ## Faza 4: forum
 
@@ -86,7 +91,7 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 - [ ] [Wymagania](data-model/condition.md) i [bonusy](data-model/effect.md)
 - [ ] [Zgłaszanie i zatwierdzanie treści](data-model/README.md#zgłaszanie-i-zatwierdzanie-treści)
 - [ ] [Statystyki](data-model/stats.md)
-- [ ] [PD](data-model/pd.md): przyznawanie, zakupy, cofanie, historia. Także PD na start: pole przy zatwierdzaniu karty i sposób przyznania ich postaciom zatwierdzonym wcześniej
+- [ ] [PD](data-model/pd.md): przyznawanie, zakupy, cofanie (także przez gracza przed zatwierdzeniem całej karty), historia. Także sposób przyznania PD na start postaciom zatwierdzonym, zanim je wprowadzono. Jest już: PD na start, saldo i tabela historii z kolumnami, których wymagają
 - [ ] [Część prywatna](data-model/character.md#część-publiczna-i-prywatna) karty
 
 ## Faza 6: świat

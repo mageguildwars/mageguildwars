@@ -10,7 +10,7 @@ import {
   REQUIRED_CARD_FIELDS,
   type StaffRoleKey,
 } from '@mageguildwars/contracts';
-import { characters, eq, guilds } from '@mageguildwars/db';
+import { characters, eq, guilds, pdTransactions } from '@mageguildwars/db';
 
 import { CharactersService } from '../src/characters/characters.service';
 import { createTestApp, type TestApp } from './support/test-app';
@@ -321,7 +321,7 @@ describe('character cards (e2e)', () => {
       const hidden = await getCard(moderator.cookie).expect(404);
       expect(hidden.body).toMatchObject({ code: 'NOT_FOUND' });
 
-      for (const status of ['pending', 'rejected'] as const) {
+      for (const status of ['pending', 'rejected', 'story_approved', 'final_pending'] as const) {
         await setCard(natsu.id, {
           rejectionReason: 'Za krótka',
           status,
@@ -371,11 +371,21 @@ describe('character cards (e2e)', () => {
     const approve = (id: string, submittedAt: string, cookie: string) =>
       t.send('put', `/characters/${id}/approval`, { submittedAt }, cookie);
 
+    const approveStory = (
+      id: string,
+      submittedAt: string,
+      cookie: string,
+      startingPd: unknown = 40,
+    ) => t.send('put', `/characters/${id}/story-approval`, { startingPd, submittedAt }, cookie);
+
     const reject = (id: string, submittedAt: string, cookie: string, reason = REASON) =>
       t.send('put', `/characters/${id}/rejection`, { reason, submittedAt }, cookie);
 
     const getCard = async (id: string, cookie = '') =>
       (await t.get(`/characters/${id}/card`, cookie).expect(200)).body as CharacterCard;
+
+    const listPd = (id: string) =>
+      t.db.select().from(pdTransactions).where(eq(pdTransactions.characterId, id));
 
     const getQueue = async (cookie: string) =>
       (await t.get('/characters/pending', cookie).expect(200)).body as PendingCard[];
@@ -399,12 +409,12 @@ describe('character cards (e2e)', () => {
       await submit(master.id, master.cookie).expect(404);
     });
 
-    it('goes through a rejection and a correction to an approval', async () => {
+    it('goes through both stages, with a rejection and a correction in each', async () => {
       const { cookie, id } = await createCandidate('Natsu');
       const moderator = await createStaff('Erza', 'moderator');
       await submit(id, cookie).expect(204);
       const first = (await getCard(id, moderator.cookie)).review!;
-      expect(first.canDecide).toBe(true);
+      expect(first).toMatchObject({ canDecide: true, stage: 'story' });
       expect((await getCard(id, cookie)).review).toBeNull();
 
       const withoutReason = await reject(id, first.submittedAt, moderator.cookie, ' ').expect(400);
@@ -420,16 +430,106 @@ describe('character cards (e2e)', () => {
       const corrected = await getCard(id, moderator.cookie);
       expect(corrected.rejectionReason).toBe(REASON);
 
-      await approve(id, corrected.review!.submittedAt, moderator.cookie).expect(204);
+      await approveStory(id, corrected.review!.submittedAt, moderator.cookie).expect(204);
+      const accepted = { pd: { available: 40, total: 40 }, review: null, status: 'story_approved' };
+      expect(await getCard(id, cookie)).toMatchObject({ ...accepted, rejectionReason: null });
+      await save(id, { lastName: 'Dragneel' }, cookie).expect(403);
+      await save(id, { signature: 'Pali się!' }, cookie).expect(204);
+
+      // The character is not in the game yet
+      await t.get(`/characters/${id}/card`).expect(404);
+      const guild = await t.get(`/guilds/${guildId}`).expect(200);
+      expect(guild.body).toMatchObject({ members: [] });
+      expect(await search('natsu', moderator.cookie)).toEqual([]);
+
+      await submit(id, cookie).expect(204);
+      await save(id, { signature: 'Nowa' }, cookie).expect(403);
+      const final = (await getCard(id, moderator.cookie)).review!;
+      expect(final.stage).toBe('final');
+      await reject(id, final.submittedAt, moderator.cookie, 'Za silny.').expect(204);
+      expect(await getCard(id, cookie)).toMatchObject({
+        ...accepted,
+        rejectionReason: 'Za silny.',
+      });
+
+      await submit(id, cookie).expect(204);
+      await withdraw(id, cookie).expect(204);
+      expect(await getCard(id, cookie)).toMatchObject(accepted);
+
+      await submit(id, cookie).expect(204);
+      const last = (await getCard(id, moderator.cookie)).review!;
+      await approve(id, last.submittedAt, moderator.cookie).expect(204);
       const approved = await getCard(id);
-      expect(approved).toMatchObject({ rejectionReason: null, review: null, status: 'approved' });
+      expect(approved).toMatchObject({
+        pd: null,
+        rejectionReason: null,
+        review: null,
+        status: 'approved',
+      });
       const [row] = await t.db.select().from(characters).where(eq(characters.id, id));
       expect(row).toMatchObject({
         reviewedAt: expect.any(Date) as Date,
         reviewedBy: moderator.accountId,
       });
+      expect(await listPd(id)).toEqual([
+        expect.objectContaining({
+          actorCharacterId: moderator.id,
+          actorUserId: moderator.accountId,
+          amount: 40,
+          type: 'starting',
+        }),
+      ]);
       await submit(id, cookie).expect(409);
       await withdraw(id, cookie).expect(409);
+    });
+
+    it('an approval does not reach the other stage', async () => {
+      const { cookie, id } = await createCandidate('Natsu');
+      const moderator = await createStaff('Erza', 'moderator');
+
+      await submit(id, cookie).expect(204);
+      const story = (await getCard(id, moderator.cookie)).review!;
+      const early = await approve(id, story.submittedAt, moderator.cookie).expect(409);
+      expect(early.body).toMatchObject({ code: 'CARD_CHANGED' });
+      const withoutPd = await approveStory(id, story.submittedAt, moderator.cookie, '').expect(400);
+      expect(withoutPd.body).toMatchObject(fieldError('startingPd'));
+      await approveStory(id, story.submittedAt, moderator.cookie, 0).expect(204);
+
+      await submit(id, cookie).expect(204);
+      const final = (await getCard(id, moderator.cookie)).review!;
+      await approveStory(id, final.submittedAt, moderator.cookie).expect(409);
+      expect(await listPd(id)).toEqual([expect.objectContaining({ amount: 0 })]);
+    });
+
+    it('starting PD are given once, also by two decisions at the same time', async () => {
+      const { cookie, id } = await createCandidate('Natsu');
+      const moderator = await createStaff('Erza', 'moderator');
+      await submit(id, cookie).expect(204);
+      const { submittedAt } = (await getCard(id, moderator.cookie)).review!;
+
+      const both = await Promise.all([
+        approveStory(id, submittedAt, moderator.cookie, 10),
+        approveStory(id, submittedAt, moderator.cookie, 10),
+      ]);
+
+      expect(both.map(({ status }) => status).sort()).toEqual([204, 409]);
+      expect(await listPd(id)).toHaveLength(1);
+      expect((await getCard(id, cookie)).pd).toEqual({ available: 10, total: 10 });
+    });
+
+    it('PD show only to the owner and the staff', async () => {
+      const natsu = await createPlayer('Natsu', 'approved');
+      const gray = await createPlayer('Gray', 'approved');
+      const master = await createStaff('Selene', 'game_master');
+      await setCard(natsu.id, { pdAvailable: 5, pdTotal: 20 });
+
+      for (const cookie of [natsu.cookie, master.cookie]) {
+        expect((await getCard(natsu.id, cookie)).pd).toEqual({ available: 5, total: 20 });
+      }
+
+      for (const cookie of [gray.cookie, '']) {
+        expect((await getCard(natsu.id, cookie)).pd).toBeNull();
+      }
     });
 
     it('a decision does not reach a card that changed in the meantime', async () => {
@@ -441,16 +541,16 @@ describe('character cards (e2e)', () => {
 
       await withdraw(id, gray.cookie).expect(404);
       await withdraw(id, cookie).expect(204);
-      const withdrawn = await approve(id, read.submittedAt, moderator.cookie).expect(409);
+      const withdrawn = await approveStory(id, read.submittedAt, moderator.cookie).expect(409);
       expect(withdrawn.body).toMatchObject({ code: 'CARD_CHANGED' });
 
       await submit(id, cookie).expect(204);
-      await approve(id, read.submittedAt, moderator.cookie).expect(409);
+      await approveStory(id, read.submittedAt, moderator.cookie).expect(409);
       await reject(id, read.submittedAt, moderator.cookie).expect(409);
 
       const { submittedAt } = (await getCard(id, moderator.cookie)).review!;
       const both = await Promise.all([
-        approve(id, submittedAt, moderator.cookie),
+        approveStory(id, submittedAt, moderator.cookie),
         reject(id, submittedAt, moderator.cookie),
       ]);
       expect(both.map(({ status }) => status).sort()).toEqual([204, 409]);
@@ -461,15 +561,20 @@ describe('character cards (e2e)', () => {
       const moderator = await createStaff('Erza', 'moderator');
       const admin = await createStaff('Mavis', 'admin');
       const submittedAt = new Date();
-      const giveTo = (userId: string) => setCard(id, { status: 'pending', submittedAt, userId });
+      const stages = [
+        { decide: approveStory, status: 'pending' },
+        { decide: approve, status: 'final_pending' },
+      ] as const;
 
-      await giveTo(moderator.accountId);
-      expect((await getQueue(moderator.cookie))[0]!.canDecide).toBe(false);
-      await approve(id, submittedAt.toISOString(), moderator.cookie).expect(403);
-      await reject(id, submittedAt.toISOString(), moderator.cookie).expect(403);
+      for (const { decide, status } of stages) {
+        await setCard(id, { status, submittedAt, userId: moderator.accountId });
+        expect((await getQueue(moderator.cookie))[0]!.canDecide).toBe(false);
+        await decide(id, submittedAt.toISOString(), moderator.cookie).expect(403);
+        await reject(id, submittedAt.toISOString(), moderator.cookie).expect(403);
 
-      await giveTo(admin.accountId);
-      await approve(id, submittedAt.toISOString(), admin.cookie).expect(204);
+        await setCard(id, { userId: admin.accountId });
+        await decide(id, submittedAt.toISOString(), admin.cookie).expect(204);
+      }
     });
 
     it('the queue starts with the oldest card and tells no logins', async () => {
@@ -480,18 +585,22 @@ describe('character cards (e2e)', () => {
       await setCard(gray.id, { firstName: 'Gray' });
       await submit(gray.id, gray.cookie).expect(204);
       await submit(natsu.id, natsu.cookie).expect(204);
+      await setCard(natsu.id, { status: 'final_pending' });
       const moderator = await createStaff('Mirajane', 'moderator');
       const master = await createStaff('Selene', 'game_master');
 
       const response = await t.get('/characters/pending', moderator.cookie).expect(200);
-      expect((response.body as PendingCard[]).map(({ firstName }) => firstName)).toEqual([
-        'Gray',
-        'Natsu',
+      expect(
+        (response.body as PendingCard[]).map(({ firstName, stage }) => [firstName, stage]),
+      ).toEqual([
+        ['Gray', 'story'],
+        ['Natsu', 'final'],
       ]);
       expect(response.text).not.toContain('login');
 
       for (const { cookie } of [natsu, master]) {
         await t.get('/characters/pending', cookie).expect(403);
+        await approveStory(gray.id, new Date().toISOString(), cookie).expect(403);
         await approve(gray.id, new Date().toISOString(), cookie).expect(403);
         await reject(gray.id, new Date().toISOString(), cookie).expect(403);
       }

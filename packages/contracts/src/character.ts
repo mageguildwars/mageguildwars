@@ -10,7 +10,18 @@ import { imageLinkSchema } from './image.js';
 import { createOptionalLineSchema, lineSchema } from './line.js';
 import type { RoleKey } from './permissions.js';
 
-export type CharacterStatus = 'approved' | 'draft' | 'pending' | 'rejected';
+export type CharacterStatus =
+  'approved' | 'draft' | 'final_pending' | 'pending' | 'rejected' | 'story_approved';
+
+const WAITING_STATUSES: readonly CharacterStatus[] = ['pending', 'final_pending'];
+
+/** The card waits for a decision: first about the story, then about the whole */
+export const isCardWaiting = (status: CharacterStatus) => WAITING_STATUSES.includes(status);
+
+const STORY_STATUSES: readonly CharacterStatus[] = ['draft', 'pending', 'rejected'];
+
+/** The story is not approved yet, so the character has no PD */
+export const isStoryOpen = (status: CharacterStatus) => STORY_STATUSES.includes(status);
 
 export type CharacterSummary = {
   firstName: string;
@@ -108,7 +119,7 @@ export type CharacterSource = Record<Exclude<CharacterCardField, 'firstName'>, s
   editableFields: CharacterCardField[];
   firstName: string;
   id: string;
-  /** Why the card was last rejected; stays until it is approved */
+  /** Why the card was last rejected; stays until the same stage is approved */
   rejectionReason: string | null;
   role: RoleKey;
   status: CharacterStatus;

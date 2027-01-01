@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { isCardWaiting } from '@mageguildwars/contracts';
 import { getErrorMessage, useCurrentUser } from 'common/api';
 import { buttonVariants, CharacterList } from 'common/components';
 import { cn } from 'common/utils';
@@ -30,10 +31,10 @@ export function MyCharacterList() {
           // Only the active character may be edited by its owner, and not while the card waits
           id === activeId && (
             <Link
-              href={`/characters/${id}${status === 'pending' ? '' : '/edit'}`}
+              href={`/characters/${id}${isCardWaiting(status) ? '' : '/edit'}`}
               className={cn(buttonVariants({ variant: 'outline' }))}
             >
-              {status === 'pending' ? 'Zobacz' : 'Edytuj'}
+              {isCardWaiting(status) ? 'Zobacz' : 'Edytuj'}
             </Link>
           )
         }

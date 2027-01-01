@@ -6,6 +6,7 @@ import {
   type CharacterCardInput,
   type CharacterSource,
   type CurrentUser,
+  isCardWaiting,
   listHiddenFragments,
   parseBbCode,
   redactBbCode,
@@ -21,7 +22,7 @@ import type { UploadedImage } from '../files/image-upload';
 import { GuildsService } from '../guilds/guilds.service';
 import { MentionsService } from '../guilds/mentions.service';
 import { PermissionsService } from '../permissions/permissions.service';
-import { canDecideOnCard, canViewCard, listEditableFields } from './card-access';
+import { canDecideOnCard, canViewCard, getCardStage, listEditableFields } from './card-access';
 import {
   createCardNotFoundError,
   createFieldsError,
@@ -91,7 +92,9 @@ export class CardsService {
 
     const { status, submittedAt } = character;
     const permissions = reader?.permissions ?? [];
+    const stage = getCardStage(status);
     const canReadReason = isOwn || permissions.includes('character.view.other.draft');
+    const canSeePrivatePart = isOwn || permissions.includes('character.view.private.other');
     const toNodes = (text: null | string) =>
       text === null
         ? null
@@ -111,12 +114,14 @@ export class CardsService {
       id: character.id,
       lastName: character.lastName,
       origin: character.origin,
+      pd: canSeePrivatePart ? { available: character.pdAvailable, total: character.pdTotal } : null,
       personality: toNodes(character.personality),
       rejectionReason: canReadReason ? character.rejectionReason : null,
       review:
-        reader && submittedAt && status === 'pending' && permissions.includes('character.approve')
+        reader && submittedAt && stage && permissions.includes('character.approve')
           ? {
               canDecide: canDecideOnCard(character, reader),
+              stage,
               submittedAt: submittedAt.toISOString(),
             }
           : null,
@@ -246,7 +251,7 @@ export class CardsService {
 
     if (isOwn) {
       throw createForbiddenError(
-        character?.status === 'pending'
+        character && isCardWaiting(character.status)
           ? 'Karta czeka na zatwierdzenie, więc nie można jej teraz zmienić.'
           : undefined,
       );

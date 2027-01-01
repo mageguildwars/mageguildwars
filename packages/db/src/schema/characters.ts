@@ -3,6 +3,7 @@ import {
   type AnyPgColumn,
   check,
   index,
+  integer,
   pgEnum,
   pgTable,
   text,
@@ -20,6 +21,8 @@ export const characterStatus = pgEnum('character_status', [
   'pending',
   'approved',
   'rejected',
+  'story_approved',
+  'final_pending',
 ]);
 
 export const characters = pgTable(
@@ -39,8 +42,11 @@ export const characters = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     lastName: text('last_name'),
     origin: text('origin'),
+    /** Both are a saved result of `pd_transactions` */
+    pdAvailable: integer('pd_available').notNull().default(0),
+    pdTotal: integer('pd_total').notNull().default(0),
     personality: text('personality'),
-    /** Stays until the card is approved */
+    /** Stays until the same stage is approved */
     rejectionReason: text('rejection_reason'),
     reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
     reviewedBy: uuid('reviewed_by').references((): AnyPgColumn => users.id),
@@ -72,7 +78,9 @@ export const characters = pgTable(
     ),
     check(
       'characters_submitted_at_required',
-      sql`${table.status} <> 'pending' or ${table.submittedAt} is not null`,
+      // As text, because a migration cannot use an enum value that the same transaction has added
+      sql`${table.status}::text not in ('pending', 'final_pending') or ${table.submittedAt} is not null`,
     ),
+    check('characters_pd_not_negative', sql`${table.pdAvailable} >= 0 and ${table.pdTotal} >= 0`),
   ],
 );

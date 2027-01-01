@@ -1,9 +1,12 @@
 import {
+  type CardStage,
   CHARACTER_BASIC_FIELDS,
   CHARACTER_DESCRIPTION_FIELDS,
   type CharacterCardField,
   type CharacterStatus,
   type CurrentUser,
+  isCardWaiting,
+  isStoryOpen,
   type PermissionKey,
   type RoleKey,
   STAFF_PROFILE_FIELDS,
@@ -16,12 +19,21 @@ type CardState = {
   status: CharacterStatus;
 };
 
+/** What a waiting card waits for; `null` when it does not wait */
+export const getCardStage = (status: CharacterStatus): CardStage | null => {
+  if (!isCardWaiting(status)) {
+    return null;
+  }
+
+  return status === 'pending' ? 'story' : 'final';
+};
+
 /** Who changes what on a card: docs/data-model/character.md, "Edycja karty" */
 export const listEditableFields = (
   { isOwn, role, status }: CardState,
   permissions: readonly PermissionKey[],
 ): CharacterCardField[] => {
-  if (status === (isOwn ? 'pending' : 'draft')) {
+  if (isOwn ? isCardWaiting(status) : status === 'draft') {
     return [];
   }
 
@@ -30,9 +42,9 @@ export const listEditableFields = (
     permissions.includes(permission) &&
     (!isStaffProfile || permissions.includes('character.role.assign'));
 
-  // Once the card is approved, its basic data is no longer up to the owner
+  // Once the story is approved, the basic data is no longer up to the owner
   const canEditBasics =
-    isOwn && status !== 'approved'
+    isOwn && isStoryOpen(status)
       ? permissions.includes('character.edit.basic.own')
       : canEditAsStaff('character.edit.basic.other');
   const canEditDescription = isOwn
@@ -71,7 +83,7 @@ export const canViewCard = (
   return status !== 'draft' && can('character.view.other.draft');
 };
 
-/** Only an Administrator decides on a card from the own account */
+/** Only an Administrator decides on a card from the own account, at both stages */
 export const canDecideOnCard = (
   { userId }: { userId: string },
   { activeCharacter, id, permissions }: Pick<CurrentUser, 'activeCharacter' | 'id' | 'permissions'>,
