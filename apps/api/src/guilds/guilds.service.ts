@@ -7,11 +7,10 @@ import {
   type GuildInput,
   type GuildSource,
   type GuildSummary,
-  listHiddenFragments,
   parseBbCode,
   redactBbCode,
 } from '@mageguildwars/contracts';
-import { type Database, eq, guilds, inArray } from '@mageguildwars/db';
+import { type Database, eq, guilds } from '@mageguildwars/db';
 
 import { ApiException } from '../common/api.exception';
 import { canSeeFragment, type ContentReader } from '../common/hidden-content';
@@ -19,6 +18,7 @@ import { DRIZZLE } from '../database/database.module';
 import { getUniqueViolation } from '../database/unique-violation';
 import { FilesService } from '../files/files.service';
 import type { UploadedImage } from '../files/image-upload';
+import { MentionsService } from './mentions.service';
 
 type Guild = typeof guilds.$inferSelect;
 
@@ -48,6 +48,7 @@ export class GuildsService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly files: FilesService,
+    private readonly mentions: MentionsService,
   ) {}
 
   async list(): Promise<GuildSummary[]> {
@@ -59,6 +60,10 @@ export class GuildsService {
         excerpt: getBbCodeExcerpt(parseBbCode(guild.description).nodes, GUILD_EXCERPT_LENGTH),
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'pl'));
+  }
+
+  async exists(id: string): Promise<boolean> {
+    return (await this.db.$count(guilds, eq(guilds.id, id))) > 0;
   }
 
   async getDetails(id: string, reader: ContentReader): Promise<GuildDetails> {
@@ -82,76 +87,46 @@ export class GuildsService {
       throw createFieldError('crest', 'Dodaj herb: podaj link albo wgraj plik.');
     }
 
-    await this.assertMentionedGuildsExist(input.description);
+    await this.mentions.assertExist({ description: input.description });
 
-    return this.withUploadedCrest(crestFile, async (uploaded) => {
-      const [guild] = await this.db
-        .insert(guilds)
-        .values({ ...input, crest: uploaded ?? input.crest })
-        .returning({ id: guilds.id });
+    return this.files.withSavedImage(crestFile, 'crest', (uploaded) =>
+      withNameConflict(async () => {
+        const [guild] = await this.db
+          .insert(guilds)
+          .values({ ...input, crest: uploaded ?? input.crest })
+          .returning({ id: guilds.id });
 
-      return guild!;
-    });
+        return guild!;
+      }),
+    );
   }
 
   async update(id: string, input: GuildInput, crestFile?: UploadedImage) {
-    await this.assertMentionedGuildsExist(input.description);
+    await this.mentions.assertExist({ description: input.description });
 
-    const replacedCrest = await this.withUploadedCrest(crestFile, (uploaded) =>
-      this.db.transaction(async (tx) => {
-        // Locked, so that two edits at once cannot both replace the same file and lose track of one
-        const [current] = await tx.select().from(guilds).where(eq(guilds.id, id)).for('update');
+    const replacedCrest = await this.files.withSavedImage(crestFile, 'crest', (uploaded) =>
+      withNameConflict(() =>
+        this.db.transaction(async (tx) => {
+          // Locked, so that two edits at once cannot both replace the same file and lose track of one
+          const [current] = await tx.select().from(guilds).where(eq(guilds.id, id)).for('update');
 
-        if (!current) {
-          throw createNotFoundError();
-        }
+          if (!current) {
+            throw createNotFoundError();
+          }
 
-        const crest = uploaded ?? (input.crest || current.crest);
-        await tx
-          .update(guilds)
-          .set({ ...input, crest })
-          .where(eq(guilds.id, id));
+          const crest = uploaded ?? (input.crest || current.crest);
+          await tx
+            .update(guilds)
+            .set({ ...input, crest })
+            .where(eq(guilds.id, id));
 
-        return crest === current.crest ? null : current.crest;
-      }),
+          return crest === current.crest ? null : current.crest;
+        }),
+      ),
     );
 
     if (replacedCrest) {
       await this.files.removeImage(replacedCrest);
-    }
-  }
-
-  /** Saves the file first and takes it back when the guild cannot be saved */
-  private async withUploadedCrest<T>(
-    crestFile: undefined | UploadedImage,
-    save: (uploaded: string | undefined) => Promise<T>,
-  ): Promise<T> {
-    const uploaded = crestFile && (await this.files.saveImage(crestFile, 'crest'));
-
-    try {
-      return await withNameConflict(() => save(uploaded));
-    } catch (error) {
-      if (uploaded) {
-        await this.files.removeImage(uploaded);
-      }
-
-      throw error;
-    }
-  }
-
-  private async assertMentionedGuildsExist(text: string) {
-    const ids = new Set(
-      listHiddenFragments(parseBbCode(text).nodes)
-        .filter(({ tag }) => tag === 'gildia')
-        .flatMap(({ audience }) => audience),
-    );
-    const known = await this.db.$count(guilds, inArray(guilds.id, [...ids]));
-
-    if (known < ids.size) {
-      throw createFieldError(
-        'description',
-        'Znacznik [gildia] wskazuje gildię, która nie istnieje.',
-      );
     }
   }
 
