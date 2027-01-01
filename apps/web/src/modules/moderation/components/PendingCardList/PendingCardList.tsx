@@ -55,6 +55,9 @@ export function PendingCardList() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <Badge variant="secondary">
+                {card.stage === 'story' ? 'Historia' : 'Cała karta'}
+              </Badge>
               {!card.canDecide && <Badge variant="outline">Twoje konto</Badge>}
               <Link
                 href={`/profiles/${card.userId}`}

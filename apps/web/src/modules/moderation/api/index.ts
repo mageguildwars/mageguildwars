@@ -1,6 +1,7 @@
 export { useAccountDetails } from './useAccountDetails';
 export { useAccounts } from './useAccounts';
 export { useApproveCard } from './useApproveCard';
+export { useApproveStory } from './useApproveStory';
 export { useBanAccount } from './useBanAccount';
 export { useChangeStaffRole } from './useChangeStaffRole';
 export { useCreateStaffProfile } from './useCreateStaffProfile';

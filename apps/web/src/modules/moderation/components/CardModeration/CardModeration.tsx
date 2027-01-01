@@ -8,7 +8,8 @@ import { PanelSection } from 'common/components';
 import { useIsHydrated } from 'common/hooks';
 import { formatDate } from 'common/utils';
 
-import { useApproveCard, useRejectCard } from '../../api';
+import { useApproveCard, useApproveStory, useRejectCard } from '../../api';
+import { ApproveStoryDialog } from '../ApproveStoryDialog';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { RejectCardDialog } from '../RejectCardDialog';
 
@@ -21,6 +22,7 @@ export function CardModeration({ params }: CardModerationProps) {
   const isHydrated = useIsHydrated();
   const { data: card, error } = useCharacterCard(characterId);
   const approveCard = useApproveCard(characterId);
+  const approveStory = useApproveStory(characterId);
   const rejectCard = useRejectCard(characterId);
 
   // The card may already be cached before this boundary hydrates
@@ -28,10 +30,16 @@ export function CardModeration({ params }: CardModerationProps) {
     return null;
   }
 
-  const { canDecide, submittedAt } = card.review;
+  const { canDecide, stage, submittedAt } = card.review;
+  const isStory = stage === 'story';
 
   const approve = async () => {
     await approveCard.mutateAsync({ submittedAt });
+    router.push('/moderation/cards');
+  };
+
+  const approveWithPd = async (startingPd: number) => {
+    await approveStory.mutateAsync({ startingPd, submittedAt });
     router.push('/moderation/cards');
   };
 
@@ -41,18 +49,22 @@ export function CardModeration({ params }: CardModerationProps) {
   };
 
   return (
-    <PanelSection title="Decyzja">
+    <PanelSection title={isStory ? 'Decyzja o historii' : 'Decyzja o całej karcie'}>
       <p className="text-sm text-muted-foreground">Karta wysłana {formatDate(submittedAt)}.</p>
       {canDecide ? (
         <div className="flex flex-wrap gap-3">
-          <ConfirmDialog
-            confirmLabel="Zatwierdź"
-            onConfirm={approve}
-            title="Zatwierdzić tę kartę?"
-            triggerLabel="Zatwierdź…"
-          >
-            Kartę zobaczą wszyscy, a postać dołączy do swojej gildii.
-          </ConfirmDialog>
+          {isStory ? (
+            <ApproveStoryDialog onApprove={approveWithPd} />
+          ) : (
+            <ConfirmDialog
+              confirmLabel="Zatwierdź"
+              onConfirm={approve}
+              title="Zatwierdzić całą kartę?"
+              triggerLabel="Zatwierdź kartę…"
+            >
+              Kartę zobaczą wszyscy, a postać dołączy do swojej gildii i może grać w fabule.
+            </ConfirmDialog>
+          )}
           <RejectCardDialog onReject={reject} />
         </div>
       ) : (
