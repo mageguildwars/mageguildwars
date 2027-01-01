@@ -1,4 +1,6 @@
 import {
+  AUDIENCE_MAX_SIZE,
+  characterCardSchema,
   characterNameSchema,
   emailSchema,
   loginSchema,
@@ -41,5 +43,31 @@ describe('form schemas', () => {
 
   it.each(['N', 'Natsu<b>', '1234', '--'])('rejects the character name "%s"', (value) => {
     expect(characterNameSchema.safeParse(value).success).toBe(false);
+  });
+
+  it('an empty field of a card clears it, a missing one is left out', () => {
+    expect(
+      characterCardSchema.parse({ backstory: ' ', birthDate: '', guildId: '', lastName: '' }),
+    ).toEqual({ backstory: null, birthDate: null, guildId: null, lastName: null });
+  });
+
+  it.each([
+    ['birthDate', 'x'.repeat(61)],
+    ['lastName', 'x'.repeat(41)],
+    ['lastName', '1234'],
+    ['guildId', 'fairy-tail'],
+  ])('rejects a wrong %s on a card', (field, value) => {
+    expect(characterCardSchema.safeParse({ [field]: value }).success).toBe(false);
+  });
+
+  it('limits the number of characters in one [dla]', () => {
+    const accepts = (count: number) => {
+      const ids = Array.from({ length: count }, () => '0b6f1c52-6a0e-4a53-9d0a-0d8f6c1f2a11');
+
+      return characterCardSchema.safeParse({ trivia: `[dla=${ids.join(',')}]x[/dla]` }).success;
+    };
+
+    expect(accepts(AUDIENCE_MAX_SIZE)).toBe(true);
+    expect(accepts(AUDIENCE_MAX_SIZE + 1)).toBe(false);
   });
 });
