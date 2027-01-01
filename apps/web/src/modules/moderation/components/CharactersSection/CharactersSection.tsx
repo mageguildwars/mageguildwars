@@ -7,6 +7,7 @@ import { useCurrentUser } from 'common/api';
 import { buttonVariants, CharacterList, PanelSection } from 'common/components';
 import { cn } from 'common/utils';
 
+import { DeleteCharacterDialog } from '../DeleteCharacterDialog';
 import { StaffProfileForm } from '../StaffProfileForm';
 import { StaffRoleForm } from '../StaffRoleForm';
 
@@ -53,6 +54,9 @@ export function CharactersSection({ account }: CharactersSectionProps) {
           // The key brings the select back to the saved role once it changes
           <StaffRoleForm key={character.role} accountId={account.id} character={character} />
         )}
+        {user?.permissions.includes('character.delete') && (
+          <DeleteCharacterDialog character={character} />
+        )}
       </>
     );
   };
@@ -62,7 +66,7 @@ export function CharactersSection({ account }: CharactersSectionProps) {
       {account.characters.length > 0 ? (
         <CharacterList characters={account.characters} renderAction={renderAction} />
       ) : (
-        <p className="text-sm text-muted-foreground">To konto nie ma jeszcze postaci.</p>
+        <p className="text-sm text-muted-foreground">To konto nie ma żadnej postaci.</p>
       )}
       {canAssignRoles && account.isEmailVerified && <StaffProfileForm accountId={account.id} />}
     </PanelSection>
