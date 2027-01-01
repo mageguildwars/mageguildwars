@@ -79,7 +79,7 @@ Zasady wgrywania (linków zewnętrznych nie dotyczą):
 - Plik jest wysyłany razem z zapisem formularza i dostaje unikalną nazwę. Gdy formularz zawiera i plik, i link, liczy się plik.
 - Przy edycji brak pliku i linku zostawia obecny obrazek.
 - Wgrany plik należy do jednego miejsca — pole na link nie przyjmuje adresów wgranych plików.
-- Przy podmianie albo usunięciu obrazka lub całej encji API usuwa wgrany plik. Linków zewnętrznych nie rusza.
+- Przy podmianie albo usunięciu obrazka lub całej encji API usuwa wgrany plik. Linków zewnętrznych nie rusza. Wyjątek: avatar [usuniętej postaci](character.md#usuwanie-postaci) zostaje.
 
 Gdzie leżą pliki: [architektura](../architecture.md#pliki-wgrywane-przez-użytkowników).
 
