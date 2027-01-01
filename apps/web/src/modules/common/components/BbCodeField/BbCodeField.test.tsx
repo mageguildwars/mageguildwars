@@ -20,12 +20,14 @@ const CHARACTERS: CharacterName[] = [
   {
     firstName: 'Ryū',
     id: '1b6f1c52-6a0e-4a53-9d0a-0d8f6c1f2a11',
+    isDeleted: false,
     lastName: null,
     role: 'player',
   },
   {
     firstName: 'Mała Ryua',
     id: '2b6f1c52-6a0e-4a53-9d0a-0d8f6c1f2a11',
+    isDeleted: false,
     lastName: 'Żuk',
     role: 'player',
   },
