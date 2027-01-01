@@ -3,6 +3,7 @@ import {
   CHARACTER_DESCRIPTION_FIELDS,
   type CharacterCardField,
   type CharacterStatus,
+  type CurrentUser,
   type PermissionKey,
   type RoleKey,
   STAFF_PROFILE_FIELDS,
@@ -45,3 +46,34 @@ export const listEditableFields = (
 
   return isStaffProfile ? fields.filter((field) => STAFF_PROFILE_FIELDS.includes(field)) : fields;
 };
+
+/** Who sees a card: docs/data-model/character.md, "Kto widzi kartę"; `null` stands for a guest */
+export const canViewCard = (
+  { isOwn, role, status }: CardState,
+  reader: null | Pick<CurrentUser, 'activeCharacter' | 'permissions'>,
+): boolean => {
+  const can = (permission: PermissionKey) => reader?.permissions.includes(permission) ?? false;
+
+  // A staff profile has no card
+  if (role !== 'player') {
+    return false;
+  }
+
+  if (isOwn) {
+    return can('character.view.own');
+  }
+
+  if (status === 'approved') {
+    // An account without a character reads as much as a guest
+    return !reader?.activeCharacter || can('character.view.other');
+  }
+
+  return status !== 'draft' && can('character.view.other.draft');
+};
+
+/** Only an Administrator decides on a card from the own account */
+export const canDecideOnCard = (
+  { userId }: { userId: string },
+  { activeCharacter, id, permissions }: Pick<CurrentUser, 'activeCharacter' | 'id' | 'permissions'>,
+): boolean =>
+  permissions.includes('character.approve') && (userId !== id || activeCharacter?.role === 'admin');

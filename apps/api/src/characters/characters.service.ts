@@ -4,6 +4,7 @@ import type {
   CharacterName,
   CharacterSummary,
   CreateStaffProfileInput,
+  GuildMember,
   RoleKey,
   StaffRoleKey,
 } from '@mageguildwars/contracts';
@@ -147,6 +148,35 @@ export class CharactersService {
     const owned = await this.listOwned(userId);
 
     return owned.filter(({ status }) => status === 'approved');
+  }
+
+  async listGuildMembers(guildId: string): Promise<GuildMember[]> {
+    const members = await this.db
+      .select({
+        avatar: characters.avatar,
+        firstName: characters.firstName,
+        guildTitle: characters.guildTitle,
+        id: characters.id,
+        lastName: characters.lastName,
+      })
+      .from(characters)
+      .where(
+        and(
+          eq(characters.guildId, guildId),
+          eq(characters.status, 'approved'),
+          isNull(characters.deletedAt),
+        ),
+      );
+
+    return members.sort((a, b) => a.firstName.localeCompare(b.firstName, 'pl'));
+  }
+
+  /** Nobody will use the characters of a deleted account, so their cards need no decision */
+  async withdrawPending(userId: string, tx: DbExecutor) {
+    await tx
+      .update(characters)
+      .set({ status: 'draft' })
+      .where(and(eq(characters.userId, userId), eq(characters.status, 'pending')));
   }
 
   createPlayer(userId: string, firstName: string) {
