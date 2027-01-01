@@ -381,12 +381,15 @@ describe('moderation (e2e)', () => {
     expect(taken.body).toMatchObject({ code: 'NAME_TAKEN' });
   });
 
-  it('cards of a deleted account no longer wait for a decision', async () => {
+  it.each([
+    ['pending', 'draft'],
+    ['final_pending', 'story_approved'],
+  ] as const)('a %s card of a deleted account goes back to %s', async (status, expected) => {
     const admin = await createStaff('admin');
     const natsu = await createPlayer('natsu');
     await t.db
       .update(characters)
-      .set({ status: 'pending', submittedAt: new Date() })
+      .set({ status, submittedAt: new Date() })
       .where(eq(characters.id, natsu.characterId));
     const getQueue = async () =>
       (await t.get('/characters/pending', admin.cookie).expect(200)).body as object[];
@@ -395,6 +398,8 @@ describe('moderation (e2e)', () => {
     await actOn(admin, natsu.id, ['delete']);
 
     expect(await getQueue()).toEqual([]);
+    const [card] = await t.db.select().from(characters).where(eq(characters.id, natsu.characterId));
+    expect(card!.status).toBe(expected);
   });
 
   describe('staff profiles', () => {
