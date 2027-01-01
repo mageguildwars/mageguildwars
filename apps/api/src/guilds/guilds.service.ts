@@ -16,7 +16,7 @@ import { CharactersService } from '../characters/characters.service';
 import { ApiException } from '../common/api.exception';
 import { canSeeFragment, type ContentReader } from '../common/hidden-content';
 import { DRIZZLE } from '../database/database.module';
-import { getUniqueViolation } from '../database/unique-violation';
+import { createNameConflictGuard } from '../database/name-conflict';
 import { FilesService } from '../files/files.service';
 import type { UploadedImage } from '../files/image-upload';
 import { MentionsService } from './mentions.service';
@@ -31,18 +31,11 @@ const createFieldError = (field: keyof GuildInput, message: string) =>
 const createNotFoundError = () =>
   new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Nie znaleziono tej gildii.');
 
-const withNameConflict = async <T>(save: () => Promise<T>): Promise<T> => {
-  try {
-    return await save();
-  } catch (error) {
-    if (getUniqueViolation(error) !== 'guilds_name_lower_unique') {
-      throw error;
-    }
-
-    const message = 'Gildia o tej nazwie już istnieje.';
-    throw new ApiException(HttpStatus.CONFLICT, 'NAME_TAKEN', message, { name: message });
-  }
-};
+const withNameConflict = createNameConflictGuard({
+  constraint: 'guilds_name_lower_unique',
+  field: 'name',
+  message: 'Gildia o tej nazwie już istnieje.',
+});
 
 @Injectable()
 export class GuildsService {
