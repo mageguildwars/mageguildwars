@@ -1,0 +1,1 @@
+export { CardTexts } from './CardTexts';
