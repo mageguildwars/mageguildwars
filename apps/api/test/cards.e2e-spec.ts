@@ -1,11 +1,14 @@
 import { mkdir, readdir, rm } from 'node:fs/promises';
 
-import type {
-  CharacterName,
-  CharacterSource,
-  CharacterStatus,
-  CharacterSummary,
-  StaffRoleKey,
+import {
+  type CharacterCard,
+  type CharacterName,
+  type CharacterSource,
+  type CharacterStatus,
+  type CharacterSummary,
+  type PendingCard,
+  REQUIRED_CARD_FIELDS,
+  type StaffRoleKey,
 } from '@mageguildwars/contracts';
 import { characters, eq, guilds } from '@mageguildwars/db';
 
@@ -34,7 +37,7 @@ describe('character cards (e2e)', () => {
       .send('post', '/characters', { firstName: name }, account.cookie)
       .expect(201);
     const { id } = response.body as CharacterSummary;
-    await setCard(id, { status });
+    await setCard(id, { status, submittedAt: new Date() });
 
     return { accountId: account.id, cookie: account.cookie, id };
   };
@@ -165,7 +168,7 @@ describe('character cards (e2e)', () => {
     await save(id, { lastName: 'Dragneel', signature: 'Nowa' }, cookie).expect(403);
     expect(await getSource(id, cookie)).toMatchObject({ lastName: null, signature: 'Pali się!' });
 
-    await setCard(id, { status: 'pending' });
+    await setCard(id, { status: 'pending', submittedAt: new Date() });
     const pending = await t.get(`/characters/${id}/source`, cookie).expect(403);
     expect((pending.body as { message: string }).message).toContain('czeka na zatwierdzenie');
     await save(id, { signature: 'Nowa' }, cookie, avatarFile()).expect(403);
@@ -271,6 +274,229 @@ describe('character cards (e2e)', () => {
       await save(master.id, { signature: note }, master.cookie).expect(204);
       await save(master.id, { signature: `${note} MG` }, admin.cookie).expect(204);
       await save(master.id, { signature: note + note }, admin.cookie).expect(400);
+    });
+  });
+
+  describe('reading', () => {
+    it('everybody reads an approved card, without its hidden fragments', async () => {
+      const natsu = await createPlayer('Natsu', 'approved');
+      const gray = await createPlayer('Gray', 'approved');
+      const moderator = await createStaff('Erza', 'moderator');
+      const backstory = `[b]Syn smoka[/b] [hide]Moje[/hide] [dla=${gray.id}]Dla Graya[/dla]`;
+      await setCard(natsu.id, { avatar: LINK, backstory, guildId, signature: '[mg]Plan[/mg]' });
+
+      const guest = await t.get(`/characters/${natsu.id}/card`).expect(200);
+      expect(guest.body).toMatchObject({
+        avatar: LINK,
+        canEdit: false,
+        firstName: 'Natsu',
+        guildId,
+        review: null,
+        status: 'approved',
+      });
+      expect(guest.text).toContain('Syn smoka');
+      expect(guest.text).not.toMatch(/Moje|Dla Graya|Plan/);
+      expect(guest.text).not.toContain(gray.id);
+      expect(guest.text).not.toContain(natsu.accountId);
+
+      const addressee = await t.get(`/characters/${natsu.id}/card`, gray.cookie).expect(200);
+      expect(addressee.text).toContain('Dla Graya');
+      expect(addressee.text).not.toMatch(/Moje|Plan/);
+
+      for (const cookie of [natsu.cookie, moderator.cookie]) {
+        const full = await t.get(`/characters/${natsu.id}/card`, cookie).expect(200);
+        expect(full.text).toMatch(/Moje.*Dla Graya.*Plan/);
+        expect(full.body).toMatchObject({ canEdit: true });
+      }
+    });
+
+    it('other cards stay unknown to those who may not read them', async () => {
+      const natsu = await createPlayer('Natsu');
+      const gray = await createPlayer('Gray', 'approved');
+      const master = await createStaff('Selene', 'game_master');
+      const moderator = await createStaff('Erza', 'moderator');
+      const getCard = (cookie = '', id = natsu.id) => t.get(`/characters/${id}/card`, cookie);
+
+      await getCard(natsu.cookie).expect(200);
+      const hidden = await getCard(moderator.cookie).expect(404);
+      expect(hidden.body).toMatchObject({ code: 'NOT_FOUND' });
+
+      for (const status of ['pending', 'rejected'] as const) {
+        await setCard(natsu.id, {
+          rejectionReason: 'Za krótka',
+          status,
+          submittedAt: new Date(),
+        });
+        await getCard(natsu.cookie).expect(200);
+        await getCard(moderator.cookie).expect(200);
+        await getCard(master.cookie).expect(404);
+        await getCard(gray.cookie).expect(404);
+        await getCard().expect(404);
+      }
+
+      await getCard(master.cookie, master.id).expect(404);
+      await getCard('', UNKNOWN_ID).expect(404);
+      await setCard(gray.id, { deletedAt: new Date() });
+      await getCard('', gray.id).expect(404);
+    });
+  });
+
+  describe('reviews', () => {
+    const REASON = 'Historia jest za krótka.';
+
+    const fillCard = (id: string) =>
+      setCard(id, {
+        appearance: 'Różowe włosy',
+        avatar: LINK,
+        backstory: 'Syn smoka',
+        birthDate: 'X767',
+        guildId,
+        origin: 'Magnolia',
+        personality: 'Zapalczywy',
+      });
+
+    const createCandidate = async (login: string) => {
+      const player = await createPlayer(login);
+      await fillCard(player.id);
+
+      return player;
+    };
+
+    const submit = (id: string, cookie: string) =>
+      t.send('put', `/characters/${id}/submission`, {}, cookie);
+
+    const withdraw = (id: string, cookie: string) =>
+      t.send('delete', `/characters/${id}/submission`, {}, cookie);
+
+    const approve = (id: string, submittedAt: string, cookie: string) =>
+      t.send('put', `/characters/${id}/approval`, { submittedAt }, cookie);
+
+    const reject = (id: string, submittedAt: string, cookie: string, reason = REASON) =>
+      t.send('put', `/characters/${id}/rejection`, { reason, submittedAt }, cookie);
+
+    const getCard = async (id: string, cookie = '') =>
+      (await t.get(`/characters/${id}/card`, cookie).expect(200)).body as CharacterCard;
+
+    const getQueue = async (cookie: string) =>
+      (await t.get('/characters/pending', cookie).expect(200)).body as PendingCard[];
+
+    it('only a complete card can be submitted, and only by its character', async () => {
+      const natsu = await createPlayer('Natsu');
+      const gray = await createPlayer('Gray');
+
+      const incomplete = await submit(natsu.id, natsu.cookie).expect(400);
+      expect(Object.keys((incomplete.body as { fields: object }).fields).sort()).toEqual(
+        REQUIRED_CARD_FIELDS.filter((field) => field !== 'firstName').sort(),
+      );
+
+      await fillCard(natsu.id);
+      await submit(natsu.id, gray.cookie).expect(404);
+      await submit(natsu.id, '').expect(401);
+      await submit(natsu.id, natsu.cookie).expect(204);
+      await submit(natsu.id, natsu.cookie).expect(409);
+
+      const master = await createStaff('Selene', 'game_master');
+      await submit(master.id, master.cookie).expect(404);
+    });
+
+    it('goes through a rejection and a correction to an approval', async () => {
+      const { cookie, id } = await createCandidate('Natsu');
+      const moderator = await createStaff('Erza', 'moderator');
+      await submit(id, cookie).expect(204);
+      const first = (await getCard(id, moderator.cookie)).review!;
+      expect(first.canDecide).toBe(true);
+      expect((await getCard(id, cookie)).review).toBeNull();
+
+      const withoutReason = await reject(id, first.submittedAt, moderator.cookie, ' ').expect(400);
+      expect(withoutReason.body).toMatchObject(fieldError('reason'));
+      await reject(id, first.submittedAt, moderator.cookie).expect(204);
+      expect(await getSource(id, cookie)).toMatchObject({
+        rejectionReason: REASON,
+        status: 'rejected',
+      });
+
+      await save(id, { backstory: 'Syn smoka Igneela' }, cookie).expect(204);
+      await submit(id, cookie).expect(204);
+      const corrected = await getCard(id, moderator.cookie);
+      expect(corrected.rejectionReason).toBe(REASON);
+
+      await approve(id, corrected.review!.submittedAt, moderator.cookie).expect(204);
+      const approved = await getCard(id);
+      expect(approved).toMatchObject({ rejectionReason: null, review: null, status: 'approved' });
+      const [row] = await t.db.select().from(characters).where(eq(characters.id, id));
+      expect(row).toMatchObject({
+        reviewedAt: expect.any(Date) as Date,
+        reviewedBy: moderator.accountId,
+      });
+      await submit(id, cookie).expect(409);
+      await withdraw(id, cookie).expect(409);
+    });
+
+    it('a decision does not reach a card that changed in the meantime', async () => {
+      const { cookie, id } = await createCandidate('Natsu');
+      const gray = await createPlayer('Gray');
+      const moderator = await createStaff('Erza', 'moderator');
+      await submit(id, cookie).expect(204);
+      const read = (await getCard(id, moderator.cookie)).review!;
+
+      await withdraw(id, gray.cookie).expect(404);
+      await withdraw(id, cookie).expect(204);
+      const withdrawn = await approve(id, read.submittedAt, moderator.cookie).expect(409);
+      expect(withdrawn.body).toMatchObject({ code: 'CARD_CHANGED' });
+
+      await submit(id, cookie).expect(204);
+      await approve(id, read.submittedAt, moderator.cookie).expect(409);
+      await reject(id, read.submittedAt, moderator.cookie).expect(409);
+
+      const { submittedAt } = (await getCard(id, moderator.cookie)).review!;
+      const both = await Promise.all([
+        approve(id, submittedAt, moderator.cookie),
+        reject(id, submittedAt, moderator.cookie),
+      ]);
+      expect(both.map(({ status }) => status).sort()).toEqual([204, 409]);
+    });
+
+    it('only an Administrator decides on a card from the own account', async () => {
+      const { id } = await createCandidate('Natsu');
+      const moderator = await createStaff('Erza', 'moderator');
+      const admin = await createStaff('Mavis', 'admin');
+      const submittedAt = new Date();
+      const giveTo = (userId: string) => setCard(id, { status: 'pending', submittedAt, userId });
+
+      await giveTo(moderator.accountId);
+      expect((await getQueue(moderator.cookie))[0]!.canDecide).toBe(false);
+      await approve(id, submittedAt.toISOString(), moderator.cookie).expect(403);
+      await reject(id, submittedAt.toISOString(), moderator.cookie).expect(403);
+
+      await giveTo(admin.accountId);
+      await approve(id, submittedAt.toISOString(), admin.cookie).expect(204);
+    });
+
+    it('the queue starts with the oldest card and tells no logins', async () => {
+      const natsu = await createCandidate('natsu-login');
+      const gray = await createCandidate('gray-login');
+      await createCandidate('erza-login');
+      await setCard(natsu.id, { firstName: 'Natsu' });
+      await setCard(gray.id, { firstName: 'Gray' });
+      await submit(gray.id, gray.cookie).expect(204);
+      await submit(natsu.id, natsu.cookie).expect(204);
+      const moderator = await createStaff('Mirajane', 'moderator');
+      const master = await createStaff('Selene', 'game_master');
+
+      const response = await t.get('/characters/pending', moderator.cookie).expect(200);
+      expect((response.body as PendingCard[]).map(({ firstName }) => firstName)).toEqual([
+        'Gray',
+        'Natsu',
+      ]);
+      expect(response.text).not.toContain('login');
+
+      for (const { cookie } of [natsu, master]) {
+        await t.get('/characters/pending', cookie).expect(403);
+        await approve(gray.id, new Date().toISOString(), cookie).expect(403);
+        await reject(gray.id, new Date().toISOString(), cookie).expect(403);
+      }
+
+      await t.get('/characters/pending').expect(401);
     });
   });
 

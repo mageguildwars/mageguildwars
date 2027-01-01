@@ -58,7 +58,7 @@ describe('guilds (e2e)', () => {
       .expect(201);
     await t.db
       .update(characters)
-      .set({ guildId, status })
+      .set({ guildId, status, submittedAt: new Date() })
       .where(eq(characters.id, (character.body as CharacterSummary).id));
 
     return account;
@@ -225,6 +225,29 @@ describe('guilds (e2e)', () => {
 
       expect(responses.map(({ status }) => status)).toEqual([404, 404]);
     });
+  });
+
+  it('lists only approved characters as members', async () => {
+    const id = await createGuild();
+    await createMember('natsu', id, 'approved');
+    await createMember('romeo', id, 'pending');
+    await createMember('erza', id, 'approved');
+    await createMember('lisanna', id, 'approved');
+    await t.db
+      .update(characters)
+      .set({ guildTitle: 'Mag' })
+      .where(eq(characters.firstName, 'erza'));
+    await t.db
+      .update(characters)
+      .set({ deletedAt: new Date() })
+      .where(eq(characters.firstName, 'lisanna'));
+
+    const { members } = await getGuild(id);
+
+    expect(members.map(({ firstName, guildTitle }) => [firstName, guildTitle])).toEqual([
+      ['erza', 'Mag'],
+      ['natsu', null],
+    ]);
   });
 
   describe('hidden content', () => {
