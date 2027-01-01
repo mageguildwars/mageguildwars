@@ -6,6 +6,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import { AuthModule } from './auth/auth.module';
 import { SessionGuard } from './auth/session.guard';
+import { CardsModule } from './characters/cards.module';
 import { CharactersModule } from './characters/characters.module';
 import { ApiExceptionFilter } from './common/api-exception.filter';
 import { OriginGuard } from './common/origin.guard';
@@ -32,6 +33,7 @@ import { UsersModule } from './users/users.module';
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot(THROTTLER_OPTIONS),
     AuthModule,
+    CardsModule,
     CharactersModule,
     DatabaseModule,
     GuildsModule,

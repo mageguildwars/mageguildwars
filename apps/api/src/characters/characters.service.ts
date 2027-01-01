@@ -1,19 +1,33 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 
 import type {
+  CharacterName,
   CharacterSummary,
   CreateStaffProfileInput,
   RoleKey,
   StaffRoleKey,
 } from '@mageguildwars/contracts';
-import { and, asc, characters, type Database, eq, ilike, inArray, isNull } from '@mageguildwars/db';
+import {
+  and,
+  asc,
+  characters,
+  type Database,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  type SQL,
+  sql,
+} from '@mageguildwars/db';
 
 import { ApiException } from '../common/api.exception';
 import { type DbExecutor, DRIZZLE } from '../database/database.module';
 import { toContainsPattern } from '../database/like-pattern';
-import { getUniqueViolation } from '../database/unique-violation';
+import { stripAccents } from '../database/strip-accents';
 import { PermissionsService } from '../permissions/permissions.service';
 import { UsersService } from '../users/users.service';
+import { withNameConflict } from './name-conflict';
 
 type Character = typeof characters.$inferSelect;
 
@@ -28,6 +42,8 @@ const toSummary = (character: Character, role: RoleKey): CharacterSummary => ({
   role,
   status: character.status,
 });
+
+const SEARCH_RESULTS_LIMIT = 10;
 
 const createNotFoundError = () =>
   new ApiException(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Nie znaleziono tej postaci.');
@@ -79,6 +95,30 @@ export class CharactersService {
     }
 
     return byOwner;
+  }
+
+  /** Finds names regardless of accents; those that start with the text come first */
+  searchNames(search: string): Promise<CharacterName[]> {
+    const fullName = stripAccents(
+      sql`concat_ws(' ', ${characters.firstName}, ${characters.lastName})`,
+    );
+    const pattern = toContainsPattern(search);
+
+    return this.selectNames(
+      and(sql`${fullName} ilike ${stripAccents(pattern)}`, isNull(characters.deletedAt)),
+      {
+        limit: SEARCH_RESULTS_LIMIT,
+        order: [
+          desc(sql`${fullName} ilike ${stripAccents(pattern.slice(1))}`),
+          asc(characters.firstName),
+        ],
+      },
+    );
+  }
+
+  /** Includes deleted characters, because old texts may still point at them */
+  findNames(ids: string[]): Promise<CharacterName[]> {
+    return this.selectNames(inArray(characters.id, ids));
   }
 
   async findOwnerIdsByName(search: string): Promise<string[]> {
@@ -183,6 +223,29 @@ export class CharactersService {
     });
   }
 
+  /** Cards that are not approved stay unknown to other players */
+  private async selectNames(
+    filter: SQL | undefined,
+    { limit, order = [] }: { limit?: number; order?: SQL[] } = {},
+  ): Promise<CharacterName[]> {
+    const query = this.db
+      .select({
+        firstName: characters.firstName,
+        id: characters.id,
+        lastName: characters.lastName,
+        roleId: characters.roleId,
+      })
+      .from(characters)
+      .where(and(eq(characters.status, 'approved'), filter))
+      .orderBy(...order);
+    const [rows, roleKeys] = await Promise.all([
+      limit ? query.limit(limit) : query,
+      this.permissions.getRoleKeysById(),
+    ]);
+
+    return rows.map(({ roleId, ...name }) => ({ ...name, role: roleKeys.get(roleId)! }));
+  }
+
   private async findOwned(userId: string, characterId: string): Promise<Character | undefined> {
     const [character] = await this.db
       .select()
@@ -199,17 +262,10 @@ export class CharactersService {
   }
 
   private async insert(values: NewCharacter, tx: DbExecutor): Promise<Character> {
-    try {
+    return withNameConflict(async () => {
       const [character] = await tx.insert(characters).values(values).returning();
 
       return character!;
-    } catch (error) {
-      if (getUniqueViolation(error) !== 'characters_first_name_lower_unique') {
-        throw error;
-      }
-
-      const message = 'Postać o tym imieniu już istnieje.';
-      throw new ApiException(HttpStatus.CONFLICT, 'NAME_TAKEN', message, { firstName: message });
-    }
+    });
   }
 }
