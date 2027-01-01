@@ -4,6 +4,7 @@ export * from './CharacterList';
 export * from './CharacterStatusBadge';
 export * from './FormAlert';
 export * from './FormField';
+export * from './GuildName';
 export * from './ImageField';
 export * from './Logo';
 export * from './PanelSection';

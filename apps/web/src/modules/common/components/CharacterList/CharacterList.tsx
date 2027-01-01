@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { type CharacterSummary, ROLE_NAMES } from '@mageguildwars/contracts';
@@ -23,7 +24,15 @@ export function CharacterList({ activeId, characters, renderAction }: CharacterL
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3"
           >
             <div className="min-w-0">
-              <p className="font-medium break-words">{firstName}</p>
+              <p className="font-medium break-words">
+                {role === 'player' && status === 'approved' ? (
+                  <Link href={`/characters/${id}`} className="underline-offset-4 hover:underline">
+                    {firstName}
+                  </Link>
+                ) : (
+                  firstName
+                )}
+              </p>
               <p className="font-mono text-xs text-muted-foreground uppercase">
                 {ROLE_NAMES[role]}
                 {id === activeId && ' · aktywna'}
