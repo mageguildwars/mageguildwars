@@ -59,12 +59,12 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 
 ### C. Pola karty
 
-- [ ] Pola [karty postaci](data-model/character.md) i ich edycja, także avatar i sygnatura profili służbowych. Jest już: kolumna `guild_id`
-- [ ] Wybór postaci w `[dla=…]`, sprawdzanie przy zapisie, czy wskazana postać istnieje i kto może wstawić `[misja]`
+- [x] Pola [karty postaci](data-model/character.md) i ich edycja, także avatar i sygnatura profili służbowych
+- [x] Wybór postaci w `[dla=…]`, sprawdzanie przy zapisie, czy wskazana postać istnieje i kto może wstawić `[misja]`
 
 ### D. Zatwierdzanie
 
-- [ ] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#cykl-życia-karty-postaci) karty, bez [PD na start](data-model/pd.md#przyznawanie) (faza 5). Jest już: kolumna `status`
+- [ ] [Składanie](data-model/character.md#składanie-karty) i [zatwierdzanie](data-model/character.md#cykl-życia-karty-postaci) karty, bez [PD na start](data-model/pd.md#przyznawanie) (faza 5). Jest już: kolumna `status`, lista wymaganych pól i licznik brakujących w edytorze; krok „Sprawdź i wyślij” jeszcze nie istnieje
 - [ ] [Część publiczna](data-model/character.md#część-publiczna-i-prywatna) karty i członkowie na stronie gildii
 
 ### E. Usuwanie postaci i tytuły

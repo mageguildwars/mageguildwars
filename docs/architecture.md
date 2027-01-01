@@ -1,6 +1,6 @@
 # Architektura
 
-> **Status:** fazy 1 i 2 oraz część fazy 3 z [planu prac](roadmap.md) — konta, logowanie przez Google, uprawnienia, pierwsza postać, ustawienia własnego konta, moderacja kont, BBCode i gildie. Zmiany decyzji dokumentujemy tutaj.
+> **Status:** fazy 1 i 2 oraz część fazy 3 z [planu prac](roadmap.md) — konta, logowanie przez Google, uprawnienia, pierwsza postać, ustawienia własnego konta, moderacja kont, BBCode, gildie i edycja karty postaci. Zmiany decyzji dokumentujemy tutaj.
 
 ## Stos technologiczny
 
@@ -26,6 +26,8 @@
 - **shadcn/ui zamiast Mantine** — lepszy wygląd kontrolek, kod komponentów w repo.
 - **[BBCode](content-format.md) z jednym, własnym parserem we współdzielonym pakiecie** (`contracts/src/bbcode`) — API wycina nim [ukrytą treść](content-format.md#ukryta-treść), web renderuje. Dwa różne parsery mogłyby inaczej odczytać ten sam tekst i ujawnić ukryty fragment. Z tego samego powodu API wysyła gotowe drzewo (`redactBbCode`), a nie tekst do ponownego odczytania. Biblioteka odpadła, bo reguły ukrywania i walidacji i tak trzeba by dopisać.
 - **Widoczność [ukrytej treści](content-format.md#ukryta-treść) w jednej funkcji** (`apps/api/src/common/hidden-content.ts`) — używa jej każdy moduł, który zwraca BBCode. Endpoint publiczny bierze czytelnika z dekoratora `@Reader()`, który dla gościa i konta zbanowanego daje `null`.
+- **Edycja karty w osobnym module Nest** (`characters/cards.module.ts`) — karta potrzebuje gildii, a gildie postaci (`[dla=…]` w opisie), więc jeden moduł dałby cykl. Zależności idą w jedną stronę: `characters` ← `guilds` ← karty. Kto co może zmienić, rozstrzyga `characters/card-access.ts`, a web dostaje gotową listę pól.
+- **Adresaci `[dla]` i `[gildia]` sprawdzani w jednym miejscu** (`guilds/mentions.service.ts`) — używa go każdy moduł, który zapisuje BBCode.
 - **Monorepo zamiast wielu repozytoriów** — wspólne typy (DTO, schematy walidacji, klucze uprawnień) bez publikowania pakietów; zmiana przekrojowa (baza + API + UI) w jednym PR; jeden pipeline CI.
 - **Dockerfile per aplikacja** — pełna kontrola nad obrazem w monorepo pnpm (kontekst budowania = root repo, lockfile w root); automatyczne buildery nie radzą sobie pewnie z tym układem.
 - **Modularny monolit zamiast mikroserwisów** — jedna baza i proste transakcje (np. zakup zaklęcia: sprawdzenie warunków + odjęcie PD + przypisanie w jednej transakcji), brak narzutu sieciowego i infrastruktury rozproszonej. Granice modułów pilnowane tak, by dało się je w przyszłości wydzielić.

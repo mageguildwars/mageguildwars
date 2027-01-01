@@ -44,11 +44,11 @@ API odrzuca zapis tekstu z błędnie domkniętymi znacznikami i wskazuje, który
 - Nieznane znaczniki to zwykły tekst i walidacja ich nie dotyczy.
 - Znany znacznik ze złą wartością (np. `[color=foo]`) albo w złym miejscu (np. `[td]` poza `[tr]`) to błąd.
 - Znaczniki można zagnieżdżać najwyżej na 20 poziomów.
-- `[dla=…]` i `[gildia=…]` muszą wskazywać istniejące postacie lub gildię.
-- `[misja]` wymaga `content.use.mission` i można ją dodać tylko we własnym tekście.
+- `[dla=…]` i `[gildia=…]` muszą wskazywać istniejące postacie lub gildię. Postacie w `[dla=…]` muszą być zatwierdzone, najwyżej 20 w jednym znaczniku. Postać usunięta później nie blokuje zapisu starego tekstu.
+- `[misja]` wymaga `content.use.mission` i można ją dodać tylko we własnym tekście. Kto poprawia cudzy tekst, może takie fragmenty zostawić albo usunąć, ale nie dopisać nowych.
 - `[hide]` nie można dodać w tekście bez [autora](#ukryta-treść), np. w bestiariuszu — piszący sam by go nie zobaczył.
 
-Web sprawdza to samo [tym samym parserem](architecture.md#uzasadnienia-decyzji), żeby błąd było widać przed wysłaniem. Szkice zapisują się bez walidacji.
+Web sprawdza to samo [tym samym parserem](architecture.md#uzasadnienia-decyzji), żeby błąd było widać przed wysłaniem. [Szkice postów](data-model/forum.md) zapisują się bez walidacji, a szkic karty postaci — z walidacją.
 
 ## Ukryta treść
 
@@ -69,14 +69,25 @@ Czytelnikiem jest aktywna postać. Gość i konto zbanowane widzą to samo: żad
 - **Autor** — aktywną postacią jest ta, która napisała post albo której to karta lub sygnatura; w treściach gry ta z `created_by`, a w [misji lub evencie](data-model/quest.md) prowadzący. Wpisy w [bestiariuszu](data-model/creature.md) i opisy [gildii](data-model/guild.md) nie mają autora. Treści systemowe (`created_by = null`) nie mają autora.
 - **Moderator i Administrator** — postać z `content.view.hidden`.
 - **Mistrzowie Gry** — postać z `content.view.gm`.
-- **Wskazane postacie** — aktywna postać jest na liście. Znacznik zapisuje identyfikatory (`[dla=id1,id2]`), wybierane z listy w edytorze. Tak samo działa wybór gildii w `[gildia=id]`.
+- **Wskazane postacie** — aktywna postać jest na liście. Znacznik zapisuje identyfikatory (`[dla=id1,id2]`), [wybierane w edytorze](#wybór-postaci). Adresaci widzą w ramce pełną listę imion. Wybór gildii w `[gildia=id]` działa z menu edytora.
 - **Członkowie gildii** — aktywna postać jest `approved` i należy do gildii **w chwili czytania**, jak w [lokacjach „tylko dla członków”](permissions/model.md#lokacje-tylko-dla-członków). Nowy członek zobaczy też starsze fragmenty, były traci dostęp.
 
 Przy zagnieżdżeniu trzeba spełniać warunek każdego znacznika po drodze.
 
 **Ramki:** pozostali, także goście, widzą w miejscu fragmentu ramkę. Każdy znacznik ma własną, stałą ramkę, która nie zdradza adresatów — widzą ich tylko uprawnieni (np. nazwę gildii). Adresaci nie dostają osobnego powiadomienia.
 
-**Zasady bezpieczeństwa** (dla wszystkich pięciu znaczników):
+### Wybór postaci
+
+Wewnątrz `[dla=…]` znak `@` zaczyna wyszukiwanie postaci. Wybrana z listy zamienia się w swój identyfikator, więc nietypowe litery i spacje w imieniu nie przeszkadzają, a zmiana imienia niczego nie psuje.
+
+- Kolejne `@` dodaje następną postać; przecinek edytor dopisuje sam.
+- Lista podpowiada zatwierdzone, nieusunięte postacie, także profile służbowe. Pomija znaki diakrytyczne: „ryu” znajduje „Ryū”.
+- Gdy kursor stoi w znaczniku, pod polem widać imiona wybranych.
+- Poza `[dla=…]` znak `@` nic nie robi.
+
+### Zasady bezpieczeństwa
+
+Dotyczą wszystkich pięciu znaczników:
 
 - API usuwa ukryty fragment **przed wysłaniem**. Przeglądarka bez uprawnień nigdy go nie dostaje — samo schowanie w interfejsie nie wystarcza.
 - Znacznik niedomknięty, ze złą wartością (np. `[dla=]`) albo zagnieżdżony za głęboko ukrywa wszystko do końca tekstu. [Walidacja](#walidacja) nie przepuszcza takiego zapisu — to drugie zabezpieczenie, np. dla treści zaimportowanej z pominięciem API.
