@@ -7,6 +7,7 @@ export type ApiErrorBody = {
 
 export type ApiErrorCode =
   | 'ACCOUNT_BANNED'
+  | 'CARD_CHANGED'
   | 'EMAIL_NOT_VERIFIED'
   | 'EMAIL_TAKEN'
   | 'FORBIDDEN'

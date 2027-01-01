@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type { BbNode } from './bbcode/index.js';
 import { createBbCodeSchema, DESCRIPTION_MAX_LENGTH } from './bbcode/index.js';
+import type { CharacterName } from './character.js';
 import { imageLinkSchema } from './image.js';
 import { createOptionalLineSchema, lineSchema } from './line.js';
 
@@ -20,8 +21,14 @@ export type GuildSummary = GuildBase & {
   excerpt: string;
 };
 
+/** Only approved characters belong to a guild */
+export type GuildMember = Omit<CharacterName, 'role'> & {
+  avatar: string | null;
+  guildTitle: string | null;
+};
+
 /** What this reader may not see is already removed from the description */
-export type GuildDetails = GuildBase & { description: BbNode[] };
+export type GuildDetails = GuildBase & { description: BbNode[]; members: GuildMember[] };
 
 /** For the edit form: the description as it was written */
 export type GuildSource = GuildBase & { description: string };
