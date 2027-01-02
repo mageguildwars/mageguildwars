@@ -1,5 +1,6 @@
 'use client';
 
+import type { CharacterCardField, CharacterSource } from '@mageguildwars/contracts';
 import { useGuilds } from 'common/api';
 import { SelectField, TextField } from 'common/components';
 import type { FieldProps } from 'common/hooks';
@@ -7,30 +8,41 @@ import type { FieldProps } from 'common/hooks';
 import { OptionalMark } from '../OptionalMark';
 
 type CardBasicsProps = {
-  getFieldProps: (name: string) => FieldProps;
-  /** A staff profile has only a name */
-  isPlayer: boolean;
+  character: CharacterSource;
+  getFieldProps: (name: CharacterCardField) => FieldProps;
 };
 
-export function CardBasics({ getFieldProps, isPlayer }: CardBasicsProps) {
+export function CardBasics({ character, getFieldProps }: CardBasicsProps) {
   const { data: guilds = [] } = useGuilds();
+  const { editableFields, role } = character;
+  const isOwnerView = !editableFields.includes('firstName');
 
-  if (!isPlayer) {
+  /** A field that the reader may not change only shows its value; it is not a part of the form */
+  const getStaffFieldProps = (name: CharacterCardField) =>
+    editableFields.includes(name)
+      ? getFieldProps(name)
+      : { disabled: true, name, value: character[name] ?? '' };
+
+  // A staff profile has only a name
+  if (role !== 'player') {
     return <TextField {...getFieldProps('firstName')} autoComplete="off" label="Nazwa" />;
   }
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">
-        Po zatwierdzeniu historii te dane zmienia tylko Moderator lub Administrator.
-      </p>
+      {isOwnerView && (
+        <p className="text-sm text-muted-foreground">
+          Imię, nazwisko, gildię i rangę zmienia tylko Moderator lub Administrator. Po zatwierdzeniu
+          historii dotyczy to także pozostałych pól.
+        </p>
+      )}
       <div className="grid gap-6 sm:grid-cols-2">
-        <TextField {...getFieldProps('firstName')} autoComplete="off" label="Imię" />
+        <TextField {...getStaffFieldProps('firstName')} autoComplete="off" label="Imię" />
         <TextField
-          {...getFieldProps('lastName')}
+          {...getStaffFieldProps('lastName')}
           autoComplete="off"
           label="Nazwisko"
-          labelAction={<OptionalMark />}
+          labelAction={!isOwnerView && <OptionalMark />}
         />
         <TextField
           {...getFieldProps('birthDate')}
@@ -44,20 +56,19 @@ export function CardBasics({ getFieldProps, isPlayer }: CardBasicsProps) {
           hint="Miejsce lub kraina, np. Magnolia."
           label="Pochodzenie"
         />
-        <SelectField {...getFieldProps('guildId')} label="Gildia">
-          <option value="">Wybierz gildię</option>
-          {guilds.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </SelectField>
+        <SelectField
+          {...getStaffFieldProps('guildId')}
+          hint={isOwnerView && editableFields.includes('guildId') && 'Wybierasz ją tylko raz.'}
+          label="Gildia"
+          options={guilds.map(({ id, name }) => ({ label: name, value: id }))}
+          placeholder="Wybierz gildię"
+        />
         <TextField
-          {...getFieldProps('guildTitle')}
+          {...getStaffFieldProps('guildTitle')}
           autoComplete="off"
-          hint="Np. Mag klasy S. To tylko napis."
+          hint={!isOwnerView && 'Np. Mag klasy S. To tylko napis.'}
           label="Ranga w gildii"
-          labelAction={<OptionalMark />}
+          labelAction={!isOwnerView && <OptionalMark />}
         />
       </div>
     </>

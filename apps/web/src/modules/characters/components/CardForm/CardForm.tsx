@@ -14,7 +14,7 @@ import {
 } from '@mageguildwars/contracts';
 import { useCurrentUser } from 'common/api';
 import { Button, buttonVariants, CharacterStatusBadge, FormAlert } from 'common/components';
-import { useForm } from 'common/hooks';
+import { type FieldProps, useForm } from 'common/hooks';
 import { cn } from 'common/utils';
 
 import { useSaveCharacter, useSubmitCard } from '../../api';
@@ -48,7 +48,7 @@ export function CardForm({ character }: CardFormProps) {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
-  const { fieldErrors, formError, getFieldProps, handleSubmit, isSubmitting, setValue } = useForm({
+  const { fieldErrors, formError, handleSubmit, isSubmitting, setValue, ...form } = useForm({
     initialValues: getInitialValues(character),
     onSubmit: async (input) => {
       await saveCharacter.mutateAsync({ avatarFile, input });
@@ -76,11 +76,28 @@ export function CardForm({ character }: CardFormProps) {
     isPlayer &&
     isOwnText &&
     (status === 'draft' || status === 'rejected') &&
-    editableFields.includes('firstName');
+    editableFields.includes('birthDate');
   const steps = listSteps(editableFields, { canSend });
   // The card may change its state in the meantime and lose some of the steps
   const currentIndex = Math.min(stepIndex, steps.length - 1);
   const wrongSteps = steps.filter(({ fields }) => fields.some((field) => fieldErrors[field]));
+
+  const getFieldProps = (name: string): FieldProps => {
+    const { onChange, ...props } = form.getFieldProps(name);
+
+    return {
+      ...props,
+      onChange: (event) => {
+        setIsSaved(false);
+        onChange(event);
+      },
+    };
+  };
+
+  const handleFileChange = (file: File | null) => {
+    setIsSaved(false);
+    setAvatarFile(file);
+  };
 
   const isFilled = (field: CharacterCardField) =>
     field === 'avatar'
@@ -98,12 +115,7 @@ export function CardForm({ character }: CardFormProps) {
   const missing = REQUIRED_CARD_FIELDS.filter((field) => !isFilled(field));
 
   return (
-    <form
-      className="flex flex-col gap-6"
-      noValidate
-      onChange={() => setIsSaved(false)}
-      onSubmit={handleFormSubmit}
-    >
+    <form className="flex flex-col gap-6" noValidate onSubmit={handleFormSubmit}>
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-4xl font-bold tracking-tighter wrap-anywhere">{character.firstName}</h1>
         {isPlayer && <CharacterStatusBadge status={status} />}
@@ -136,14 +148,16 @@ export function CardForm({ character }: CardFormProps) {
           {/* Hidden steps stay mounted to keep the chosen file and the undo history */}
           {steps.map(({ id }, index) => (
             <div key={id} className="flex flex-col gap-6" hidden={index !== currentIndex}>
-              {id === 'basics' && <CardBasics getFieldProps={getFieldProps} isPlayer={isPlayer} />}
+              {id === 'basics' && (
+                <CardBasics character={character} getFieldProps={getFieldProps} />
+              )}
               {id === 'portrait' && (
                 <CardPortrait
                   currentAvatar={avatar}
                   getFieldProps={getFieldProps}
                   isOwnText={isOwnText}
                   isPlayer={isPlayer}
-                  onFileChange={setAvatarFile}
+                  onFileChange={handleFileChange}
                 />
               )}
               {id === 'texts' && <CardTexts getFieldProps={getFieldProps} isOwnText={isOwnText} />}

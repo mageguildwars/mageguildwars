@@ -15,14 +15,15 @@ type EditCardProps = { params: Promise<{ characterId: string }> };
 export function EditCard({ params }: EditCardProps) {
   const { characterId } = use(params);
   const { data: user } = useCurrentUser();
-  const { data: character, error } = useCharacterSource(characterId);
+  const readerId = user?.activeCharacter?.id;
+  const { data: character, error } = useCharacterSource(characterId, readerId);
 
   if (!character) {
     return (
       error && (
         <>
           <p className="text-muted-foreground">{getErrorMessage(error)}</p>
-          {user?.activeCharacter?.id === characterId && (
+          {readerId === characterId && (
             <Link
               href={`/characters/${characterId}`}
               className={cn(buttonVariants({ variant: 'outline' }), 'self-start')}
@@ -35,6 +36,6 @@ export function EditCard({ params }: EditCardProps) {
     );
   }
 
-  // The key starts the form anew for another character
-  return <CardForm key={character.id} character={character} />;
+  // The key starts the form anew for another card, and for another reader with other rights
+  return <CardForm key={`${character.id}:${readerId}`} character={character} />;
 }
