@@ -1,12 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, HttpStatus, Query } from '@nestjs/common';
 
 import {
   type CharacterNamesQuery,
   characterNamesSchema,
   type CharacterSearchQuery,
   characterSearchSchema,
-  type CreateCharacterInput,
-  createCharacterSchema,
   type CurrentUser,
 } from '@mageguildwars/contracts';
 
@@ -34,15 +32,6 @@ export class CharactersController {
   @Get('mine')
   listMine(@UserId() userId: string) {
     return this.characters.listOwned(userId);
-  }
-
-  @RequirePermission('character.create')
-  @Post()
-  create(
-    @UserId() userId: string,
-    @Body({ schema: createCharacterSchema }) { firstName }: CreateCharacterInput,
-  ) {
-    return this.characters.createPlayer(userId, firstName);
   }
 
   /** Also takes staff profiles away */

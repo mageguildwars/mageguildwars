@@ -14,6 +14,9 @@ import { canDecideOnCard, canViewCard, listEditableFields } from './card-access'
 const BASIC = CHARACTER_BASIC_FIELDS;
 const TEXTS = CHARACTER_DESCRIPTION_FIELDS;
 const ALL = [...BASIC, ...TEXTS];
+/** Without the name, the guild and the rank in it */
+const OWN_BASIC = ['birthDate', 'origin'];
+const OWN = [...OWN_BASIC, ...TEXTS];
 const STAFF_TEXTS = ['avatar', 'signature'];
 
 const permissionsOf = (role: RoleKey) =>
@@ -21,14 +24,24 @@ const permissionsOf = (role: RoleKey) =>
 
 describe('listEditableFields', () => {
   it.each<[CharacterStatus, string[]]>([
-    ['draft', ALL],
-    ['rejected', ALL],
+    ['draft', OWN],
+    ['rejected', OWN],
     ['pending', []],
     ['story_approved', TEXTS],
     ['final_pending', []],
     ['approved', TEXTS],
   ])('the own card of a player: %s', (status, expected) => {
-    const card = { isOwn: true, role: 'player', status } as const;
+    const card = { hasGuild: true, isOwn: true, role: 'player', status } as const;
+
+    expect(listEditableFields(card, permissionsOf('player'))).toEqual(expected);
+  });
+
+  it.each<[CharacterStatus, string[]]>([
+    ['draft', ['birthDate', 'guildId', 'origin', ...TEXTS]],
+    ['pending', []],
+    ['story_approved', TEXTS],
+  ])('the own card of a player without a guild: %s', (status, expected) => {
+    const card = { hasGuild: false, isOwn: true, role: 'player', status } as const;
 
     expect(listEditableFields(card, permissionsOf('player'))).toEqual(expected);
   });
@@ -45,7 +58,7 @@ describe('listEditableFields', () => {
     ['admin', 'approved', ALL],
     ['admin', 'draft', []],
   ])('a card of another player, as %s: %s', (actor, status, expected) => {
-    const card = { isOwn: false, role: 'player', status } as const;
+    const card = { hasGuild: true, isOwn: false, role: 'player', status } as const;
 
     expect(listEditableFields(card, permissionsOf(actor))).toEqual(expected);
   });
@@ -58,17 +71,22 @@ describe('listEditableFields', () => {
     ['moderator', false, []],
     ['admin', false, ['firstName', ...STAFF_TEXTS]],
   ])('a staff profile, as %s (own: %s)', (actor, isOwn, expected) => {
-    const card = { isOwn, role: isOwn ? actor : 'game_master', status: 'approved' } as const;
+    const card = {
+      hasGuild: true,
+      isOwn,
+      role: isOwn ? actor : 'game_master',
+      status: 'approved',
+    } as const;
 
     expect(listEditableFields(card, permissionsOf(actor))).toEqual(expected);
   });
 
   it('a restriction of the account takes away its part of the card', () => {
-    const card = { isOwn: true, role: 'player', status: 'draft' } as const;
+    const card = { hasGuild: true, isOwn: true, role: 'player', status: 'draft' } as const;
     const without = (restricted: string) =>
       permissionsOf('player').filter((key) => key !== restricted);
 
-    expect(listEditableFields(card, without('character.edit.history.own'))).toEqual(BASIC);
+    expect(listEditableFields(card, without('character.edit.history.own'))).toEqual(OWN_BASIC);
     expect(listEditableFields(card, without('character.edit.basic.own'))).toEqual(TEXTS);
   });
 });

@@ -9,6 +9,7 @@ import {
   isStoryOpen,
   type PermissionKey,
   type RoleKey,
+  STAFF_ONLY_CARD_FIELDS,
   STAFF_PROFILE_FIELDS,
 } from '@mageguildwars/contracts';
 
@@ -30,7 +31,7 @@ export const getCardStage = (status: CharacterStatus): CardStage | null => {
 
 /** Who changes what on a card: docs/data-model/character.md, "Edycja karty" */
 export const listEditableFields = (
-  { isOwn, role, status }: CardState,
+  { hasGuild, isOwn, role, status }: CardState & { hasGuild: boolean },
   permissions: readonly PermissionKey[],
 ): CharacterCardField[] => {
   if (isOwn ? isCardWaiting(status) : status === 'draft') {
@@ -42,17 +43,26 @@ export const listEditableFields = (
     permissions.includes(permission) &&
     (!isStaffProfile || permissions.includes('character.role.assign'));
 
+  // An old draft may lack a guild; nobody else opens it, and it cannot be submitted without one
+  const isOpenToOwner = (field: CharacterCardField) =>
+    !STAFF_ONLY_CARD_FIELDS.includes(field) || (field === 'guildId' && !hasGuild);
+
   // Once the story is approved, the basic data is no longer up to the owner
-  const canEditBasics =
-    isOwn && isStoryOpen(status)
-      ? permissions.includes('character.edit.basic.own')
-      : canEditAsStaff('character.edit.basic.other');
+  const listBasicFields = (): CharacterCardField[] => {
+    if (isOwn && isStoryOpen(status)) {
+      return permissions.includes('character.edit.basic.own')
+        ? CHARACTER_BASIC_FIELDS.filter(isOpenToOwner)
+        : [];
+    }
+
+    return canEditAsStaff('character.edit.basic.other') ? CHARACTER_BASIC_FIELDS : [];
+  };
   const canEditDescription = isOwn
     ? permissions.includes('character.edit.history.own')
     : canEditAsStaff('character.edit.history.other');
 
   const fields: CharacterCardField[] = [
-    ...(canEditBasics ? CHARACTER_BASIC_FIELDS : []),
+    ...listBasicFields(),
     ...(canEditDescription ? CHARACTER_DESCRIPTION_FIELDS : []),
   ];
 
