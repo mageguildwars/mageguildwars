@@ -2,43 +2,43 @@
 
 Encja reprezentująca **postać** przypisaną do konta użytkownika — grywalną albo [profil służbowy](#profil-służbowy). Jeden user może posiadać wiele postaci. Zawiera wszystkie dane fabularne, ma [rolę](../permissions/roles.md) i jest głównym bytem rozgrywki PBF.
 
-| Pole               | Typ                                                                                 | Opis                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `id`               | `uuid`                                                                              | Klucz główny                                                                                      |
-| `user_id`          | `FK → User`                                                                         | Właściciel postaci                                                                                |
-| `role_id`          | `FK → Role`                                                                         | Rola postaci — decyduje o uprawnieniach                                                           |
-| `guild_id`         | `FK → Guild \| null`                                                                | Gildia postaci. Przynależność czysto fabularna; `null` tylko w `draft` i w profilu służbowym      |
-| `guild_title`      | `string \| null`                                                                    | Ranga postaci w gildii (np. "Zastępca Mistrza"). Dokładnie jedna na postać. Wyłącznie napis       |
-| `status`           | `enum: draft \| pending \| rejected \| story_approved \| final_pending \| approved` | [Stan karty](#cykl-życia-karty-postaci)                                                           |
-| `submitted_at`     | `timestamp \| null`                                                                 | Kiedy ostatnio złożono kartę; wymagane w `pending` i `final_pending`                              |
-| `rejection_reason` | `string \| null`                                                                    | Powód ostatniego odrzucenia, 1–500 znaków. Zostaje do [zatwierdzenia](#decyzja) tego samego etapu |
-| `reviewed_by`      | `FK → User \| null`                                                                 | Kto ostatnio zatwierdził lub odrzucił kartę                                                       |
-| `reviewed_at`      | `timestamp \| null`                                                                 | Kiedy                                                                                             |
-| `first_name`       | `string`                                                                            | Imię postaci, [unikalne](#imię-postaci)                                                           |
-| `last_name`        | `string \| null`                                                                    | Nazwisko postaci (opcjonalne)                                                                     |
-| `birth_date`       | `string \| null`                                                                    | Data urodzenia w dowolnym formacie (elastyczność dla świata fantasy)                              |
-| `avatar`           | `string \| null`                                                                    | Adres avatara — [link lub wgrany plik](README.md#obrazki)                                         |
-| `signature`        | `text \| null`                                                                      | Sygnatura wyświetlana pod postami tej postaci                                                     |
-| `backstory`        | `text \| null`                                                                      | Prolog / historia postaci                                                                         |
-| `appearance`       | `text \| null`                                                                      | Opis wyglądu postaci                                                                              |
-| `personality`      | `text \| null`                                                                      | Opis osobowości i charakteru                                                                      |
-| `trivia`           | `text \| null`                                                                      | Dodatkowe fakty i ciekawostki o postaci                                                           |
-| `origin`           | `string \| null`                                                                    | Miejsce lub kraina pochodzenia                                                                    |
-| `pd_total`         | `integer`                                                                           | Łączne [PD](pd.md) przyznane postaci (maleje tylko przy korekcie)                                 |
-| `pd_available`     | `integer`                                                                           | PD do wydania — suma [historii PD](pd.md#pdtransaction)                                           |
-| `deleted_at`       | `timestamp \| null`                                                                 | Data [usunięcia postaci](#usuwanie-postaci); `null` = postać istnieje                             |
-| `created_at`       | `timestamp`                                                                         | Data utworzenia karty                                                                             |
-| `updated_at`       | `timestamp`                                                                         | Data ostatniej modyfikacji                                                                        |
+| Pole               | Typ                                                                                 | Opis                                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `id`               | `uuid`                                                                              | Klucz główny                                                                                          |
+| `user_id`          | `FK → User`                                                                         | Właściciel postaci                                                                                    |
+| `role_id`          | `FK → Role`                                                                         | Rola postaci — decyduje o uprawnieniach                                                               |
+| `guild_id`         | `FK → Guild \| null`                                                                | Gildia postaci. Przynależność czysto fabularna; `null` tylko w profilu służbowym i w starych szkicach |
+| `guild_title`      | `string \| null`                                                                    | Ranga postaci w gildii (np. "Zastępca Mistrza"). Dokładnie jedna na postać. Wyłącznie napis           |
+| `status`           | `enum: draft \| pending \| rejected \| story_approved \| final_pending \| approved` | [Stan karty](#cykl-życia-karty-postaci)                                                               |
+| `submitted_at`     | `timestamp \| null`                                                                 | Kiedy ostatnio złożono kartę; wymagane w `pending` i `final_pending`                                  |
+| `rejection_reason` | `string \| null`                                                                    | Powód ostatniego odrzucenia, 1–500 znaków. Zostaje do [zatwierdzenia](#decyzja) tego samego etapu     |
+| `reviewed_by`      | `FK → User \| null`                                                                 | Kto ostatnio zatwierdził lub odrzucił kartę                                                           |
+| `reviewed_at`      | `timestamp \| null`                                                                 | Kiedy                                                                                                 |
+| `first_name`       | `string`                                                                            | Imię postaci, [unikalne](#imię-postaci)                                                               |
+| `last_name`        | `string \| null`                                                                    | Nazwisko postaci (opcjonalne)                                                                         |
+| `birth_date`       | `string \| null`                                                                    | Data urodzenia w dowolnym formacie (elastyczność dla świata fantasy)                                  |
+| `avatar`           | `string \| null`                                                                    | Adres avatara — [link lub wgrany plik](README.md#obrazki)                                             |
+| `signature`        | `text \| null`                                                                      | Sygnatura wyświetlana pod postami tej postaci                                                         |
+| `backstory`        | `text \| null`                                                                      | Prolog / historia postaci                                                                             |
+| `appearance`       | `text \| null`                                                                      | Opis wyglądu postaci                                                                                  |
+| `personality`      | `text \| null`                                                                      | Opis osobowości i charakteru                                                                          |
+| `trivia`           | `text \| null`                                                                      | Dodatkowe fakty i ciekawostki o postaci                                                               |
+| `origin`           | `string \| null`                                                                    | Miejsce lub kraina pochodzenia                                                                        |
+| `pd_total`         | `integer`                                                                           | Łączne [PD](pd.md) przyznane postaci (maleje tylko przy korekcie)                                     |
+| `pd_available`     | `integer`                                                                           | PD do wydania — suma [historii PD](pd.md#pdtransaction)                                               |
+| `deleted_at`       | `timestamp \| null`                                                                 | Data [usunięcia postaci](#usuwanie-postaci); `null` = postać istnieje                                 |
+| `created_at`       | `timestamp`                                                                         | Data utworzenia karty                                                                                 |
+| `updated_at`       | `timestamp`                                                                         | Data ostatniej modyfikacji                                                                            |
 
 Pola typu `text` są pisane w [BBCode](../content-format.md), także z [ukrytą treścią](../content-format.md#ukryta-treść).
 
-Pola karty mogą być `null`, bo w `draft` wystarczy imię, a profil służbowy ma tylko nazwę, avatar i sygnaturę. Komplet sprawdza API przy [składaniu karty](#składanie-karty).
+Pola karty mogą być `null`, bo w `draft` wystarczą imię i gildia, a profil służbowy ma tylko nazwę, avatar i sygnaturę. Komplet sprawdza API przy [składaniu karty](#składanie-karty).
 
 **Relacje:**
 
 - `user` → `User` (N:1)
 - `role` → `Role` (N:1)
-- `guild` → `Guild` (N:1, wymagana od złożenia karty)
+- `guild` → `Guild` (N:1, wymagana dla postaci gracza)
 - `titles` → `Title[]` (M:M) — postać może mieć wiele tytułów
 - `stats` → `CharacterStat[]` (1:N) — [statystyki](stats.md)
 - `pd_transactions` → `PdTransaction[]` (1:N) — [historia PD](pd.md#pdtransaction)
@@ -57,13 +57,13 @@ API nie wysyła części prywatnej nikomu innemu — samo schowanie jej w interf
 
 ## Pierwsza postać
 
-Rejestracja tworzy samo [konto](user.md), bez postaci. Pierwszą postać gracz zakłada po zalogowaniu, podając jej imię (`first_name`, [unikalne](#imię-postaci)). Powstaje postać gracza w stanie `draft` i od razu staje się aktywna — można nią pisać poza fabułą. Do tego czasu konto [tylko czyta](../permissions/model.md#rozstrzyganie).
+Rejestracja tworzy samo [konto](user.md), bez postaci. Pierwszą postać gracz zakłada po zalogowaniu, podając jej imię (`first_name`, [unikalne](#imię-postaci)), gildię i opcjonalnie nazwisko. Sam już ich potem nie zmieni ([kto może](#edycja-karty)). Powstaje postać gracza w stanie `draft` i od razu staje się aktywna — można nią pisać poza fabułą. Do tego czasu konto [tylko czyta](../permissions/model.md#rozstrzyganie).
 
 ## Imię postaci
 
 `first_name` jest unikalne bez rozróżniania wielkości liter („Natsu” i „natsu” to to samo imię) wśród wszystkich postaci nieusuniętych, także profili służbowych. Imię [usuniętej postaci](#usuwanie-postaci) się zwalnia.
 
-Ma od 2 do 40 znaków: litery, spacje, apostrofy i łączniki. Nazwisko (`last_name`) ma do 40 takich samych znaków i nie musi być unikalne.
+Ma od 2 do 40 znaków: litery, spacje, apostrofy i łączniki. Nazwisko (`last_name`) jest opcjonalne, ma do 40 takich samych znaków i nie musi być unikalne.
 
 ## Profil służbowy
 
@@ -113,7 +113,7 @@ Gracz sam wybiera gildię i pozostałe elementy karty, ale **obowiązują one do
 
 ## Składanie karty
 
-W `draft` wymagane jest tylko `first_name` — pozostałe pola karty mogą być puste. Przy złożeniu karty (`draft` lub `rejected` → `pending`) API sprawdza komplet:
+W `draft` jest tylko to, co gracz podał przy zakładaniu postaci — pozostałe pola karty mogą być puste. Przy złożeniu karty (`draft` lub `rejected` → `pending`) API sprawdza komplet:
 
 - **wymagane:** `first_name`, `avatar`, `birth_date`, `origin`, `appearance`, `personality`, `backstory`, `guild_id`,
 - **opcjonalne:** `last_name`, `trivia`, `signature`, `guild_title`.
@@ -148,8 +148,9 @@ Pola karty dzielą się na dwie grupy, którym odpowiadają klucze w [macierzy u
 
 Zatwierdzanie dotyczy tylko wejścia do gry — edycja zatwierdzonej karty go nie przywraca, karta pozostaje `approved`.
 
-- **Gracz sam zmienia** opis zawsze poza `pending` i `final_pending`, a dane podstawowe tylko przed zatwierdzeniem historii (w `draft` i `rejected`). Potem sam rozwija postać, [wydając PD](pd.md#zakup).
-- **Po zatwierdzeniu historii dane podstawowe zmienia tylko Moderator lub Administrator.**
+- **Gracz sam zmienia** opis zawsze poza `pending` i `final_pending`, a datę urodzenia i pochodzenie tylko przed zatwierdzeniem historii (w `draft` i `rejected`). Potem sam rozwija postać, [wydając PD](pd.md#zakup).
+- **Imię, nazwisko, gildię i rangę w niej (`guild_title`) zmienia tylko Moderator lub Administrator**, w każdym stanie poza `draft`. Gracz widzi te pola w edytorze, ale zablokowane. Wyjątek: szkic założony bez gildii, zanim stała się wymagana, może ją wybrać raz, bo bez niej nie da się złożyć karty.
+- **Po zatwierdzeniu historii pozostałe dane podstawowe też zmienia tylko Moderator lub Administrator.**
 - Moderator może edytować w cudzej karcie dane podstawowe (w tym gildię) i opis, Administrator — wszystko, także statystyki i posiadane rzeczy ([korekty](pd.md#cofanie-i-korekty)). Dotyczy to także postaci z własnego konta i z kont innych Moderatorów i Administratorów, bo [hierarchia](../permissions/model.md#ograniczenia-poza-macierzą) obejmuje konta, nie karty.
 - „Własna” jest tylko karta aktywnej postaci. Cudzego szkicu nie otworzy nikt, nawet Administrator.
 - Avatar i sygnaturę [profilu służbowego](#profil-służbowy) zmienia ten, kto go używa, oraz Administrator. Nazwę zmienia tylko Administrator, także własną.

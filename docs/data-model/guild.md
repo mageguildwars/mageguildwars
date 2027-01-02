@@ -24,7 +24,7 @@ Gildia (np. Fairy Tail, Grimoire Heart, Raven Tail) to **byt czysto fabularny**,
 - Lista gildii pokazuje herb, nazwę, siedzibę i początek opisu (do 200 znaków zwykłego tekstu, bez ukrytych fragmentów i spoilerów).
 - Stronę gildii (nazwa, herb, siedziba, opis, członkowie) widzą wszyscy, także goście — ma zachęcać do gry.
 - Członkowie to zatwierdzone, nieusunięte postacie gildii. Strona gildii pokazuje ich alfabetycznie: avatar, imię i nazwisko, ranga i link do karty.
-- Przynależność: `character.guild_id`. Jedna gildia na postać. Postać gracza musi mieć gildię od [złożenia karty](character.md#składanie-karty); bez gildii jest tylko w `draft` i jako profil służbowy.
+- Przynależność: `character.guild_id`. Jedna gildia na postać. Gracz wybiera ją przy [zakładaniu postaci](character.md#pierwsza-postać), a potem zmienia ją tylko Moderator lub Administrator. Bez gildii jest profil służbowy. Dopóki w grze nie ma żadnej gildii, nie da się założyć postaci gracza.
 - `character.guild_title` — ranga postaci w gildii (np. "Zastępca Mistrza") jest **wyłącznie napisem**.
 - Gildia **nie nadaje uprawnień** systemowych i nie ma rang z uprawnieniami. **Członkowie gildii nie mają i nie będą mieli panelu zarządzania gildią.**
 - Gildia ma własne wątki jako **lokacje**. Lokacje są domyślnie otwarte dla wszystkich.

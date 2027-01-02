@@ -17,7 +17,7 @@ Kolejność faz wynika z zależności: każda korzysta z tego, co powstało wcze
 - [x] Usuwanie niepotwierdzonych kont oraz wygasłych sesji i linków
 - [x] [Macierz uprawnień](permissions/matrix.md) w kodzie, `db:seed`, [rozstrzyganie](permissions/model.md#rozstrzyganie) i ochrona endpointów
 - [x] Ochrona przed CSRF, CORS i limity zapytań
-- [x] [Pierwsza postać](data-model/character.md#pierwsza-postać) (samo imię) i przełączanie aktywnej postaci
+- [x] [Pierwsza postać](data-model/character.md#pierwsza-postać) (imię, gildia i opcjonalne nazwisko) i przełączanie aktywnej postaci
 - [x] Pierwszy Administrator (`admin:create`)
 - [x] Ekrany: logowanie, rejestracja, reset hasła, potwierdzenie adresu, pierwsza postać, ban, menu konta
 - [x] Sprawdzenie ekranów na szerokości telefonu
