@@ -2,6 +2,7 @@ import {
   AUDIENCE_MAX_SIZE,
   characterCardSchema,
   characterNameSchema,
+  createCharacterSchema,
   emailSchema,
   loginSchema,
   passwordSchema,
@@ -44,6 +45,26 @@ describe('form schemas', () => {
 
   it.each(['N', 'Natsu<b>', '1234', '--'])('rejects the character name "%s"', (value) => {
     expect(characterNameSchema.safeParse(value).success).toBe(false);
+  });
+
+  it.each([
+    [{}, {}],
+    [{ lastName: ' ' }, { lastName: null }],
+    [{ lastName: null }, { lastName: null }],
+    [{ lastName: ' Dragneel ' }, { lastName: 'Dragneel' }],
+  ])('a new character may have a last name: %j', (input, expected) => {
+    const character = { firstName: 'Natsu', guildId: '00000000-0000-4000-8000-000000000000' };
+
+    expect(createCharacterSchema.parse({ ...character, ...input })).toEqual({
+      ...character,
+      ...expected,
+    });
+  });
+
+  it.each(['', undefined, 'fairy-tail'])('a new character needs a guild, not %j', (guildId) => {
+    const result = createCharacterSchema.safeParse({ firstName: 'Natsu', guildId });
+
+    expect(result.error?.issues[0]?.message).toBe('Wybierz gildię z listy.');
   });
 
   it('an empty field of a card clears it, a missing one is left out', () => {
