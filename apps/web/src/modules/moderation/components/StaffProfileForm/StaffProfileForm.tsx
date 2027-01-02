@@ -1,7 +1,7 @@
 'use client';
 
 import { createStaffProfileSchema, ROLE_NAMES, STAFF_ROLE_KEYS } from '@mageguildwars/contracts';
-import { Button, FormAlert, NativeSelectOption, SelectField, TextField } from 'common/components';
+import { Button, FormAlert, SelectField, TextField } from 'common/components';
 import { useForm } from 'common/hooks';
 
 import { useCreateStaffProfile } from '../../api';
@@ -29,14 +29,12 @@ export function StaffProfileForm({ accountId }: StaffProfileFormProps) {
         hint="Musi być unikalna, także wśród imion postaci."
         label="Nazwa"
       />
-      <SelectField {...getFieldProps('role')} label="Rola">
-        <NativeSelectOption value="">Wybierz…</NativeSelectOption>
-        {STAFF_ROLE_KEYS.map((key) => (
-          <NativeSelectOption key={key} value={key}>
-            {ROLE_NAMES[key]}
-          </NativeSelectOption>
-        ))}
-      </SelectField>
+      <SelectField
+        {...getFieldProps('role')}
+        label="Rola"
+        options={STAFF_ROLE_KEYS.map((key) => ({ label: ROLE_NAMES[key], value: key }))}
+        placeholder="Wybierz…"
+      />
       <Button className="h-10 sm:self-start" disabled={isSubmitting} type="submit">
         Załóż profil
       </Button>
