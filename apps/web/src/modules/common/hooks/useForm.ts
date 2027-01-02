@@ -1,4 +1,4 @@
-import { type ChangeEvent, type SubmitEvent, useState } from 'react';
+import { type SubmitEvent, useState } from 'react';
 
 import { type FormSchema, parseForm } from '@mageguildwars/contracts';
 import { getApiErrorBody, getErrorMessage } from 'common/api';
@@ -12,9 +12,8 @@ type FormOptions<Values, Data> = {
 export type FieldProps = {
   error: string | undefined;
   name: string;
-  onChange: (
-    event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
-  ) => void;
+  /** Not every control has a native event to pass */
+  onChange: (event: { target: { value: string } }) => void;
   value: string;
 };
 

@@ -1,6 +1,5 @@
 import type {
   CharacterName,
-  CharacterSummary,
   CurrentUser,
   GuildDetails,
   StaffRoleKey,
@@ -22,9 +21,8 @@ import { createTestApp, type TestApp } from './support/test-app';
 describe('characters and permissions (e2e)', () => {
   let t: TestApp;
 
-  const createCharacter = async (cookie: string, firstName: string) =>
-    (await t.send('post', '/characters', { firstName }, cookie).expect(201))
-      .body as CharacterSummary;
+  const createCharacter = (cookie: string, firstName: string) =>
+    t.createCharacter(firstName, cookie);
 
   const me = async (cookie: string) =>
     ((await t.get('/auth/me', cookie).expect(200)).body as { user: CurrentUser }).user;
@@ -56,7 +54,8 @@ describe('characters and permissions (e2e)', () => {
     const { cookie } = await t.createAccount('natsu');
     const { id } = await createCharacter(cookie, 'Łucja');
 
-    const taken = await t.send('post', '/characters', { firstName: 'łUCJA' }, cookie).expect(409);
+    const taken = await t.postCharacter('łUCJA', cookie);
+    expect(taken.status).toBe(409);
     expect(taken.body).toMatchObject({ code: 'NAME_TAKEN' });
 
     await t.db.update(characters).set({ deletedAt: new Date() }).where(eq(characters.id, id));
@@ -98,10 +97,9 @@ describe('characters and permissions (e2e)', () => {
       .insert(userRestrictions)
       .values({ createdBy: id, permissionId: permission!.id, reason: 'Test', userId: id });
 
-    const response = await t
-      .send('post', '/characters', { firstName: 'Natsu' }, cookie)
-      .expect(403);
+    const response = await t.postCharacter('Natsu', cookie);
 
+    expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ code: 'FORBIDDEN' });
   });
 

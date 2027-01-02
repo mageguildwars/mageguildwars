@@ -1,7 +1,6 @@
 import type {
   AccountDetails,
   AccountList,
-  CharacterSummary,
   CurrentUser,
   RoleKey,
   StaffRoleKey,
@@ -33,9 +32,9 @@ describe('moderation (e2e)', () => {
 
   const createPlayer = async (login: string) => {
     const account = await t.createAccount(login);
-    const response = await t.send('post', '/characters', { firstName: login }, account.cookie);
+    const { id } = await t.createCharacter(login, account.cookie);
 
-    return { ...account, characterId: (response.body as CharacterSummary).id };
+    return { ...account, characterId: id };
   };
 
   const createStaff = async (role: StaffRoleKey, login: string = role.replace('_', '-')) => {
@@ -377,7 +376,7 @@ describe('moderation (e2e)', () => {
     const [row] = await t.db.select().from(users).where(eq(users.id, natsu.id));
     expect(row).toMatchObject({ email: null, googleId: null, login: null, password: null });
     const again = await t.createAccount('natsu');
-    const taken = await t.send('post', '/characters', { firstName: 'natsu' }, again.cookie);
+    const taken = await t.postCharacter('natsu', again.cookie);
     expect(taken.body).toMatchObject({ code: 'NAME_TAKEN' });
   });
 

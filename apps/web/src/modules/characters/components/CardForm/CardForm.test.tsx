@@ -30,7 +30,7 @@ const DRAFT: CharacterSource = {
   avatar: null,
   backstory: null,
   birthDate: null,
-  editableFields: [...CHARACTER_BASIC_FIELDS, ...CHARACTER_DESCRIPTION_FIELDS],
+  editableFields: ['birthDate', 'origin', ...CHARACTER_DESCRIPTION_FIELDS],
   firstName: 'Natsu',
   guildId: null,
   guildTitle: null,
@@ -99,13 +99,13 @@ describe('CardForm', () => {
 
   it('keeps the text of other steps and saves everything at once', async () => {
     renderForm();
-    type('Nazwisko', 'Dragneel');
+    type('Pochodzenie', 'Magnolia');
     click('Dalej');
     click('Dalej');
     type('Historia', 'Syn smoka');
     click(/Dane podstawowe/);
-    expect(screen.getByLabelText('Nazwisko')).toHaveValue('Dragneel');
-    expect(screen.getByText('2 / 8')).toBeInTheDocument();
+    expect(screen.getByLabelText('Pochodzenie')).toHaveValue('Magnolia');
+    expect(screen.getByText('3 / 8')).toBeInTheDocument();
 
     click('Zapisz szkic');
 
@@ -114,13 +114,62 @@ describe('CardForm', () => {
       avatarFile: null,
       input: expect.objectContaining({
         backstory: 'Syn smoka',
-        firstName: 'Natsu',
-        lastName: 'Dragneel',
+        origin: 'Magnolia',
       }) as unknown,
     });
 
-    type('Nazwisko', 'D');
+    type('Pochodzenie', 'M');
     expect(screen.queryByText('Zapisano.')).toBeNull();
+  });
+
+  it('shows the owner a name, a guild and a rank that only the staff may change', async () => {
+    renderForm({ guildId: 'guild', guildTitle: 'Mag', lastName: 'Dragneel' });
+
+    expect(screen.getByLabelText('Imię')).toBeDisabled();
+    expect(screen.getByLabelText('Nazwisko')).toBeDisabled();
+    expect(screen.getByLabelText('Nazwisko')).toHaveValue('Dragneel');
+    expect(screen.getByLabelText('Gildia')).toBeDisabled();
+    expect(screen.getByLabelText('Gildia')).toHaveTextContent('Fairy Tail');
+    expect(screen.getByLabelText('Ranga w gildii')).toBeDisabled();
+    expect(screen.getByLabelText('Ranga w gildii')).toHaveValue('Mag');
+
+    click('Zapisz szkic');
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    const [{ input }] = save.mock.calls[0] as [{ input: object }];
+    expect(Object.keys(input)).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/firstName|lastName|guildId|guildTitle/)]),
+    );
+  });
+
+  it('lets the staff change the name and the rank', async () => {
+    renderForm({
+      editableFields: [...CHARACTER_BASIC_FIELDS, ...CHARACTER_DESCRIPTION_FIELDS],
+      id: 'gray',
+      status: 'approved',
+    });
+    type('Nazwisko', 'Fullbuster');
+    type('Ranga w gildii', 'Mag');
+    click('Zapisz zmiany');
+
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith({
+        avatarFile: null,
+        input: expect.objectContaining({ guildTitle: 'Mag', lastName: 'Fullbuster' }) as unknown,
+      }),
+    );
+  });
+
+  it('an old draft may still choose a guild, which counts as an unsaved change', async () => {
+    renderForm({ editableFields: ['birthDate', 'guildId', 'origin'] });
+    click('Zapisz szkic');
+    expect(await screen.findByText('Zapisano.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('combobox', { name: 'Gildia' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Fairy Tail' }));
+
+    expect(screen.getByRole('combobox', { name: 'Gildia' })).toHaveTextContent('Fairy Tail');
+    expect(screen.queryByText('Zapisano.')).toBeNull();
+    expect(screen.getByText('2 / 8')).toBeInTheDocument();
   });
 
   it('points at the step with a mistake', async () => {
@@ -155,7 +204,7 @@ describe('CardForm', () => {
     it('saves the changes before the card is sent', async () => {
       renderForm({ ...COMPLETE, rejectionReason: 'Za krótka', status: 'rejected' });
       expect(screen.getByRole('alert')).toHaveTextContent('Za krótka');
-      type('Nazwisko', 'Dragneel');
+      type('Pochodzenie', 'Magnolia');
       click(/Sprawdź i wyślij/);
       click('Zapisz i wyślij');
 

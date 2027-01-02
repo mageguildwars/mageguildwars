@@ -31,12 +31,18 @@ describe('character cards (e2e)', () => {
   const setCard = (id: string, values: Values) =>
     t.db.update(characters).set(values).where(eq(characters.id, id));
 
+  const createGuild = async (name: string) => {
+    const [guild] = await t.db
+      .insert(guilds)
+      .values({ crest: LINK, description: 'Opis', name })
+      .returning();
+
+    return guild!.id;
+  };
+
   const createPlayer = async (login: string, status: CharacterStatus = 'draft', name = login) => {
     const account = await t.createAccount(login);
-    const response = await t
-      .send('post', '/characters', { firstName: name }, account.cookie)
-      .expect(201);
-    const { id } = response.body as CharacterSummary;
+    const { id } = await t.createCharacter(name, account.cookie);
     await setCard(id, { status, submittedAt: new Date() });
 
     return { accountId: account.id, cookie: account.cookie, id };
@@ -80,11 +86,7 @@ describe('character cards (e2e)', () => {
     await t.reset();
     await rm(UPLOADS_DIR, { force: true, recursive: true });
     await mkdir(UPLOADS_DIR);
-    const [guild] = await t.db
-      .insert(guilds)
-      .values({ crest: LINK, description: 'Opis', name: 'Fairy Tail' })
-      .returning();
-    guildId = guild!.id;
+    guildId = await createGuild('Fairy Tail');
   });
 
   afterAll(async () => {
@@ -98,9 +100,6 @@ describe('character cards (e2e)', () => {
       avatar: LINK,
       backstory: '[b]Syn smoka[/b]',
       birthDate: 'X767',
-      guildId,
-      guildTitle: 'Mag',
-      lastName: 'Dragneel',
     };
 
     await save(id, fields, cookie).expect(204);
@@ -116,9 +115,76 @@ describe('character cards (e2e)', () => {
     });
   });
 
-  it('a name has to stay unique', async () => {
-    await createPlayer('Gray');
+  it('a player gives the name and the guild when creating the character', async () => {
+    const { cookie } = await t.createAccount('Natsu');
+    const fields = { firstName: 'Natsu', guildId, lastName: 'Dragneel' };
+    const wrong = { guildId: [undefined, '', UNKNOWN_ID], lastName: ['D<b>'] };
+
+    for (const [field, values] of Object.entries(wrong)) {
+      for (const value of values) {
+        const response = await t
+          .send('post', '/characters', { ...fields, [field]: value }, cookie)
+          .expect(400);
+        expect(response.body).toMatchObject(fieldError(field));
+      }
+    }
+
+    const response = await t.send('post', '/characters', fields, cookie).expect(201);
+
+    const { id } = response.body as CharacterSummary;
+    expect(await getSource(id, cookie)).toMatchObject({ ...fields, guildTitle: null });
+    await t
+      .send('post', '/characters', { firstName: 'Happy', guildId, lastName: null }, cookie)
+      .expect(201);
+  });
+
+  it('only the staff changes the name, the guild and the rank in it, not even the owner of a draft', async () => {
+    const moderator = await createStaff('Erza', 'moderator');
     const { cookie, id } = await createPlayer('Natsu');
+    const fields = {
+      firstName: 'Salamander',
+      guildId: await createGuild('Blue Pegasus'),
+      guildTitle: 'Mag',
+      lastName: 'Dragneel',
+    };
+
+    for (const status of ['draft', 'rejected'] as const) {
+      await setCard(id, { rejectionReason: 'Popraw historię', status });
+
+      for (const [field, value] of Object.entries(fields)) {
+        await save(id, { [field]: value, origin: 'Magnolia' }, cookie).expect(403);
+      }
+    }
+
+    expect(await getSource(id, cookie)).toMatchObject({
+      firstName: 'Natsu',
+      guildId,
+      origin: null,
+    });
+
+    await setCard(id, { status: 'pending' });
+    await save(id, fields, moderator.cookie).expect(204);
+    expect(await getSource(id, moderator.cookie)).toMatchObject(fields);
+  });
+
+  it('an old draft without a guild chooses it once', async () => {
+    const { cookie, id } = await createPlayer('Natsu');
+    await setCard(id, { guildId: null });
+    expect((await getSource(id, cookie)).editableFields).toContain('guildId');
+
+    await save(id, { guildId }, cookie).expect(204);
+    expect((await getSource(id, cookie)).editableFields).not.toContain('guildId');
+
+    await save(id, { guildId, origin: 'Magnolia' }, cookie).expect(204);
+    await save(id, { guildId: await createGuild('Blue Pegasus') }, cookie).expect(403);
+    await save(id, { guildId: '' }, cookie).expect(403);
+    expect(await getSource(id, cookie)).toMatchObject({ guildId, origin: 'Magnolia' });
+  });
+
+  it('a name has to stay unique', async () => {
+    const { cookie } = await createStaff('Erza', 'moderator');
+    await createPlayer('Gray');
+    const { id } = await createPlayer('Natsu', 'approved');
 
     const response = await save(id, { firstName: 'gray' }, cookie, avatarFile()).expect(409);
 
@@ -132,7 +198,6 @@ describe('character cards (e2e)', () => {
   it.each([
     ['guildId', { guildId: UNKNOWN_ID }],
     ['guildId', { guildId: 'fairy-tail' }],
-    ['lastName', { lastName: 'D<b>' }],
     ['backstory', { backstory: '[b]Syn smoka' }],
     ['signature', { signature: 'x'.repeat(1001) }],
     ['trivia', { trivia: `[gildia=${UNKNOWN_ID}]Sekret[/gildia]` }],
@@ -178,16 +243,12 @@ describe('character cards (e2e)', () => {
   it('other players and inactive characters cannot open a card', async () => {
     const natsu = await createPlayer('Natsu', 'approved');
     const gray = await createPlayer('Gray');
-    const second = await t
-      .send('post', '/characters', { firstName: 'Happy' }, natsu.cookie)
-      .expect(201);
+    const second = await t.createCharacter('Happy', natsu.cookie);
 
     await t.get(`/characters/${natsu.id}/source`, gray.cookie).expect(404);
     await save(natsu.id, { signature: 'Gray' }, gray.cookie).expect(404);
     await t.get(`/characters/${natsu.id}/source`).expect(401);
-    await t
-      .get(`/characters/${(second.body as CharacterSummary).id}/source`, natsu.cookie)
-      .expect(404);
+    await t.get(`/characters/${second.id}/source`, natsu.cookie).expect(404);
     await setCard(natsu.id, { deletedAt: new Date() });
     const deleted = await t.get(`/characters/${natsu.id}/source`, natsu.cookie).expect(404);
     expect(deleted.body).toMatchObject({ code: 'NOT_FOUND' });
@@ -396,7 +457,7 @@ describe('character cards (e2e)', () => {
 
       const incomplete = await submit(natsu.id, natsu.cookie).expect(400);
       expect(Object.keys((incomplete.body as { fields: object }).fields).sort()).toEqual(
-        REQUIRED_CARD_FIELDS.filter((field) => field !== 'firstName').sort(),
+        REQUIRED_CARD_FIELDS.filter((field) => field !== 'firstName' && field !== 'guildId').sort(),
       );
 
       await fillCard(natsu.id);

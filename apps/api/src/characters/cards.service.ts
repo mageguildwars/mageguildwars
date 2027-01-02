@@ -5,6 +5,8 @@ import {
   type CharacterCardField,
   type CharacterCardInput,
   type CharacterSource,
+  type CharacterSummary,
+  type CreateCharacterInput,
   type CurrentUser,
   isCardWaiting,
   listHiddenFragments,
@@ -29,6 +31,7 @@ import {
   createForbiddenError,
   createRequiredFieldsError,
 } from './card-errors';
+import { CharactersService } from './characters.service';
 import { type Character, findCard, lockCard } from './find-card';
 import { withNameConflict } from './name-conflict';
 import { TitlesService } from './titles.service';
@@ -71,12 +74,19 @@ const assertNoNewMissionNotes = (input: CharacterCardInput, current: Character) 
 export class CardsService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
+    private readonly characters: CharactersService,
     private readonly files: FilesService,
     private readonly guilds: GuildsService,
     private readonly mentions: MentionsService,
     private readonly permissions: PermissionsService,
     private readonly titles: TitlesService,
   ) {}
+
+  async create(userId: string, input: CreateCharacterInput): Promise<CharacterSummary> {
+    await this.assertReferencesExist({ guildId: input.guildId });
+
+    return this.characters.createPlayer(userId, input);
+  }
 
   async getCard(reader: CurrentUser | null, id: string): Promise<CharacterCard> {
     const [character, roleKeys] = await Promise.all([
@@ -107,7 +117,11 @@ export class CardsService {
       avatar: character.avatar,
       backstory: toNodes(character.backstory),
       birthDate: character.birthDate,
-      canEdit: listEditableFields({ isOwn, role, status }, permissions).length > 0,
+      canEdit:
+        listEditableFields(
+          { hasGuild: character.guildId !== null, isOwn, role, status },
+          permissions,
+        ).length > 0,
       firstName: character.firstName,
       guildId: character.guildId,
       guildTitle: character.guildTitle,
@@ -185,13 +199,13 @@ export class CardsService {
             roleKeys,
           );
           const avatar = uploaded ?? (avatarLink || character.avatar);
-          const sent = Object.keys(fields) as CharacterCardField[];
+          const next = { ...fields, avatar };
+          // A form may repeat a value that is already locked, e.g. a guild that it has just saved
+          const changed = (Object.keys(next) as CharacterCardField[]).filter(
+            (field) => next[field] !== character[field],
+          );
 
-          if (avatar !== character.avatar) {
-            sent.push('avatar');
-          }
-
-          if (!sent.every((field) => editableFields.includes(field))) {
+          if (!changed.every((field) => editableFields.includes(field))) {
             throw createForbiddenError('Nie możesz już zmienić części tych danych.');
           }
 
@@ -203,10 +217,7 @@ export class CardsService {
             assertNoNewMissionNotes(fields, character);
           }
 
-          await tx
-            .update(characters)
-            .set({ ...fields, avatar })
-            .where(eq(characters.id, id));
+          await tx.update(characters).set(next).where(eq(characters.id, id));
 
           return avatar === character.avatar ? null : character.avatar;
         }),
@@ -240,7 +251,7 @@ export class CardsService {
     if (character) {
       const role = roleKeys.get(character.roleId)!;
       const editableFields = listEditableFields(
-        { isOwn, role, status: character.status },
+        { hasGuild: character.guildId !== null, isOwn, role, status: character.status },
         permissions,
       );
 

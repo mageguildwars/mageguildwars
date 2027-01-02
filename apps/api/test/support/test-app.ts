@@ -3,7 +3,8 @@ import { Test } from '@nestjs/testing';
 import { ThrottlerStorage } from '@nestjs/throttler';
 import request from 'supertest';
 
-import { type Database, eq, sql, users } from '@mageguildwars/db';
+import type { CharacterSummary } from '@mageguildwars/contracts';
+import { type Database, eq, guilds, sql, users } from '@mageguildwars/db';
 
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/app.setup';
@@ -97,6 +98,33 @@ export const createTestApp = async ({ withRequestLimits = false } = {}) => {
     return { cookie: await signIn(login), email, id: user!.id };
   };
 
+  /** Every character needs a guild; the first one is taken, or added when the test has none */
+  const postCharacter = async (firstName: string, cookie: string): Promise<request.Response> => {
+    const [existing] = await db.select({ id: guilds.id }).from(guilds).limit(1);
+    const [guild] = existing
+      ? [existing]
+      : await db
+          .insert(guilds)
+          .values({
+            crest: 'https://a.test/crest.png',
+            description: 'Opis',
+            name: 'Gildia testowa',
+          })
+          .returning({ id: guilds.id });
+
+    return send('post', '/characters', { firstName, guildId: guild!.id }, cookie);
+  };
+
+  const createCharacter = async (firstName: string, cookie: string) => {
+    const response = await postCharacter(firstName, cookie);
+
+    if (response.status !== 201) {
+      throw new Error(`The character was not created: ${response.text}`);
+    }
+
+    return response.body as CharacterSummary;
+  };
+
   const reset = async () => {
     outbox.length = 0;
     await db.execute(
@@ -105,7 +133,21 @@ export const createTestApp = async ({ withRequestLimits = false } = {}) => {
     await app.get(PermissionsService, { strict: false }).syncMatrix();
   };
 
-  return { app, createAccount, db, get, getToken, outbox, register, reset, send, sendForm, signIn };
+  return {
+    app,
+    createAccount,
+    createCharacter,
+    db,
+    get,
+    getToken,
+    outbox,
+    postCharacter,
+    register,
+    reset,
+    send,
+    sendForm,
+    signIn,
+  };
 };
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

@@ -228,9 +228,8 @@ describe('auth (e2e)', () => {
       ban: { reason: 'Plagiat' },
       permissions: [],
     });
-    const response = await t
-      .send('post', '/characters', { firstName: 'Natsu' }, cookie)
-      .expect(403);
+    const response = await t.postCharacter('Natsu', cookie);
+    expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ code: 'ACCOUNT_BANNED' });
   });
 

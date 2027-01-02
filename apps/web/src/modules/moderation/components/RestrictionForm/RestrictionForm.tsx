@@ -5,13 +5,7 @@ import {
   type PermissionKey,
   restrictionSchema,
 } from '@mageguildwars/contracts';
-import {
-  Button,
-  FormAlert,
-  NativeSelectOption,
-  SelectField,
-  TextAreaField,
-} from 'common/components';
+import { Button, FormAlert, SelectField, TextAreaField } from 'common/components';
 import { useForm } from 'common/hooks';
 
 import { useRestrictAccount } from '../../api';
@@ -32,14 +26,15 @@ export function RestrictionForm({ accountId, permissions }: RestrictionFormProps
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
       {formError && <FormAlert>{formError}</FormAlert>}
-      <SelectField {...getFieldProps('permission')} label="Uprawnienie">
-        <NativeSelectOption value="">Wybierz…</NativeSelectOption>
-        {permissions.map((permission) => (
-          <NativeSelectOption key={permission} value={permission}>
-            {getPermissionLabel(permission)}
-          </NativeSelectOption>
-        ))}
-      </SelectField>
+      <SelectField
+        {...getFieldProps('permission')}
+        label="Uprawnienie"
+        options={permissions.map((permission) => ({
+          label: getPermissionLabel(permission),
+          value: permission,
+        }))}
+        placeholder="Wybierz…"
+      />
       <TextAreaField
         {...getFieldProps('reason')}
         hint="Zobaczy go właściciel konta."

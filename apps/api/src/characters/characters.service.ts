@@ -3,6 +3,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type {
   CharacterName,
   CharacterSummary,
+  CreateCharacterInput,
   CreateStaffProfileInput,
   CurrentUser,
   GuildMember,
@@ -35,7 +36,7 @@ import { withNameConflict } from './name-conflict';
 
 type NewCharacter = Pick<
   typeof characters.$inferInsert,
-  'firstName' | 'roleId' | 'status' | 'userId'
+  'firstName' | 'guildId' | 'lastName' | 'roleId' | 'status' | 'userId'
 >;
 
 const toSummary = (character: Character, role: RoleKey): CharacterSummary => ({
@@ -184,8 +185,8 @@ export class CharactersService {
       .where(and(eq(characters.userId, userId), eq(characters.status, 'final_pending')));
   }
 
-  createPlayer(userId: string, firstName: string) {
-    return this.create({ firstName, status: 'draft', userId }, 'player');
+  createPlayer(userId: string, input: CreateCharacterInput) {
+    return this.create({ ...input, status: 'draft', userId }, 'player');
   }
 
   /** A staff profile has no card, so there is nothing to approve */
