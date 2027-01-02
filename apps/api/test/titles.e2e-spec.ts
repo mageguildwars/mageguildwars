@@ -1,7 +1,6 @@
 import type {
   CharacterCard,
   CharacterStatus,
-  CharacterSummary,
   StaffRoleKey,
   TitleDetails,
   TitleSummary,
@@ -21,8 +20,7 @@ describe('titles (e2e)', () => {
 
   const createPlayer = async (login: string, status: CharacterStatus = 'approved') => {
     const { cookie } = await t.createAccount(login);
-    const response = await t.send('post', '/characters', { firstName: login }, cookie).expect(201);
-    const { id } = response.body as CharacterSummary;
+    const { id } = await t.createCharacter(login, cookie);
     await t.db
       .update(characters)
       .set({ status, submittedAt: new Date() })

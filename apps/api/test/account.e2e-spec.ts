@@ -1,9 +1,4 @@
-import type {
-  AccountProfile,
-  CharacterSummary,
-  CurrentUser,
-  PermissionKey,
-} from '@mageguildwars/contracts';
+import type { AccountProfile, CurrentUser, PermissionKey } from '@mageguildwars/contracts';
 import {
   characters,
   emailTokens,
@@ -240,10 +235,8 @@ describe('own account (e2e)', () => {
   });
 
   describe('profile', () => {
-    const createCharacter = async (cookie: string, firstName: string) => {
-      const response = await t.send('post', '/characters', { firstName }, cookie).expect(201);
-      return (response.body as CharacterSummary).id;
-    };
+    const createCharacter = async (cookie: string, firstName: string) =>
+      (await t.createCharacter(firstName, cookie)).id;
 
     it('lists only approved characters and no sign-in details', async () => {
       const owner = await t.createAccount('natsu');

@@ -1,7 +1,6 @@
 import { mkdir, readdir, rm } from 'node:fs/promises';
 
 import {
-  type CharacterSummary,
   type CurrentUser,
   type GuildDetails,
   type GuildSource,
@@ -53,13 +52,11 @@ describe('guilds (e2e)', () => {
 
   const createMember = async (login: string, guildId: string, status: 'approved' | 'pending') => {
     const account = await t.createAccount(login);
-    const character = await t
-      .send('post', '/characters', { firstName: login }, account.cookie)
-      .expect(201);
+    const { id } = await t.createCharacter(login, account.cookie);
     await t.db
       .update(characters)
       .set({ guildId, status, submittedAt: new Date() })
-      .where(eq(characters.id, (character.body as CharacterSummary).id));
+      .where(eq(characters.id, id));
 
     return account;
   };
