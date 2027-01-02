@@ -1,17 +1,19 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-import { type CreateCharacterInput, createCharacterSchema } from '@mageguildwars/contracts';
+import { createCharacterSchema } from '@mageguildwars/contracts';
 import { ApiError } from 'common/api';
 
 import { useForm } from './useForm';
 
-type HarnessProps = { onSubmit: (input: CreateCharacterInput) => Promise<unknown> };
+const schema = createCharacterSchema.pick({ firstName: true });
+
+type HarnessProps = { onSubmit: (input: { firstName: string }) => Promise<unknown> };
 
 function Harness({ onSubmit }: HarnessProps) {
   const { formError, getFieldProps, handleSubmit, isSubmitting, reset } = useForm({
     initialValues: { firstName: '' },
     onSubmit,
-    schema: createCharacterSchema,
+    schema,
   });
   const { error, ...input } = getFieldProps('firstName');
 
@@ -34,7 +36,7 @@ const submit = (firstName: string) => {
 };
 
 describe('useForm', () => {
-  const onSubmit = jest.fn<Promise<unknown>, [CreateCharacterInput]>();
+  const onSubmit = jest.fn<Promise<unknown>, [{ firstName: string }]>();
 
   beforeEach(() => {
     onSubmit.mockReset();

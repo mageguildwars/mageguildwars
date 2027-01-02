@@ -5,12 +5,15 @@ import { FormField, type FormFieldProps } from '../FormField';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui';
 
 type SelectFieldProps = FormFieldProps &
-  Omit<FieldProps, 'error'> & {
+  Pick<FieldProps, 'name' | 'value'> &
+  Partial<Pick<FieldProps, 'onChange'>> & {
+    disabled?: boolean;
     options: { label: string; value: string }[];
     placeholder: string;
   };
 
 export function SelectField({
+  disabled,
   error,
   hint,
   label,
@@ -32,12 +35,16 @@ export function SelectField({
       labelAction={labelAction}
       renderControl={(control) => (
         <Select
+          disabled={disabled}
           items={options}
           name={name}
-          onValueChange={(next) => onChange({ target: { value: next ?? '' } })}
+          onValueChange={(next) => onChange?.({ target: { value: next ?? '' } })}
           value={selected}
         >
-          <SelectTrigger className="w-full data-[size=default]:h-10" {...control}>
+          <SelectTrigger
+            className="w-full disabled:bg-input/50 data-[size=default]:h-10 dark:disabled:bg-input/80"
+            {...control}
+          >
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
           <SelectContent>

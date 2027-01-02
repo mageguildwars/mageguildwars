@@ -7,7 +7,7 @@ const OPTIONS = [
   { label: 'Blue Pegasus', value: 'blue' },
 ];
 
-const renderField = (props: { error?: string; value: string }) => {
+const renderField = (props: { disabled?: boolean; error?: string; value: string }) => {
   const onChange = jest.fn();
   render(
     <SelectField
@@ -40,6 +40,13 @@ describe('SelectField', () => {
 
   it('shows the placeholder instead of a value without an option', () => {
     expect(renderField({ value: 'unknown' }).field).toHaveTextContent('Wybierz gildię');
+  });
+
+  it('shows the value also when it cannot be changed', () => {
+    const { field } = renderField({ disabled: true, value: 'fairy' });
+
+    expect(field).toBeDisabled();
+    expect(field).toHaveTextContent('Fairy Tail');
   });
 
   it('is described by its error', () => {
