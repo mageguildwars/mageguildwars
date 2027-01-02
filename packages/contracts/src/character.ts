@@ -43,7 +43,18 @@ export const characterNameSchema = lineSchema.pipe(
     .regex(NAME_PATTERN, 'Imię może zawierać tylko litery, spacje, apostrofy i łączniki.'),
 );
 
-export const createCharacterSchema = z.object({ firstName: characterNameSchema });
+const lastNameSchema = createOptionalLineSchema(40, 'Nazwisko').refine(
+  (value) => value === null || NAME_PATTERN.test(value),
+  'Nazwisko może zawierać tylko litery, spacje, apostrofy i łączniki.',
+);
+
+/** The only moment when a player decides on these fields: later they belong to the staff */
+export const createCharacterSchema = z.object({
+  firstName: characterNameSchema,
+  guildId: z.uuid('Wybierz gildię z listy.'),
+  /** A form turns an empty field into `null` before it sends the data */
+  lastName: lastNameSchema.nullish(),
+});
 
 export type CreateCharacterInput = z.infer<typeof createCharacterSchema>;
 
@@ -62,10 +73,7 @@ const basicFields = {
     .transform((value) => value || null)
     .pipe(z.uuid('Wybierz gildię z listy.').nullable()),
   guildTitle: createOptionalLineSchema(60, 'Ranga w gildii'),
-  lastName: createOptionalLineSchema(40, 'Nazwisko').refine(
-    (value) => value === null || NAME_PATTERN.test(value),
-    'Nazwisko może zawierać tylko litery, spacje, apostrofy i łączniki.',
-  ),
+  lastName: lastNameSchema,
   origin: createOptionalLineSchema(60, 'Pochodzenie'),
 };
 
@@ -88,6 +96,14 @@ export type CharacterCardField = keyof CharacterCardInput;
 
 /** Covered by `character.edit.basic.*` */
 export const CHARACTER_BASIC_FIELDS = Object.keys(basicFields) as (keyof typeof basicFields)[];
+
+/** Basic data that the owner does not change after creating the character, not even in a draft */
+export const STAFF_ONLY_CARD_FIELDS: readonly CharacterCardField[] = [
+  'firstName',
+  'lastName',
+  'guildId',
+  'guildTitle',
+];
 
 /** Covered by `character.edit.history.*` */
 export const CHARACTER_DESCRIPTION_FIELDS = Object.keys(
